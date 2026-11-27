@@ -116,3 +116,27 @@ def test_cli_smoke_writes_a_report(tmp_path):
     assert [p["step"] for p in report["curve"]] == [2, 4]
     assert 0.0 <= report["final_test_acc"] <= 1.0
     assert report["config"]["num_kv_pairs"] == 4
+
+
+def test_train_query_accuracy_separates_memorized_labels_from_recall():
+    x, y_one = mqar.generate_mqar(80, supervised_queries=1, seed=6)
+    _, y_all = mqar.generate_mqar(80, supervised_queries=None, seed=6)
+    labelled = {(tuple(r.tolist()), t - 1): int(lab[t]) for r, lab in zip(x, y_one) for t in (lab != -100).nonzero().flatten().tolist()}
+
+    def memorizer(row, t):  # knows each training row's one labelled answer, nothing else
+        return labelled.get((tuple(row.tolist()), t), 0)
+
+    def oracle(row, t):
+        return _bindings(row, 4).get(int(row[t]), 0)
+
+    assert mqar.train_query_accuracy(_RuleModel(oracle), x, y_one, y_all) == {"labelled": 1.0, "unlabelled": 1.0}
+    assert mqar.train_query_accuracy(_RuleModel(memorizer), x, y_one, y_all) == {"labelled": 1.0, "unlabelled": 0.0}
+
+
+def test_report_includes_train_query_accuracy(tmp_path):
+    report = mqar.main(["--steps", "2", "--eval-every", "2", "--n-train", "64", "--n-test", "32", "--threads", "1",
+                        "--supervised-queries", "1", "--output", str(tmp_path / "r.json")])
+    assert set(report["final_train_query_acc"]) == {"labelled", "unlabelled"}
+    full = mqar.main(["--steps", "2", "--eval-every", "2", "--n-train", "64", "--n-test", "32", "--threads", "1",
+                      "--output", str(tmp_path / "f.json")])
+    assert full["final_train_query_acc"]["unlabelled"] is None  # every query is labelled
