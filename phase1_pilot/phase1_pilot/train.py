@@ -86,6 +86,11 @@ def cleanup_distributed(did_init: bool) -> None:
         dist.destroy_process_group()
 
 
+def model_device(model: torch.nn.Module) -> torch.device:
+    """Device of the model's first parameter; CPU for a module with no parameters."""
+    return next((p.device for p in model.parameters()), torch.device("cpu"))
+
+
 def resolve_device(device: str = "auto") -> torch.device:
     """Resolve 'auto' to CUDA (respecting LOCAL_RANK if set) or CPU."""
     if device == "auto":

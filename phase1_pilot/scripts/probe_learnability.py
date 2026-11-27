@@ -44,7 +44,7 @@ from phase1_pilot.data.generators import tokenize_sample
 from phase1_pilot.data.records import Sample, TokenizedSample
 from phase1_pilot.eval.reference import prompt_blind_reference
 from phase1_pilot.models import build_model
-from phase1_pilot.train import set_seed, train_supervised
+from phase1_pilot.train import model_device, resolve_device, set_seed, train_supervised
 
 SEED = 42
 POINTER_EVAL_SEED = 4242
@@ -181,7 +181,8 @@ def multiquery_accuracy(model: torch.nn.Module, rows: list[MultiQueryRow], pad_i
     for s in range(0, len(rows), batch_size):
         chunk = rows[s : s + batch_size]
         batch = multiquery_collate(chunk, pad_id)
-        preds = model(batch["input_ids"], attention_mask=batch["attention_mask"]).logits.argmax(-1)
+        device = model_device(model)
+        preds = model(batch["input_ids"].to(device), attention_mask=batch["attention_mask"].to(device)).logits.argmax(-1)
         for i, r in enumerate(chunk):
             for k, pos in enumerate(r.answer_positions):
                 hit = int(preds[i, pos - 1]) == r.input_ids[pos]
@@ -224,6 +225,7 @@ def key_swap_probe(
     if any(b.depth != depth for b in bindings):
         raise ValueError(f"key_swap_probe at depth {depth} was given bindings of another depth")
     n = len(bindings)
+    device = model_device(model)
     mass = p_right = right = changed = all_right = 0.0
     for b in bindings:
         heads, literals, eqs = b.heads, b.literals, b.eqs
@@ -231,7 +233,7 @@ def key_swap_probe(
         preds = []
         for head, target in zip(heads, cand):
             ids = [tok.bos_id] + tok.encode(_pointer_prompt(eqs, head))
-            probs = torch.softmax(model(torch.tensor([ids])).logits[0, -1].float(), -1)
+            probs = torch.softmax(model(torch.tensor([ids], device=device)).logits[0, -1].float(), -1).cpu()
             mass += float(probs[cand].sum())
             p_right += float(probs[target])
             preds.append(int(probs.argmax()))
@@ -245,6 +247,18 @@ def key_swap_probe(
         "mean_candidate_mass": mass / queries,
         "frac_prediction_changes_with_key": changed / n, "frac_all_keys_right": all_right / n,
     }
+
+
+@torch.no_grad()
+def score_cell(model: torch.nn.Module, samples: list[TokenizedSample]) -> tuple[int, float]:
+    """Greedy hits and summed NLL of each sample's first answer token, given its prompt."""
+    device = model_device(model)
+    correct, nll = 0, 0.0
+    for s in samples:
+        logits = model(torch.tensor([s.input_ids[: s.prompt_len]], device=device)).logits[0, -1].float().cpu()
+        correct += int(int(logits.argmax()) == s.target_ids[0])
+        nll -= float(torch.log_softmax(logits, -1)[s.target_ids[0]])
+    return correct, nll
 
 
 def answer_only_collate(items: list[TokenizedSample], pad_id: int) -> dict[str, Any]:
@@ -355,6 +369,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     if args.eval_checkpoint:
         state = torch.load(args.eval_checkpoint, map_location="cpu", weights_only=True)["model_state_dict"]
         model.load_state_dict(state)  # strict: a preset mismatch raises
+        model.to(resolve_device(args.device))
         res = {"final_train_loss": None, "final_val_loss": None, "history": []}
     else:
         def abort_on_non_finite(step: int, record: dict[str, Any]) -> None:
@@ -364,7 +379,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         res = train_supervised(
             model, train_loader, val_loader,
             TrainConfig(preset=args.preset, batch_size=32, max_steps=args.steps, lr=LR[args.preset],
-                        log_every=max(1, args.steps // 10), output_dir=args.output + ".d", seed=SEED, device="cpu"),
+                        log_every=max(1, args.steps // 10), output_dir=args.output + ".d", seed=SEED, device=args.device),
             pad_id=tok.pad_id, step_callback=abort_on_non_finite,
         )
     train_seconds = time.perf_counter() - t0
@@ -373,11 +388,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     out_cells: dict[str, Any] = {}
     with torch.no_grad():
         for key, samples in sorted(cells.items()):
-            correct, nll = 0, 0.0
-            for s in samples:
-                logits = model(torch.tensor([s.input_ids[: s.prompt_len]])).logits[0, -1]
-                correct += int(int(logits.argmax()) == s.target_ids[0])
-                nll -= float(torch.log_softmax(logits, -1)[s.target_ids[0]])
+            correct, nll = score_cell(model, samples)
             ref = prompt_blind_reference(reference_train, [s for s in samples])
             out_cells[key] = {
                 "n": len(samples), "acc": correct / len(samples), "mean_nll": nll / len(samples),
@@ -426,6 +437,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--eval-checkpoint", default=None,
                    help="score this saved probe checkpoint (`<output>.d/checkpoint.pt`) instead of training")
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu",
+                   help="training and eval device (default cpu, as EXP-006 to EXP-008 ran); every arm of one experiment uses one device")
     p.add_argument("--output", required=True)
     args = p.parse_args(argv)
     if set(args.train_depths) & set(args.ood_depths):

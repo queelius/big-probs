@@ -12,8 +12,8 @@ The root holds the theory (`00-unified-framework.md` synthesizes Tracks 1–3 in
 
 ```bash
 uv sync                                    # CPU torch; pyproject pins the pytorch-cpu index
-uv run pytest                              # full suite: 199 pass and 21 skip, ~25 s on an idle CPU, ~45 s under load (addopts sets -q; a second -q hides the summary)
-uv run --with "transformers==5.24.0" --with "tokenizers==0.23.3" pytest   # 222 pass: adds the real-tokenizer variants and the LlamaForCausalLM logit-parity tests (versions from uv.lock; no Hub access needed)
+uv run pytest                              # full suite: 204 pass and 21 skip, ~25 s on an idle CPU, ~45 s under load (addopts sets -q; a second -q hides the summary)
+uv run --with "transformers==5.24.0" --with "tokenizers==0.23.3" pytest   # 227 pass: adds the real-tokenizer variants and the LlamaForCausalLM logit-parity tests (versions from uv.lock; no Hub access needed)
 uv run pytest tests/test_rl.py::test_ssl_rl_trainer_anti_sabotage_and_smoke_micro_small -v   # one test
 uv run pytest tests/test_eval.py -k parity -v                                                # by keyword
 uv run --with pytest-cov pytest --cov=phase1_pilot --cov-report=term-missing                 # coverage (pytest-cov is not a project dependency)
@@ -25,6 +25,8 @@ uv run python scripts/probe_learnability.py --tasks pointer --train-depths 0,1 -
 uv run python scripts/probe_learnability.py --tasks pointer --train-depths 0 --ood-depths 1 --answer-only --queries-per-row 3 --labelled-queries 1 --holdout bindings --eval-seed 9001 --steps 10000 --output runs/p3q.json   # multi-query pointer rows (EXP-008); --holdout bindings drops eval binding sets seen in training
 uv run --with "transformers==5.24.0" --with "tokenizers==0.23.3" --with datasets python scripts/compare_tokenizers.py --output runs/tok.json   # Hub tokenizer comparison behind the BL-11 choice (needs network)
 uv run python scripts/trainer_check_mqar.py --output runs/mqar.json   # Zoology MQAR trainer check, ~20 min solo (EXP-007); --supervised-queries 1 labels one query per row
+# both probe scripts take --device {cpu,cuda,auto} (default cpu, as EXP-006..008 ran). On a Colab T4 (2026-11-27): 0.036 s/step MQAR, 0.024 s/step multi-query pointer, 13-20x the loaded local CPU.
+# Colab: tar the tracked tree (git ls-files -co --exclude-standard phase1_pilot | tar czf b.tgz -T -), colab new -s NAME --gpu T4, colab upload, then colab exec --timeout 1200 -f a %%bash cell that runs the scripts with PYTHONPATH=/content/phase1_pilot (Colab's torch, numpy, and pytest suffice); colab download the JSONs; colab stop -s NAME.
 uv run python scripts/log_experiment.py --render-only              # print the Pareto table from the ledger
 uv run python scripts/log_experiment.py --metrics <json> --exp-id EXP-xxx --title "..." --dry-run
 ```

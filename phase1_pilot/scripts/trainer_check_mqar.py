@@ -34,7 +34,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from phase1_pilot.config import ModelConfig, TrainConfig
 from phase1_pilot.models import build_model
-from phase1_pilot.train import set_seed, train_supervised
+from phase1_pilot.train import model_device, set_seed, train_supervised
 
 ID_OFFSET = 8  # first ID after the eight protocol tokens
 TEST_SEED_OFFSET = 1_000_003
@@ -94,10 +94,11 @@ def answer_accuracy(model: torch.nn.Module, x: torch.Tensor, y: torch.Tensor, ba
     """Greedy accuracy over labelled positions: logits at `t - 1` against `labels[t]`."""
     was_training = getattr(model, "training", False)
     model.eval()
+    device = model_device(model)
     correct = total = 0
     for s in range(0, x.shape[0], batch_size):
-        logits = model(x[s : s + batch_size]).logits[:, :-1]
-        target = y[s : s + batch_size, 1:]
+        logits = model(x[s : s + batch_size].to(device)).logits[:, :-1]
+        target = y[s : s + batch_size, 1:].to(logits.device)
         mask = target != -100
         correct += int((logits.argmax(-1)[mask] == target[mask]).sum())
         total += int(mask.sum())
@@ -150,7 +151,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     res = train_supervised(
         model, train_loader, None,
         TrainConfig(preset=args.preset, batch_size=args.batch_size, max_steps=args.steps, lr=args.lr,
-                    log_every=0, output_dir=None, seed=args.seed, device="cpu"),
+                    log_every=0, output_dir=None, seed=args.seed, device=args.device),
         step_callback=on_step,
     )
     # The same training inputs with every query labelled (inputs do not depend on the label count).
@@ -185,6 +186,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--eval-every", type=int, default=500)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu",
+                   help="training and eval device (default cpu, as EXP-006 to EXP-008 ran); every arm of one experiment uses one device")
     p.add_argument("--output", required=True)
     return p.parse_args(argv)
 
