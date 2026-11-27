@@ -102,7 +102,7 @@ NPROC_PER_NODE=4 OUT_ROOT=runs/h100_stage1 bash scripts/launch_h100_stage1.sh
 
 ## 7. First 3 Decisions on Resume
 
-1. **Decision 1 — Compute Track (Local CPU Today vs. Rent H100 Now):**
+1. **Decision 1 — Compute Track (Local CPU Today vs. GPU):** *Decided `2026-11-27`: GPU work runs on Google Colab, driven by the local `colab` CLI (`colab usage` shows the compute-unit balance). `launch_h100_stage1.sh` assumes `torchrun` on a multi-GPU node and cannot resume, so Stage 1 on Colab needs single-GPU jobs that resume from checkpoints across session limits.*
    - *If staying CPU-only today ($0):* Pick `BL-12` (find a Regime 1 task and budget where `B1` clears its structural floor; step 1, the trainer check, passed in `EXP-007`; step 2 tests label density on the pointer task and needs a preregistration) or `BL-03`/`BL-04` (runnable CPU synthetic testbeds for `H2` stealth Goodharting and `H3` AIPW causal replay). `BL-01` and `BL-02` are blocked on `BL-12` since `EXP-006`. See [`research/BACKLOG.md`](BACKLOG.md).
    - *If provisioning 1–4× H100 (~$80–$150 cloud budget):* First wire the real-text Regime 2 path decided on `2026-11-26` (`BL-11`, §5 item 9), write `scripts/eval_stage1.py` (`BL-07`), tune adaptive/sparse inference FLOPs so `I2-Hybrid` can hit `≤ 1.0× B2 FLOPs`, preregister `EXP-002` using [`research/templates/EXP_PREREG.md`](templates/EXP_PREREG.md), and launch `scripts/launch_h100_stage1.sh`.
 2. **Decision 2 — Fix Adaptive Inference FLOPs Budget Before `EXP-002`:**

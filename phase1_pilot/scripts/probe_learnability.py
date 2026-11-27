@@ -26,9 +26,11 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import random
 import time
 from collections import defaultdict
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -58,24 +60,134 @@ POINTER_MOD = 19
 DEFAULT_POINTER_POOL = 16
 
 
-def generate_pointer_chains(
+@dataclass(frozen=True)
+class PointerBindings:
+    """One prompt's bindings: chain heads, their literals, and the shuffled equations."""
+
+    depth: int
+    heads: list[str]
+    literals: list[int]
+    eqs: list[str]
+
+
+def pointer_binding_rows(
     n: int, depths: tuple[int, ...], seed: int, pool_size: int = DEFAULT_POINTER_POOL
-) -> list[Sample]:
-    """`n` prompts of `POINTER_CHAINS` equal-depth copy chains; the query is chain 0's head."""
+) -> list[PointerBindings]:
+    """`n` binding sets of `POINTER_CHAINS` equal-depth copy chains, cycling `depths`."""
     pool = [f"v{i}" for i in range(pool_size)]
     if POINTER_CHAINS * (max(depths) + 1) > pool_size:
         raise ValueError(f"depth {max(depths)} needs {POINTER_CHAINS * (max(depths) + 1)} names; pool has {pool_size}")
     rng = random.Random(seed)
-    out = []
+    rows = []
     for i in range(n):
         d = depths[i % len(depths)]
-        heads, literals, eqs = _pointer_bindings(rng, d, pool)
-        prompt = _pointer_prompt(eqs, heads[0])
+        rows.append(PointerBindings(d, *_pointer_bindings(rng, d, pool)))
+    return rows
+
+
+def generate_pointer_chains(
+    n: int, depths: tuple[int, ...], seed: int, pool_size: int = DEFAULT_POINTER_POOL
+) -> list[Sample]:
+    """`n` single-query prompts; the query is chain 0's head."""
+    out = []
+    for r in pointer_binding_rows(n, depths, seed, pool_size):
+        prompt = _pointer_prompt(r.eqs, r.heads[0])
         out.append(
-            Sample(prompt=prompt, target=str(literals[0]), full_text=prompt + str(literals[0]),
-                   regime="algorithmic", task="pointer_chain", depth=d, answer_span_start=len(prompt))
+            Sample(prompt=prompt, target=str(r.literals[0]), full_text=prompt + str(r.literals[0]),
+                   regime="algorithmic", task="pointer_chain", depth=r.depth, answer_span_start=len(prompt))
         )
     return out
+
+
+def binding_signature(eqs: list[str]) -> frozenset[str]:
+    """A binding set's identity, independent of equation order."""
+    return frozenset(eqs)
+
+
+def binding_holdout(train: list[PointerBindings], candidates: list[PointerBindings]) -> list[PointerBindings]:
+    """`candidates` whose binding set never occurs in `train`, whatever the equation order or query."""
+    seen = {binding_signature(r.eqs) for r in train}
+    return [r for r in candidates if binding_signature(r.eqs) not in seen]
+
+
+@dataclass(frozen=True)
+class MultiQueryRow:
+    """All chain heads queried in one sequence: `Ptr: ...; Query: a<ans>4; Query: b<ans>9; ...`.
+
+    `answer_positions` index each queried head's answer token in query order;
+    `labelled_positions` is the subset supervised in training.
+    """
+
+    input_ids: list[int]
+    answer_positions: list[int]
+    labelled_positions: list[int]
+    eqs: list[str]
+    queries: list[str]
+    depth: int
+
+
+def multiquery_rows(
+    bindings: list[PointerBindings], seed: int, tok: PilotTokenizer, labelled_queries: int = POINTER_CHAINS
+) -> list[MultiQueryRow]:
+    """Query every head of each binding set once, in random order; label `labelled_queries` of them.
+
+    Query order and label choice use their own random streams, so the label count never
+    changes the inputs and the binding sets match `generate_pointer_chains` at the same seed.
+    The first segment is exactly the single-query prompt of the first queried head.
+    """
+    order_rng, label_rng = random.Random(f"order-{seed}"), random.Random(f"labels-{seed}")
+    out = []
+    for r in bindings:
+        order = order_rng.sample(range(POINTER_CHAINS), POINTER_CHAINS)
+        ids, positions = [tok.bos_id], []
+        for k, c in enumerate(order):
+            ids += tok.encode(_pointer_prompt(r.eqs, r.heads[c]) if k == 0 else f"; Query: {r.heads[c]}<ans>")
+            answer = tok.encode(str(r.literals[c]))
+            if len(answer) != 1:
+                raise ValueError(f"literal {r.literals[c]} is {len(answer)} tokens; answers must be one token")
+            positions.append(len(ids))
+            ids += answer
+        ids.append(tok.eos_id)
+        out.append(MultiQueryRow(ids, positions, sorted(label_rng.sample(positions, labelled_queries)),
+                                 r.eqs, [r.heads[c] for c in order], r.depth))
+    return out
+
+
+def generate_pointer_multiquery(
+    n: int, depths: tuple[int, ...], seed: int, tok: PilotTokenizer,
+    pool_size: int = DEFAULT_POINTER_POOL, labelled_queries: int = POINTER_CHAINS,
+) -> list[MultiQueryRow]:
+    return multiquery_rows(pointer_binding_rows(n, depths, seed, pool_size), seed, tok, labelled_queries)
+
+
+def multiquery_collate(rows: list[MultiQueryRow], pad_id: int) -> dict[str, torch.Tensor]:
+    """Pad rows; supervise the labelled answers and the final `<eos>`, nothing else."""
+    width = max(len(r.input_ids) for r in rows)
+    input_ids = torch.full((len(rows), width), pad_id, dtype=torch.long)
+    attention = torch.zeros((len(rows), width), dtype=torch.long)
+    labels = torch.full((len(rows), width), -100, dtype=torch.long)
+    for i, r in enumerate(rows):
+        input_ids[i, : len(r.input_ids)] = torch.tensor(r.input_ids)
+        attention[i, : len(r.input_ids)] = 1
+        for pos in (*r.labelled_positions, len(r.input_ids) - 1):
+            labels[i, pos] = r.input_ids[pos]
+    return {"input_ids": input_ids, "attention_mask": attention, "labels": labels}
+
+
+@torch.no_grad()
+def multiquery_accuracy(model: torch.nn.Module, rows: list[MultiQueryRow], pad_id: int, batch_size: int = 64) -> dict[str, float]:
+    """Greedy accuracy at each query position (`q1` is the first query) and over all queries."""
+    hits: dict[str, list[bool]] = defaultdict(list)
+    for s in range(0, len(rows), batch_size):
+        chunk = rows[s : s + batch_size]
+        batch = multiquery_collate(chunk, pad_id)
+        preds = model(batch["input_ids"], attention_mask=batch["attention_mask"]).logits.argmax(-1)
+        for i, r in enumerate(chunk):
+            for k, pos in enumerate(r.answer_positions):
+                hit = int(preds[i, pos - 1]) == r.input_ids[pos]
+                hits[f"q{k + 1}"].append(hit)
+                hits["all"].append(hit)
+    return {k: sum(v) / len(v) for k, v in sorted(hits.items(), key=lambda kv: (kv[0] == "all", kv[0]))}
 
 
 def _pointer_bindings(rng: random.Random, d: int, pool: list[str]) -> tuple[list[str], list[int], list[str]]:
@@ -98,18 +210,23 @@ def _pointer_prompt(eqs: list[str], query: str) -> str:
 @torch.no_grad()
 def key_swap_probe(
     model: torch.nn.Module, tok: PilotTokenizer, depth: int, n: int = 200, seed: int = 777,
-    pool_size: int = DEFAULT_POINTER_POOL,
+    pool_size: int = DEFAULT_POINTER_POOL, bindings: list[PointerBindings] | None = None,
 ) -> dict[str, float]:
     """Query each chain head of `n` fixed binding sets; report what the answer depends on.
 
     A model that resolves the query is right for all three keys. One that copies a listed
     literal without matching the key keeps its answer when the key changes and scores 1/3.
     """
-    rng = random.Random(seed)
-    pool = [f"v{i}" for i in range(pool_size)]
+    if bindings is None:  # fresh draws (EXP-006/007); they are not checked against training
+        rng = random.Random(seed)
+        pool = [f"v{i}" for i in range(pool_size)]
+        bindings = [PointerBindings(depth, *_pointer_bindings(rng, depth, pool)) for _ in range(n)]
+    if any(b.depth != depth for b in bindings):
+        raise ValueError(f"key_swap_probe at depth {depth} was given bindings of another depth")
+    n = len(bindings)
     mass = p_right = right = changed = all_right = 0.0
-    for _ in range(n):
-        heads, literals, eqs = _pointer_bindings(rng, depth, pool)
+    for b in bindings:
+        heads, literals, eqs = b.heads, b.literals, b.eqs
         cand = [tok.encode(str(x))[0] for x in literals]
         preds = []
         for head, target in zip(heads, cand):
@@ -153,28 +270,85 @@ def _build_data(args: argparse.Namespace, tok: PilotTokenizer):
                 cells[f"{split}|{s.task}|d{s.depth}"].append(s)
         return train, val, cells
 
-    train = [tokenize_sample(s, tok, MAX_SEQ_LEN) for s in generate_pointer_chains(N_TRAIN, args.train_depths, SEED, args.pool_size)]
-    seen = {tuple(t.input_ids) for t in train}
-    depths = tuple(args.train_depths) + tuple(args.ood_depths)
-    ev = [
-        t for t in (tokenize_sample(s, tok, MAX_SEQ_LEN) for s in generate_pointer_chains(1500, depths, POINTER_EVAL_SEED, args.pool_size))
-        if tuple(t.input_ids) not in seen
+    if args.holdout == "prompt":  # EXP-006: drop eval prompts whose tokens equal a train prompt
+        train = [tokenize_sample(s, tok, MAX_SEQ_LEN) for s in generate_pointer_chains(N_TRAIN, args.train_depths, SEED, args.pool_size)]
+        seen = {tuple(t.input_ids) for t in train}
+        depths = tuple(args.train_depths) + tuple(args.ood_depths)
+        ev = [
+            t for t in (tokenize_sample(s, tok, MAX_SEQ_LEN) for s in generate_pointer_chains(1500, depths, args.eval_seed, args.pool_size))
+            if tuple(t.input_ids) not in seen
+        ]
+        val = [e for e in ev if e.depth in args.train_depths][:256]
+        for s in ev:
+            split = "eval_id" if s.depth in args.train_depths else "eval_ood"
+            cells[f"{split}|{s.task}|d{s.depth}"].append(s)
+        return train, val, cells
+    raise AssertionError("pointer runs with --holdout bindings use _build_pointer_data")
+
+
+def _single_query(rows: list[PointerBindings], tok: PilotTokenizer) -> list[TokenizedSample]:
+    """Each binding set as the single-query sample `generate_pointer_chains` makes of it."""
+    return [
+        tokenize_sample(Sample(prompt=_pointer_prompt(r.eqs, r.heads[0]), target=str(r.literals[0]),
+                               full_text="", regime="algorithmic", task="pointer_chain", depth=r.depth,
+                               answer_span_start=0), tok, MAX_SEQ_LEN)
+        for r in rows
     ]
-    val = [e for e in ev if e.depth in args.train_depths][:256]
-    for s in ev:
+
+
+def _build_pointer_data(args: argparse.Namespace, tok: PilotTokenizer) -> dict[str, Any]:
+    """Pointer data with a binding-set holdout (`--holdout bindings`).
+
+    Training rows are single-query samples or multi-query rows built from the same binding
+    sets. Eval binding sets never occur in training, in any equation order. Every arm is
+    scored on the same single-query cells and the same multi-query rows.
+    """
+    train_b = pointer_binding_rows(N_TRAIN, args.train_depths, SEED, args.pool_size)
+    depths = tuple(args.train_depths) + tuple(args.ood_depths)
+    candidates = pointer_binding_rows(1500, depths, args.eval_seed, args.pool_size)
+    eval_b = binding_holdout(train_b, candidates)
+    single_train = _single_query(train_b, tok)
+    if args.queries_per_row == 1:
+        train: list[Any] = single_train
+    else:
+        train = multiquery_rows(train_b, SEED, tok, args.labelled_queries)
+    cells: dict[str, list[TokenizedSample]] = defaultdict(list)
+    mq_eval: dict[str, list[MultiQueryRow]] = defaultdict(list)
+    eval_mq = multiquery_rows(eval_b, args.eval_seed, tok, POINTER_CHAINS)
+    for s, row in zip(_single_query(eval_b, tok), eval_mq):
         split = "eval_id" if s.depth in args.train_depths else "eval_ood"
         cells[f"{split}|{s.task}|d{s.depth}"].append(s)
-    return train, val, cells
+        mq_eval[f"{split}|d{s.depth}"].append(row)
+    val_rows = [r for r, b in zip(eval_mq, eval_b) if b.depth in args.train_depths][:256]
+    val_single = [s for s in _single_query(eval_b, tok) if s.depth in args.train_depths][:256]
+    return {
+        "train": train, "reference_train": single_train, "cells": cells, "multiquery": mq_eval,
+        "val": val_rows if args.queries_per_row > 1 else val_single,
+        "holdout": {"candidates": len(candidates), "kept": len(eval_b), "dropped": len(candidates) - len(eval_b)},
+        "held_out_bindings": eval_b,
+    }
 
 
 def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     torch.set_num_threads(args.threads)
     set_seed(SEED)
     tok = PilotTokenizer()
-    train, val, cells = _build_data(args, tok)
-    collate = partial(answer_only_collate if args.answer_only else collate_batch, pad_id=tok.pad_id)
-    train_loader = DataLoader(TokenizedDataset(train), batch_size=32, shuffle=True, collate_fn=collate)
-    val_loader = DataLoader(TokenizedDataset(val), batch_size=64, collate_fn=collate)
+    extra: dict[str, Any] = {}
+    if args.tasks == "pointer" and args.holdout == "bindings":
+        data = _build_pointer_data(args, tok)
+        train, val, cells, reference_train = data["train"], data["val"], data["cells"], data["reference_train"]
+        extra = {"multiquery_rows": data["multiquery"], "holdout": data["holdout"], "held_out_bindings": data["held_out_bindings"]}
+    else:
+        train, val, cells = _build_data(args, tok)
+        reference_train = train
+    if args.queries_per_row > 1:
+        collate = partial(multiquery_collate, pad_id=tok.pad_id)
+        train_loader = DataLoader(train, batch_size=32, shuffle=True, collate_fn=collate)
+        val_loader = DataLoader(val, batch_size=64, collate_fn=collate)
+    else:
+        collate = partial(answer_only_collate if args.answer_only else collate_batch, pad_id=tok.pad_id)
+        train_loader = DataLoader(TokenizedDataset(train), batch_size=32, shuffle=True, collate_fn=collate)
+        val_loader = DataLoader(TokenizedDataset(val), batch_size=64, collate_fn=collate)
     model = build_model(ModelConfig.preset(args.preset, vocab_size=tok.vocab_size, max_seq_len=MAX_SEQ_LEN, variant="ntp"))
 
     t0 = time.perf_counter()
@@ -183,11 +357,15 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         model.load_state_dict(state)  # strict: a preset mismatch raises
         res = {"final_train_loss": None, "final_val_loss": None, "history": []}
     else:
+        def abort_on_non_finite(step: int, record: dict[str, Any]) -> None:
+            if not math.isfinite(record["train_loss"]):
+                raise FloatingPointError(f"non-finite train loss {record['train_loss']} at step {step}")
+
         res = train_supervised(
             model, train_loader, val_loader,
             TrainConfig(preset=args.preset, batch_size=32, max_steps=args.steps, lr=LR[args.preset],
                         log_every=max(1, args.steps // 10), output_dir=args.output + ".d", seed=SEED, device="cpu"),
-            pad_id=tok.pad_id,
+            pad_id=tok.pad_id, step_callback=abort_on_non_finite,
         )
     train_seconds = time.perf_counter() - t0
 
@@ -200,16 +378,22 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
                 logits = model(torch.tensor([s.input_ids[: s.prompt_len]])).logits[0, -1]
                 correct += int(int(logits.argmax()) == s.target_ids[0])
                 nll -= float(torch.log_softmax(logits, -1)[s.target_ids[0]])
-            ref = prompt_blind_reference(train, [s for s in samples])
+            ref = prompt_blind_reference(reference_train, [s for s in samples])
             out_cells[key] = {
                 "n": len(samples), "acc": correct / len(samples), "mean_nll": nll / len(samples),
                 "prompt_blind_acc": ref.accuracy, "prompt_blind_nll": ref.mean_nll,
             }
+        held_out = extra.get("held_out_bindings")
         key_swap = (
-            {f"d{d}": key_swap_probe(model, tok, d, pool_size=args.pool_size)
+            {f"d{d}": key_swap_probe(model, tok, d, pool_size=args.pool_size,
+                                     **({} if held_out is None else {"bindings": [b for b in held_out if b.depth == d][:200]}))
              for d in (*args.train_depths, *args.ood_depths)}
             if args.tasks == "pointer" else {}
         )
+        multiquery = {
+            key: {"n": len(rows), **multiquery_accuracy(model, rows, pad_id=tok.pad_id)}
+            for key, rows in sorted(extra.get("multiquery_rows", {}).items())
+        }
     return {
         "config": {**vars(args), "seed": SEED, "n_train": N_TRAIN, "lr": LR[args.preset], "batch_size": 32},
         "train_seconds": train_seconds,
@@ -218,6 +402,8 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "val_curve": [[h["step"], h["val_loss"]] for h in res["history"] if h.get("val_loss")],
         "cells": out_cells,
         "key_swap": key_swap,
+        "multiquery": multiquery,
+        "holdout": extra.get("holdout", {"mode": "prompt"}),
     }
 
 
@@ -229,6 +415,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--ood-depths", type=lambda s: tuple(int(x) for x in s.split(",")), default=(6, 8))
     p.add_argument("--answer-only", action="store_true")
     p.add_argument("--pool-size", type=int, default=DEFAULT_POINTER_POOL, help="pointer variable names v0..v<N-1>")
+    p.add_argument("--queries-per-row", type=int, choices=(1, POINTER_CHAINS), default=1,
+                   help=f"pointer inputs: 1 = one query per prompt (EXP-006); {POINTER_CHAINS} = every chain head queried in one row")
+    p.add_argument("--labelled-queries", type=int, default=None,
+                   help="answers supervised per multi-query row (default: all queries)")
+    p.add_argument("--holdout", choices=("prompt", "bindings"), default="prompt",
+                   help="pointer eval rows exclude train prompts (EXP-006) or every train binding set")
+    p.add_argument("--eval-seed", type=int, default=POINTER_EVAL_SEED, help="seed of the pointer eval binding sets")
     p.add_argument("--steps", type=int, default=3000)
     p.add_argument("--eval-checkpoint", default=None,
                    help="score this saved probe checkpoint (`<output>.d/checkpoint.pt`) instead of training")
@@ -237,6 +430,14 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     args = p.parse_args(argv)
     if set(args.train_depths) & set(args.ood_depths):
         p.error("--train-depths and --ood-depths must be disjoint")
+    if args.labelled_queries is None:
+        args.labelled_queries = args.queries_per_row
+    if not 1 <= args.labelled_queries <= args.queries_per_row:
+        p.error(f"--labelled-queries must be between 1 and --queries-per-row ({args.queries_per_row})")
+    if args.queries_per_row > 1 and args.holdout != "bindings":
+        p.error("--queries-per-row > 1 needs --holdout bindings: a multi-query row contains every single-query prompt")
+    if args.holdout == "bindings" and args.tasks != "pointer":
+        p.error("--holdout bindings applies to --tasks pointer only")
     return args
 
 

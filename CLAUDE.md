@@ -12,8 +12,8 @@ The root holds the theory (`00-unified-framework.md` synthesizes Tracks 1–3 in
 
 ```bash
 uv sync                                    # CPU torch; pyproject pins the pytorch-cpu index
-uv run pytest                              # full suite: 181 pass and 21 skip, ~25 s on an idle CPU, ~45 s under load (addopts sets -q; a second -q hides the summary)
-uv run --with "transformers==5.24.0" --with "tokenizers==0.23.3" pytest   # 204 pass: adds the real-tokenizer variants and the LlamaForCausalLM logit-parity tests (versions from uv.lock; no Hub access needed)
+uv run pytest                              # full suite: 199 pass and 21 skip, ~25 s on an idle CPU, ~45 s under load (addopts sets -q; a second -q hides the summary)
+uv run --with "transformers==5.24.0" --with "tokenizers==0.23.3" pytest   # 222 pass: adds the real-tokenizer variants and the LlamaForCausalLM logit-parity tests (versions from uv.lock; no Hub access needed)
 uv run pytest tests/test_rl.py::test_ssl_rl_trainer_anti_sabotage_and_smoke_micro_small -v   # one test
 uv run pytest tests/test_eval.py -k parity -v                                                # by keyword
 uv run --with pytest-cov pytest --cov=phase1_pilot --cov-report=term-missing                 # coverage (pytest-cov is not a project dependency)
@@ -22,6 +22,7 @@ uv run python -m phase1_pilot.train --help                         # train one a
 uv run python scripts/aggregate_seeds.py runs/s1/micro_pilot_metrics.json runs/s2/micro_pilot_metrics.json   # per-arm mean ± std and paired diffs across seeds
 uv run python scripts/probe_learnability.py --tasks pointer --train-depths 0,1 --ood-depths 2 --output runs/p.json   # one-model check against the prompt-blind floor (EXP-006)
 uv run python scripts/probe_learnability.py --tasks pointer --train-depths 0,1 --ood-depths 2 --eval-checkpoint runs/p.json.d/checkpoint.pt --output runs/p_eval.json   # re-score a saved probe without training (repeat its data and model flags, e.g. --answer-only); pointer runs add a key-swap probe (EXP-007 Part A)
+uv run python scripts/probe_learnability.py --tasks pointer --train-depths 0 --ood-depths 1 --answer-only --queries-per-row 3 --labelled-queries 1 --holdout bindings --eval-seed 9001 --steps 10000 --output runs/p3q.json   # multi-query pointer rows (EXP-008); --holdout bindings drops eval binding sets seen in training
 uv run --with "transformers==5.24.0" --with "tokenizers==0.23.3" --with datasets python scripts/compare_tokenizers.py --output runs/tok.json   # Hub tokenizer comparison behind the BL-11 choice (needs network)
 uv run python scripts/trainer_check_mqar.py --output runs/mqar.json   # Zoology MQAR trainer check, ~20 min solo (EXP-007); --supervised-queries 1 labels one query per row
 uv run python scripts/log_experiment.py --render-only              # print the Pareto table from the ledger

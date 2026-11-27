@@ -106,6 +106,23 @@ def answer_accuracy(model: torch.nn.Module, x: torch.Tensor, y: torch.Tensor, ba
     return correct / total
 
 
+def train_query_accuracy(
+    model: torch.nn.Module, x: torch.Tensor, y_labelled: torch.Tensor, y_all: torch.Tensor, n_rows: int = 1000
+) -> dict[str, float | None]:
+    """Accuracy on training rows, split into the queries that were labelled and those that were not.
+
+    A model that memorized its rows is right on the labelled queries only; one that learned
+    recall is right on both. `unlabelled` is None when every query was labelled.
+    """
+    x, y_labelled, y_all = x[:n_rows], y_labelled[:n_rows], y_all[:n_rows]
+    unlabelled = torch.where(y_labelled == -100, y_all, torch.full_like(y_all, -100))
+    has_unlabelled = bool((unlabelled != -100).any())
+    return {
+        "labelled": answer_accuracy(model, x, y_labelled),
+        "unlabelled": answer_accuracy(model, x, unlabelled) if has_unlabelled else None,
+    }
+
+
 def run(args: argparse.Namespace) -> dict[str, Any]:
     torch.set_num_threads(args.threads)
     set_seed(args.seed)
@@ -136,6 +153,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     log_every=0, output_dir=None, seed=args.seed, device="cpu"),
         step_callback=on_step,
     )
+    # The same training inputs with every query labelled (inputs do not depend on the label count).
+    _, y_tr_all = generate_mqar(args.n_train, seed=args.seed, **{**data_kw, "supervised_queries": None})
+    train_query_acc = train_query_accuracy(model, x_tr, y_tr, y_tr_all)
     reached = next((p["step"] for p in curve if p["test_acc"] >= 0.99), None)
     return {
         "config": vars(args),
@@ -144,6 +164,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         "final_train_loss": res["final_train_loss"],
         "final_test_acc": curve[-1]["test_acc"],
         "first_step_test_acc_ge_0.99": reached,
+        "final_train_query_acc": train_query_acc,
         "curve": curve,
     }
 

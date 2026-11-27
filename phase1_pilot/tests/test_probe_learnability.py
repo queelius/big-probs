@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import importlib.util
 import re
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -17,6 +18,7 @@ from phase1_pilot.data.generators import tokenize_sample
 _SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "probe_learnability.py"
 _spec = importlib.util.spec_from_file_location("probe_learnability", _SCRIPT)
 probe = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = probe  # dataclasses resolve their module through sys.modules
 assert _spec.loader is not None
 _spec.loader.exec_module(probe)
 
@@ -124,3 +126,153 @@ def test_pointer_chains_match_exp006(depths, pool, digest):
 def test_overlapping_depths_are_rejected():
     with pytest.raises(SystemExit):
         probe.parse_args(["--train-depths", "1,2", "--ood-depths", "2,3", "--output", "x.json"])
+
+
+# --- Multi-query pointer rows (BL-12 step 2) ---------------------------------------------
+
+
+def _segments(row, tok):
+    """The decoded text before each answer position, and the decoded answer token."""
+    return [
+        (tok.decode(row.input_ids[1:p], skip_special_tokens=False), tok.decode([row.input_ids[p]]))
+        for p in row.answer_positions
+    ]
+
+
+@pytest.mark.parametrize("labelled", [1, 3])
+def test_multiquery_row_queries_every_head_once_and_labels_its_answer(labelled):
+    tok = PilotTokenizer()
+    rows = probe.generate_pointer_multiquery(60, (0, 1), seed=2, tok=tok, labelled_queries=labelled)
+    for row in rows:
+        assert len(row.answer_positions) == probe.POINTER_CHAINS
+        assert len(row.labelled_positions) == labelled
+        assert set(row.labelled_positions) <= set(row.answer_positions)
+        assert row.input_ids[0] == tok.bos_id and row.input_ids[-1] == tok.eos_id
+        segments = _segments(row, tok)
+        # The first segment is exactly the single-query prompt for the first queried head.
+        assert segments[0][0] == probe._pointer_prompt(row.eqs, row.queries[0])
+        for (prefix, answer), query in zip(segments, row.queries):
+            assert prefix.endswith(f"Query: {query}<ans>")
+            assert answer == _resolve(probe._pointer_prompt(row.eqs, query))[0]
+        assert len(set(row.queries)) == probe.POINTER_CHAINS
+
+
+def test_multiquery_label_count_does_not_change_inputs():
+    tok = PilotTokenizer()
+    one = probe.generate_pointer_multiquery(40, (0,), seed=7, tok=tok, labelled_queries=1)
+    three = probe.generate_pointer_multiquery(40, (0,), seed=7, tok=tok, labelled_queries=3)
+    assert [r.input_ids for r in one] == [r.input_ids for r in three]
+    assert len({r.labelled_positions[0] - r.answer_positions[0] for r in one}) > 1  # not always query 1
+
+
+def test_multiquery_collate_supervises_labelled_answers_and_eos_only():
+    tok = PilotTokenizer()
+    rows = probe.generate_pointer_multiquery(4, (0, 1), seed=3, tok=tok, labelled_queries=1)
+    batch = probe.multiquery_collate(rows, pad_id=tok.pad_id)
+    for i, row in enumerate(rows):
+        kept = (batch["labels"][i] != -100).nonzero().flatten().tolist()
+        assert kept == sorted(row.labelled_positions + [len(row.input_ids) - 1])
+        assert batch["labels"][i, kept].tolist() == [row.input_ids[p] for p in kept]
+        assert int(batch["attention_mask"][i].sum()) == len(row.input_ids)
+
+
+def test_binding_signature_ignores_equation_order():
+    assert probe.binding_signature(["v1=3", "v2=5"]) == probe.binding_signature(["v2=5", "v1=3"])
+    assert probe.binding_signature(["v1=3", "v2=5"]) != probe.binding_signature(["v1=3", "v2=6"])
+
+
+def test_binding_holdout_drops_every_eval_row_whose_bindings_were_trained_on():
+    train = probe.pointer_binding_rows(400, (0,), seed=1)
+    reused = probe.pointer_binding_rows(5, (0,), seed=1)  # the first train rows again
+    fresh = probe.pointer_binding_rows(200, (0,), seed=2)
+    kept = probe.binding_holdout(train, reused + fresh)
+    seen = {probe.binding_signature(r.eqs) for r in train}
+    assert all(probe.binding_signature(r.eqs) not in seen for r in kept)
+    assert not any(r in kept for r in reused) and len(kept) > 150
+
+
+def test_binding_rows_drive_the_single_query_samples():
+    rows = probe.pointer_binding_rows(20, (0, 1), seed=42)
+    samples = probe.generate_pointer_chains(20, (0, 1), seed=42)
+    assert [probe._pointer_prompt(r.eqs, r.heads[0]) for r in rows] == [s.prompt for s in samples]
+    assert [str(r.literals[0]) for r in rows] == [s.target for s in samples]
+
+
+def test_multiquery_accuracy_scores_each_query_position():
+    tok = PilotTokenizer()
+    rows = probe.generate_pointer_multiquery(30, (0,), seed=4, tok=tok, labelled_queries=3)
+
+    class Oracle(torch.nn.Module):
+        def forward(self, input_ids, attention_mask=None):
+            logits = torch.full((*input_ids.shape, tok.vocab_size), -1e4)
+            for b, row in enumerate(input_ids.tolist()):
+                for t in range(len(row) - 1):
+                    logits[b, t, row[t + 1]] = 0.0
+            return SimpleNamespace(logits=logits)
+
+    acc = probe.multiquery_accuracy(Oracle(), rows, pad_id=tok.pad_id)
+    assert acc == {"q1": 1.0, "q2": 1.0, "q3": 1.0, "all": 1.0}
+
+
+@pytest.mark.parametrize("bad,message", [
+    (["--queries-per-row", "3", "--holdout", "prompt"], "needs --holdout bindings"),
+    (["--queries-per-row", "3", "--labelled-queries", "4", "--holdout", "bindings"], "--labelled-queries"),
+    (["--queries-per-row", "1", "--labelled-queries", "2"], "--labelled-queries"),
+])
+def test_multiquery_flags_are_validated(bad, message, capsys):
+    with pytest.raises(SystemExit):
+        probe.parse_args(["--tasks", "pointer", *bad, "--output", "x.json"])
+    err = capsys.readouterr().err
+    assert message in err and "unrecognized" not in err
+
+
+def test_labelled_queries_default_to_every_query():
+    args = probe.parse_args(["--tasks", "pointer", "--queries-per-row", "3", "--holdout", "bindings", "--output", "x.json"])
+    assert args.labelled_queries == 3
+
+
+def test_multiquery_probe_runs_end_to_end_on_a_binding_holdout(tmp_path, monkeypatch):
+    monkeypatch.setattr(probe, "N_TRAIN", 64)
+    report = probe.main([
+        "--tasks", "pointer", "--train-depths", "0", "--ood-depths", "1", "--answer-only",
+        "--queries-per-row", "3", "--labelled-queries", "1", "--holdout", "bindings", "--eval-seed", "9001",
+        "--steps", "2", "--threads", "1", "--output", str(tmp_path / "r.json"),
+    ])
+    assert set(report["multiquery"]) == {"eval_id|d0", "eval_ood|d1"}
+    assert set(report["multiquery"]["eval_id|d0"]) == {"n", "q1", "q2", "q3", "all"}
+    assert report["key_swap"] and report["cells"]
+    assert report["holdout"]["dropped"] >= 0 and report["holdout"]["kept"] == sum(c["n"] for c in report["cells"].values())
+
+
+def test_key_swap_probe_can_run_on_given_held_out_bindings():
+    tok = PilotTokenizer()
+    held_out = probe.pointer_binding_rows(30, (0,), seed=9001)
+    oracle = probe.key_swap_probe(_PromptRuleModel(lambda p: _resolve(p)[0]), tok, 0, bindings=held_out)
+    assert oracle["n_prompts"] == 30 and oracle["frac_all_keys_right"] == 1.0
+    with pytest.raises(ValueError, match="depth"):
+        probe.key_swap_probe(_PromptRuleModel(lambda p: _resolve(p)[0]), tok, 1, bindings=held_out)
+
+
+def test_binding_holdout_run_key_swaps_only_held_out_bindings(tmp_path, monkeypatch):
+    monkeypatch.setattr(probe, "N_TRAIN", 64)
+    used: list = []
+    real = probe.key_swap_probe
+    monkeypatch.setattr(probe, "key_swap_probe", lambda *a, **kw: used.append(kw.get("bindings")) or real(*a, **kw))
+    probe.main(["--tasks", "pointer", "--train-depths", "0", "--ood-depths", "1", "--answer-only",
+                "--holdout", "bindings", "--eval-seed", "9001", "--steps", "1", "--threads", "1",
+                "--output", str(tmp_path / "r.json")])
+    train = {probe.binding_signature(r.eqs) for r in probe.pointer_binding_rows(64, (0,), probe.SEED)}
+    assert used and all(b is not None for b in used)
+    assert all(probe.binding_signature(r.eqs) not in train for b in used for r in b)
+
+
+def test_non_finite_pointer_train_loss_aborts_the_run(tmp_path, monkeypatch):
+    monkeypatch.setattr(probe, "N_TRAIN", 64)
+
+    def fake_train(model, train_loader, val_loader, cfg, *, pad_id, step_callback):
+        step_callback(1, {"train_loss": float("inf")})
+
+    monkeypatch.setattr(probe, "train_supervised", fake_train)
+    with pytest.raises(FloatingPointError, match="step 1"):
+        probe.main(["--tasks", "pointer", "--train-depths", "0", "--ood-depths", "1", "--answer-only",
+                    "--steps", "2", "--threads", "1", "--output", str(tmp_path / "r.json")])
