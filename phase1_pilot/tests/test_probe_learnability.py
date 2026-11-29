@@ -276,3 +276,112 @@ def test_non_finite_pointer_train_loss_aborts_the_run(tmp_path, monkeypatch):
     with pytest.raises(FloatingPointError, match="step 1"):
         probe.main(["--tasks", "pointer", "--train-depths", "0", "--ood-depths", "1", "--answer-only",
                     "--steps", "2", "--threads", "1", "--output", str(tmp_path / "r.json")])
+
+
+# --- Format contrasts (BL-12 step 3 / EXP-009) --------------------------------------------
+
+
+def test_token_level_equals_matches_string_encoding_for_all_keys_and_values():
+    tok = PilotTokenizer()
+    for i in range(16):
+        for j in range(19):
+            eqs = [f"v{i}={j}", f"v{(i + 1) % 16}={(j + 1) % 19}", f"v{(i + 2) % 16}={(j + 2) % 19}"]
+            assert probe._encode_pointer_prompt(eqs, f"v{i}", tok, "equals", "key_ans") == tok.encode(
+                probe._pointer_prompt(eqs, f"v{i}")
+            )
+
+
+def test_adjacent_avoids_token_merge_collisions_and_preserves_length():
+    tok = PilotTokenizer()
+    eqs = ["v1=0", "v1=5", "v2=17"]  # string concat `v10` would collide with token `v10`
+    eq_ids = probe._encode_pointer_prompt(eqs, "v1", tok, "equals", "key_ans")
+    adj_ids = probe._encode_pointer_prompt(eqs, "v1", tok, "adjacent", "key_ans")
+    assert len(eq_ids) == len(adj_ids)
+    eq_tok = tok.encode("=")[0]
+    v1_tok, zero_tok, v10_tok = tok.encode("v1")[0], tok.encode("0")[0], tok.encode("v10")[0]
+    assert v10_tok not in adj_ids
+    # In `equals`, `v1`, `=`, `0` appear at offsets 0, +1, +2; in `adjacent`, `v1`, `0`, `=`.
+    pos_eq = eq_ids.index(v1_tok)
+    pos_adj = adj_ids.index(v1_tok)
+    assert pos_eq == pos_adj
+    assert eq_ids[pos_eq : pos_eq + 3] == [v1_tok, eq_tok, zero_tok]
+    assert adj_ids[pos_adj : pos_adj + 3] == [v1_tok, zero_tok, eq_tok]
+
+
+def test_ans_key_query_format_swaps_only_query_and_ans_tokens():
+    tok = PilotTokenizer()
+    eqs = ["v0=7", "v11=17", "v3=8"]
+    ka = probe._encode_pointer_prompt(eqs, "v3", tok, "equals", "key_ans")
+    ak = probe._encode_pointer_prompt(eqs, "v3", tok, "equals", "ans_key")
+    assert len(ka) == len(ak)
+    assert ka[:-2] == ak[:-2]
+    assert ka[-2:] == [tok.encode("v3")[0], tok.ans_id]
+    assert ak[-2:] == [tok.ans_id, tok.encode("v3")[0]]
+
+
+def test_masked_answer_history_hides_gold_answers_in_inputs_but_keeps_gold_labels():
+    tok = PilotTokenizer()
+    bindings = probe.pointer_binding_rows(20, (0,), seed=5)
+    gold = probe.multiquery_rows(bindings, 5, tok, 3, answer_history="gold")
+    masked = probe.multiquery_rows(bindings, 5, tok, 3, answer_history="masked")
+    for g, m in zip(gold, masked):
+        assert len(g.input_ids) == len(m.input_ids)
+        assert g.answer_positions == m.answer_positions
+        assert g.labelled_positions == m.labelled_positions
+        assert g.answer_ids == m.answer_ids
+        for pos, ans_id in zip(m.answer_positions, m.answer_ids):
+            assert g.input_ids[pos] == ans_id
+            assert m.input_ids[pos] == tok.sep_id
+            assert m.input_ids[pos] != ans_id
+    batch = probe.multiquery_collate(masked, pad_id=tok.pad_id)
+    for i, m in enumerate(masked):
+        kept = (batch["labels"][i] != -100).nonzero().flatten().tolist()
+        assert kept == sorted(m.labelled_positions + [len(m.input_ids) - 1])
+        assert batch["labels"][i, m.labelled_positions].tolist() == m.answer_ids
+        assert int(batch["labels"][i, len(m.input_ids) - 1]) == tok.eos_id
+
+    class SepPredictor(torch.nn.Module):
+        def forward(self, input_ids, attention_mask=None):
+            logits = torch.full((*input_ids.shape, tok.vocab_size), -1e4)
+            logits[:, :, tok.sep_id] = 0.0
+            return SimpleNamespace(logits=logits)
+
+    assert probe.multiquery_accuracy(SepPredictor(), masked, pad_id=tok.pad_id)["all"] == 0.0
+
+
+@pytest.mark.parametrize("kv_format", ["equals", "adjacent"])
+@pytest.mark.parametrize("query_format", ["key_ans", "ans_key"])
+@pytest.mark.parametrize("answer_history", ["gold", "masked"])
+def test_first_segment_of_multiquery_matches_single_query_across_all_formats(kv_format, query_format, answer_history):
+    tok = PilotTokenizer()
+    bindings = probe.pointer_binding_rows(15, (0, 1), seed=13)
+    rows = probe.multiquery_rows(
+        bindings, 13, tok, 3, kv_format=kv_format, query_format=query_format, answer_history=answer_history,
+    )
+    for row in rows:
+        expected = [tok.bos_id] + probe._encode_pointer_prompt(row.eqs, row.queries[0], tok, kv_format, query_format)
+        assert row.input_ids[: row.answer_positions[0]] == expected
+
+
+def test_format_and_lr_flags_validated_and_forwarded(tmp_path, monkeypatch):
+    with pytest.raises(SystemExit):
+        probe.parse_args(["--tasks", "pointer", "--kv-format", "adjacent", "--holdout", "prompt", "--output", "x.json"])
+    with pytest.raises(SystemExit):
+        probe.parse_args(["--tasks", "pointer", "--answer-history", "masked", "--queries-per-row", "1",
+                          "--holdout", "bindings", "--output", "x.json"])
+
+    monkeypatch.setattr(probe, "N_TRAIN", 64)
+    report = probe.main([
+        "--tasks", "pointer", "--train-depths", "0", "--ood-depths", "1", "--answer-only",
+        "--queries-per-row", "3", "--kv-format", "adjacent", "--query-format", "ans_key",
+        "--answer-history", "masked", "--holdout", "bindings", "--eval-seed", "9002",
+        "--lr", "0.001", "--steps", "2", "--threads", "1", "--output", str(tmp_path / "r.json"),
+    ])
+    assert report["config"]["lr"] == pytest.approx(1e-3)
+    assert report["config"]["kv_format"] == "adjacent"
+    assert report["config"]["query_format"] == "ans_key"
+    assert report["config"]["answer_history"] == "masked"
+    for key, cell in report["cells"].items():
+        bits = report["cell_hits"][key]
+        assert len(bits) == cell["n"]
+        assert bits.count("1") / len(bits) == pytest.approx(cell["acc"])

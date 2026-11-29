@@ -14,6 +14,7 @@
 | **`EXP-006`** | `2026-11-26` | Regime 1 Learnability Scoping (reinterprets `EXP-001`) | `RQ-01`, `H1`, `H1b` | `0.98M` (one `2.85M`), 13 probes × 3k–20k steps | `7.29` CPU-hrs (summed; runs overlapped) | `completed` | `NEGATIVE` *(not preregistered)* |
 | **`EXP-007`** | `2026-11-27` | Trainer Check on Zoology MQAR (`BL-12` step 1) | `RQ-01`, `H1` | `0.92M`/`0.86M`, 3 arms × 10k steps | `3.95` CPU-hrs (summed; runs overlapped) | `completed` | `RULE A` *(stack learns MQAR)* |
 | **`EXP-008`** | `2026-11-27` | Labels per Row on MQAR and Pointer Chains (`BL-12` step 2) | `RQ-01`, `H1` | `0.92M`/`0.98M`, 6 arms × 10k steps | `6.98` CPU-hrs (summed; runs overlapped) | `completed` | `NEGATIVE` *(all 6 arms plateau)* |
+| **`EXP-009`** | `2026-11-29` | Format Contrasts on MQAR and Pointer Chains (`BL-12` step 3) | `RQ-01`, `H1` | `0.92M`/`0.98M`, 10 arms × 10k steps | `~0.8` T4 GPU-hrs *(est.)* | `preregistered` | `PENDING` |
 | **`EXP-002`** | `planned` | Phase 1 Stage 1 H100 Core Pilot | `RQ-01`, `H1`, `H1a`, `H1b`, `H1c` | `160M` vs `410M`/`1.0B` (2B tok) | `~35–40` H100-hrs | `planned` | `PENDING` |
 | **`EXP-003`** | `planned` | Phase 2 Factorized Matrix & H1 Transfer Audit | `RQ-01`, `H1`, `H1a`, `H1c` | `Qwen2.5-0.5B/1.5B` vs `3B/7B` | `~250–400` H100-hrs | `planned` | `PENDING` |
 | **`EXP-004`** | `planned` | Phase 3 Cross-Domain Tier 0B–2 Stack & H2 Test | `RQ-02`, `RQ-03`, `H2` | PDE / Contract PoV + PAJAMA + PP | `~500–1000` H100-hrs | `planned` | `PENDING` |
@@ -199,6 +200,50 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Single seed (42) for every arm**, as preregistered.
 
 **Next (`BL-12` step 3, not yet preregistered; revised after a Codex review of this write-up).** Test format differences on CPU before any GPU work, one at a time and on paired renderings of the same binding rows and query order: (i) on MQAR, move a reserved separator token from after each value to between key and value, so context length and query positions stay fixed and only the offset changes; (ii) on pointer rows, the matching move toward adjacency, checked by token IDs (`v0 7` still puts a space token between key and value under `PilotTokenizer`), with query markers, answer history, label masks, `<eos>` weighting, and vocabulary held fixed; (iii) the pointer answer history removed (queries without the earlier gold answers in the input), which tests the elimination shortcut; (iv) lr `1e-3` crossed with both pointer formats. Fresh shared binding holdout; endpoints are the first-query accuracy and the key swap. An offset-specific conclusion needs the controlled contrast in (i) and (ii); a failure in one task and a success in the other otherwise shows only that that format intervention matters at this budget.
+
+### `EXP-009`: Format Contrasts on MQAR and Pointer Chains (`BL-12` step 3; preregistered `2026-11-29`)
+**Preregistration** (written and committed before the runs; not to be edited after them).
+- **Question.** `EXP-007` and `EXP-008` showed that our `micro-small` `LlamaLM` + `train_supervised` stack learns Zoology MQAR (`1.000` test accuracy with 3–4 labels/row in 10k steps) yet plateaus at the `1/3` copy floor on `d=0` pointer chains even with 3 labelled answers/row (`P3`: `0.368`, Bonferroni `p = 0.081`, learning elimination on `q2`/`q3` rather than lookup). Which isolated surface-format or learning-rate difference between the two tasks explains the gap at 10,000 steps: (i) key-to-value context offset (`+1` adjacent vs. `+2` behind a constant separator), (ii) learning rate (`1.5e-3` vs. `1e-3`), (iii) earlier gold answers in the multi-query input enabling the elimination shortcut (`gold` vs. neutral `<sep>` placeholders `masked`), or (iv) query-to-prediction offset (`Query: k<ans>`, predicting from `<ans>` at offset `+1`, vs. `Query: <ans>k`, predicting directly from `k` at offset `0`)?
+- **What stays fixed.** `micro-small` `LlamaLM`, `train_supervised` defaults (AdamW, 5% warmup, cosine to 10%, clip 1.0, weight decay 0.01), seed 42, 10,000 steps, batch 32, one run per arm. Every arm runs on the same device: one Colab NVIDIA T4 GPU (`--device cuda`, chosen by the user for `EXP-009`; see commit `1be2edb`).
+- **MQAR arms** (`scripts/trainer_check_mqar.py`; 127 keys, 128 values, `K=4`, `seq_len=64`, 10k train / 1k test rows, all 4 queries labelled, lr `1e-3`, eval every 500 steps). Both arms reserve one dedicated separator token outside the key, value, and filler ranges (`vocab = 265`, identical `n_params`) and share context length `12` (`3 * K`), keys, values, filler, query positions, and labels bit-for-bit:
+  - `M_adj` `mqar_sep_after`: `--kv-sep-mode after_value` (`k v SEP`, value at offset `+1` from key).
+  - `M_sep` `mqar_sep_between`: `--kv-sep-mode between_kv` (`k SEP v`, value at offset `+2` from key).
+- **Pointer arms** (`scripts/probe_learnability.py`; `--tasks pointer --train-depths 0 --ood-depths 1 --answer-only --queries-per-row 3 --holdout bindings --eval-seed 9002 --steps 10000 --device cuda`; pool 16, 50,000 training binding sets, all 3 answers + `<eos>` labelled). Every arm uses token-ID-level encoding (preventing `PilotTokenizer` string-merge collisions such as `v1`+`0` $\to$ `v10`), identical sequence length (`33` tokens), identical `512`-token vocabulary, identical binding rows and query order, and a fresh shared binding holdout (`eval_seed=9002`: 1,500 candidates, 13 dropped, `n = 737` at `d=0`, `n = 750` at `d=1`). Each arm is evaluated in its own `(kv_format, query_format, answer_history)`:
+
+  | Arm | Context (`--kv-format`) | History (`--answer-history`) | Query (`--query-format`) | LR | Single-factor role |
+  | :--- | :--- | :--- | :--- | ---: | :--- |
+  | `F1` `ptr_eq_gold_lr15` | `equals` (`[k, '=', v]`, +2) | `gold` | `key_ans` (`Query: k<ans>`, +1) | `1.5e-3` | CUDA control (matches `EXP-008` `P3`) |
+  | `F2` `ptr_adj_gold_lr15` | `adjacent` (`[k, v, '=']`, +1) | `gold` | `key_ans` | `1.5e-3` | Context offset at lr `1.5e-3` (vs. `F1`) |
+  | `F3` `ptr_eq_gold_lr10` | `equals` | `gold` | `key_ans` | `1e-3` | LR on `equals` (vs. `F1`) |
+  | `F4` `ptr_adj_gold_lr10` | `adjacent` | `gold` | `key_ans` | `1e-3` | Context offset at lr `1e-3` (vs. `F3`); LR on `adjacent` (vs. `F2`) |
+  | `F5` `ptr_eq_masked_lr10` | `equals` | `masked` (`<sep>`) | `key_ans` | `1e-3` | Remove answer history / elimination (vs. `F3`) |
+  | `F6` `ptr_adj_masked_lr10` | `adjacent` | `masked` (`<sep>`) | `key_ans` | `1e-3` | Context offset under `masked` (vs. `F5`); history under `adjacent` (vs. `F4`) |
+  | `F7` `ptr_adj_masked_qkey_lr10` | `adjacent` | `masked` (`<sep>`) | `ans_key` (`Query: <ans>k`, 0) | `1e-3` | Predict directly from query key `k` (vs. `F6`); full bridge to MQAR geometry |
+  | `F8` `ptr_eq_masked_qkey_lr10` | `equals` | `masked` (`<sep>`) | `ans_key` (`Query: <ans>k`, 0) | `1e-3` | Predict from `k` under `equals` (vs. `F5`); context offset at query-offset 0 (vs. `F7`) |
+
+- **Metrics and thresholds.**
+  - *Primary:* MQAR final held-out accuracy (`n = 4,000` queries); pointer single-query `eval_id` `d=0` greedy accuracy (`n = 737`, matching the first query prefix with zero answer history).
+  - *Secondary:* pointer key-swap probe on the first 200 held-out `d=0` binding sets (`frac_prediction_changes_with_key`, `frac_all_keys_right`, `mean_candidate_mass`), multi-query `d=0` `q1`/`q2`/`q3` (under `masked` history, elimination is impossible so `q2`/`q3` stay at `1/3` unless lookup is learned), and `d=1` OOD (reported, not decided on).
+  - *Thresholds* (same as `EXP-008`): an arm *learns* if primary accuracy `≥ 0.90`, *plateaus* if `≤ floor + 0.05` (MQAR `0.30`; pointer `0.383`), and is *partial* in between.
+  - *Tests:* (a) Floor test on each pointer arm's primary `d=0` cell (`n = 737`) vs. `1/3`, one-sided exact binomial, Bonferroni over all 8 pointer arms (`α = 0.05`, `p_corr = min(1, 8 * p)`). (b) Exact two-sided McNemar test on shared `d=0` prompts (`cell_hits`) for any claimed difference among the 10 pre-specified single-factor pairs (`F1–F2`, `F1–F3`, `F2–F4`, `F3–F4`, `F3–F5`, `F4–F6`, `F5–F6`, `F5–F8`, `F6–F7`, `F7–F8`), Bonferroni-corrected over the 10 pairs (`α = 0.05`).
+- **Decision rules** (single seed; triage, not proof):
+  - *Context-offset conclusion (requires BOTH tasks):* Context key-value adjacency is established as a shared bottleneck iff `M_adj` learns (`≥ 0.90`) while `M_sep` fails to learn (`< 0.90`) AND at least one `adjacent` pointer arm learns (`≥ 0.90`) while its paired `equals` arm fails to learn. If `M_sep` learns (`≥ 0.90`), a `+2` context offset behind a constant separator alone does not stop `LlamaLM` from learning recall at 10k steps.
+  - *Pointer intervention sufficiency:* Any pointer arm reaching primary `d=0` accuracy `≥ 0.90` AND key-swap `frac_all_keys_right ≥ 0.80` unlocks `BL-12` step 4 (multi-seed confirmation and climbing depth `d ∈ {1, 2, 4}` to build a competent micro Regime 1 testbed). A success in one task and failure in the other shows only that that format intervention matters for that task at this budget, not a universal offset rule.
+  - *All-negative fallback:* If all 8 pointer arms fail to learn (`< 0.90`) while `M_adj` learns, none of these four format/lr interventions is sufficient on the pointer task at 10k steps; remaining candidates are `<eos>` loss weight, training-set size/epoch count (`50k` vs. `10k`), header/padding structure, or moving the first arm comparison to `L2` (`BL-12` item 4).
+- **Abort.** NaN or Inf train loss, checked after every step in both scripts (`FloatingPointError`); an aborted arm is reported as aborted at its step.
+- **Budget.** One Colab NVIDIA T4 GPU (`--device cuda`). From commit `1be2edb`'s T4 timing (`0.036 s/step` MQAR, `0.024 s/step` 3-label pointer): 2 MQAR arms (~12 min) + 8 pointer arms (~32 min) ≈ 45–55 min wall clock (~0.8 T4 GPU-hrs). No budget stop; any overrun is reported.
+- **Commands** (executed sequentially on Colab T4 with `PYTHONPATH=/content/phase1_pilot`, outputs in `runs/exp009/`):
+  - `M_adj`: `python scripts/trainer_check_mqar.py --kv-sep-mode after_value --device cuda --output runs/exp009/m_adj.json`
+  - `M_sep`: `python scripts/trainer_check_mqar.py --kv-sep-mode between_kv --device cuda --output runs/exp009/m_sep.json`
+  - Pointer common flags: `--tasks pointer --train-depths 0 --ood-depths 1 --answer-only --queries-per-row 3 --holdout bindings --eval-seed 9002 --steps 10000 --device cuda`
+    - `F1`: `--kv-format equals --answer-history gold --query-format key_ans --lr 0.0015 --output runs/exp009/f1_eq_gold_lr15.json`
+    - `F2`: `--kv-format adjacent --answer-history gold --query-format key_ans --lr 0.0015 --output runs/exp009/f2_adj_gold_lr15.json`
+    - `F3`: `--kv-format equals --answer-history gold --query-format key_ans --lr 0.001 --output runs/exp009/f3_eq_gold_lr10.json`
+    - `F4`: `--kv-format adjacent --answer-history gold --query-format key_ans --lr 0.001 --output runs/exp009/f4_adj_gold_lr10.json`
+    - `F5`: `--kv-format equals --answer-history masked --query-format key_ans --lr 0.001 --output runs/exp009/f5_eq_masked_lr10.json`
+    - `F6`: `--kv-format adjacent --answer-history masked --query-format key_ans --lr 0.001 --output runs/exp009/f6_adj_masked_lr10.json`
+    - `F7`: `--kv-format adjacent --answer-history masked --query-format ans_key --lr 0.001 --output runs/exp009/f7_adj_masked_qkey_lr10.json`
+    - `F8`: `--kv-format equals --answer-history masked --query-format ans_key --lr 0.001 --output runs/exp009/f8_eq_masked_qkey_lr10.json`
 
 ---
 
