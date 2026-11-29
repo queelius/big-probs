@@ -385,3 +385,33 @@ def test_format_and_lr_flags_validated_and_forwarded(tmp_path, monkeypatch):
         bits = report["cell_hits"][key]
         assert len(bits) == cell["n"]
         assert bits.count("1") / len(bits) == pytest.approx(cell["acc"])
+
+
+def test_seed_flag_and_multihop_ans_key_encoding(tmp_path, monkeypatch):
+    tok = PilotTokenizer()
+    for d in (0, 1, 2, 3):
+        rows = probe.pointer_binding_rows(10, (d,), seed=137, pool_size=16)
+        mq = probe.multiquery_rows(rows, 137, tok, 3, kv_format="equals", query_format="ans_key", answer_history="masked")
+        sq = probe._single_query(rows, tok, kv_format="equals", query_format="ans_key")
+        for r, s in zip(mq, sq):
+            assert len(r.input_ids) <= probe.MAX_SEQ_LEN
+            assert r.input_ids[0] == tok.bos_id and r.input_ids[-1] == tok.eos_id
+            assert s.input_ids[s.prompt_len - 2] == tok.ans_id
+            assert s.input_ids[s.prompt_len - 1] == tok.encode(rows[0].heads[0])[0] or s.prompt_len > 2
+            assert r.input_ids[: r.answer_positions[0]] == [tok.bos_id] + probe._encode_pointer_prompt(
+                r.eqs, r.queries[0], tok, "equals", "ans_key"
+            )
+
+    monkeypatch.setattr(probe, "N_TRAIN", 64)
+    report = probe.main([
+        "--tasks", "pointer", "--train-depths", "0,1,2", "--ood-depths", "3",
+        "--queries-per-row", "1", "--query-format", "ans_key", "--holdout", "bindings",
+        "--eval-seed", "9003", "--seed", "137", "--lr", "0.001", "--steps", "2", "--threads", "1",
+        "--output", str(tmp_path / "r.json"),
+    ])
+    assert report["config"]["seed"] == 137
+    assert report["config"]["answer_only"] is False
+    assert set(report["cells"]) == {
+        "eval_id|pointer_chain|d0", "eval_id|pointer_chain|d1",
+        "eval_id|pointer_chain|d2", "eval_ood|pointer_chain|d3",
+    }
