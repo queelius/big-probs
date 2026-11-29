@@ -1,0 +1,2219 @@
+{
+ "exp_id": "EXP-010",
+ "date": "2026-11-29",
+ "scope": "Multi-hop pointer depth, single-query, full-sequence NTP loss, and B1 vs B2 (BL-12 step 4)",
+ "preregistered": true,
+ "preregistration_commit": "3cddf38",
+ "hardware": "Google Colab NVIDIA Tesla T4 (15,360 MiB, driver 580.82.07), all 12 arms run sequentially on one GPU in two waves",
+ "compute_note": "compute_hours sums each arm's train_seconds (0.655 T4 GPU-hrs; ~40 min wall clock; 0.87 Colab compute units consumed)",
+ "compute_hours": 0.655,
+ "colab_compute_units": 0.87,
+ "decision": {
+  "wave_a_fullseq_de008": "CONFIRMED: under standard 1-query full-sequence NTP loss, Query: <ans>k (G5) solves d=0 to 1.0000 (739/739, nll 0.0033, key-swap 1.000/1.000, phase transition between steps 7k-8k), whereas paired Query: k<ans> (G6) plateaus at 0.3288 (243/739, nll 1.1268, McNemar disc=(496,0), p_bonf8=7.8e-149). DE-008 applies to full-sequence NTP as well as answer-only loss.",
+  "wave_a_3seed_1q_answer_only": "NEGATIVE: all 3 seeds of 1-query answer-only <ans>k (G2=0.3478, G3=0.3089, G4=0.3315) plateau at 1/3 (p_bonf20=1.0), confirming 1 answer label per row without prompt-token loss is too sparse even with <ans>k.",
+  "wave_a_gold_history_interference": "NEGATIVE: 3-query gold history + <ans>k (G1) plateaus at 0.3410 (q1=0.368, q2=0.474, q3=1.000), proving the elimination shortcut actively disrupts lookup even under <ans>k (vs EXP-009 F8 masked 1.0000).",
+  "wave_b_multihop_testbed": "NEGATIVE at 10k steps from scratch: all 6 multi-hop arms (D1-D6) plateau at 0.282-0.376 across every ID depth (d=0,1,2) and OOD depth (d=2,3) for both micro-small (4 layers) and micro-large (6 layers), with zero significant B1-vs-B2 differences (all McNemar p_bonf8=1.0). Mixing d in {0,1,2} from step 0 also prevents d=0 from grokking within 10k steps.",
+  "verdicts": {
+   "G1": "plateaus",
+   "G2": "plateaus",
+   "G3": "plateaus",
+   "G4": "plateaus",
+   "G5": "learns",
+   "G6": "plateaus",
+   "D1": "plateaus",
+   "D2": "plateaus",
+   "D3": {
+    "d0": "plateaus",
+    "d1": "plateaus",
+    "d2": "plateaus"
+   },
+   "D4": {
+    "d0": "plateaus",
+    "d1": "plateaus",
+    "d2": "plateaus"
+   },
+   "D5": {
+    "d0": "plateaus",
+    "d1": "plateaus",
+    "d2": "plateaus"
+   },
+   "D6": {
+    "d0": "plateaus",
+    "d1": "plateaus",
+    "d2": "plateaus"
+   }
+  }
+ },
+ "mcnemar_tests": [
+  {
+   "arm_a": "G5",
+   "arm_b": "G6",
+   "depth": 0,
+   "contrast": "full-seq NTP <ans>k vs k<ans> at d=0",
+   "acc_a": 1.0,
+   "acc_b": 0.32882273342354534,
+   "a_only_correct": 496,
+   "b_only_correct": 0,
+   "p_raw": 9.775796363198735e-150,
+   "p_bonf8": 7.820637090558988e-149
+  },
+  {
+   "arm_a": "D1",
+   "arm_b": "D2",
+   "depth": 1,
+   "contrast": "3q masked vs 1q answer-only at d=1",
+   "acc_a": 0.324,
+   "acc_b": 0.304,
+   "a_only_correct": 162,
+   "b_only_correct": 147,
+   "p_raw": 0.4258271015082295,
+   "p_bonf8": 1.0
+  },
+  {
+   "arm_a": "D3",
+   "arm_b": "D4",
+   "depth": 0,
+   "contrast": "3q masked micro-small vs micro-large at d=0",
+   "acc_a": 0.31451612903225806,
+   "acc_b": 0.3333333333333333,
+   "a_only_correct": 66,
+   "b_only_correct": 73,
+   "p_raw": 0.6109736899560235,
+   "p_bonf8": 1.0
+  },
+  {
+   "arm_a": "D3",
+   "arm_b": "D4",
+   "depth": 1,
+   "contrast": "3q masked micro-small vs micro-large at d=1",
+   "acc_a": 0.336,
+   "acc_b": 0.3466666666666667,
+   "a_only_correct": 76,
+   "b_only_correct": 80,
+   "p_raw": 0.8102758772916915,
+   "p_bonf8": 1.0
+  },
+  {
+   "arm_a": "D3",
+   "arm_b": "D4",
+   "depth": 2,
+   "contrast": "3q masked micro-small vs micro-large at d=2",
+   "acc_a": 0.33866666666666667,
+   "acc_b": 0.30133333333333334,
+   "a_only_correct": 80,
+   "b_only_correct": 66,
+   "p_raw": 0.2819365341298728,
+   "p_bonf8": 1.0
+  },
+  {
+   "arm_a": "D5",
+   "arm_b": "D6",
+   "depth": 0,
+   "contrast": "1q full-seq micro-small vs micro-large at d=0",
+   "acc_a": 0.28225806451612906,
+   "acc_b": 0.32526881720430106,
+   "a_only_correct": 78,
+   "b_only_correct": 94,
+   "p_raw": 0.2526624533075263,
+   "p_bonf8": 1.0
+  },
+  {
+   "arm_a": "D5",
+   "arm_b": "D6",
+   "depth": 1,
+   "contrast": "1q full-seq micro-small vs micro-large at d=1",
+   "acc_a": 0.376,
+   "acc_b": 0.3546666666666667,
+   "a_only_correct": 101,
+   "b_only_correct": 93,
+   "p_raw": 0.615380740884383,
+   "p_bonf8": 1.0
+  },
+  {
+   "arm_a": "D5",
+   "arm_b": "D6",
+   "depth": 2,
+   "contrast": "1q full-seq micro-small vs micro-large at d=2",
+   "acc_a": 0.304,
+   "acc_b": 0.32266666666666666,
+   "a_only_correct": 85,
+   "b_only_correct": 92,
+   "p_raw": 0.6521216446590037,
+   "p_bonf8": 1.0
+  }
+ ],
+ "arms": [
+  {
+   "arm": "G1",
+   "name": "ptr_3q_gold_ak",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --train-depths 0 --ood-depths 1 --answer-only --queries-per-row 3 --answer-history gold --query-format ans_key --seed 42 --output runs/exp010/g1_3q_gold_ak.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     0
+    ],
+    "ood_depths": [
+     1
+    ],
+    "answer_only": true,
+    "pool_size": 16,
+    "queries_per_row": 3,
+    "labelled_queries": 3,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/g1_3q_gold_ak.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 185.92,
+   "final_train_loss": 0.43688851594924927,
+   "final_val_loss": 0.46162915974855423,
+   "val_curve": [
+    [
+     1000,
+     0.5451257824897766
+    ],
+    [
+     2000,
+     0.5200950726866722
+    ],
+    [
+     3000,
+     0.4956197664141655
+    ],
+    [
+     4000,
+     0.4981978014111519
+    ],
+    [
+     5000,
+     0.4842742159962654
+    ],
+    [
+     6000,
+     0.4865269660949707
+    ],
+    [
+     7000,
+     0.4665115401148796
+    ],
+    [
+     8000,
+     0.4594392329454422
+    ],
+    [
+     9000,
+     0.46392056345939636
+    ],
+    [
+     10000,
+     0.46162915974855423
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1489,
+    "dropped": 11
+   },
+   "id_cells": {
+    "d0": {
+     "n": 739,
+     "correct": 252,
+     "acc": 0.34100135317997293,
+     "mean_nll": 1.1184272096670045,
+     "floor_binomial_p_raw": 0.3420896305051714,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.085,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.9942937790354093,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 739,
+     "acc": 0.34100135317997293,
+     "mean_nll": 1.1184272096670045,
+     "prompt_blind_acc": 0.06359945872801083,
+     "prompt_blind_nll": 2.9436959740278965
+    },
+    "eval_ood|pointer_chain|d1": {
+     "n": 750,
+     "acc": 0.3626666666666667,
+     "mean_nll": 2.184543378194173,
+     "prompt_blind_acc": 0.036,
+     "prompt_blind_nll": 2.9452588621937963
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.3416666666666667,
+     "mean_p_correct": 0.3314922523498535,
+     "mean_candidate_mass": 0.9942937790354093,
+     "frac_prediction_changes_with_key": 0.085,
+     "frac_all_keys_right": 0.0
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.325,
+     "mean_p_correct": 0.3312635204133464,
+     "mean_candidate_mass": 0.9961442685127259,
+     "frac_prediction_changes_with_key": 0.08,
+     "frac_all_keys_right": 0.0
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 739,
+     "q1": 0.3680649526387009,
+     "q2": 0.4736129905277402,
+     "q3": 1.0,
+     "all": 0.613892647722147
+    },
+    "eval_ood|d1": {
+     "n": 750,
+     "q1": 0.32,
+     "q2": 0.5026666666666667,
+     "q3": 0.9826666666666667,
+     "all": 0.6017777777777777
+    }
+   },
+   "verdict": "plateaus"
+  },
+  {
+   "arm": "G2",
+   "name": "ptr_1q_ao_ak_s42",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --train-depths 0 --ood-depths 1 --answer-only --queries-per-row 1 --query-format ans_key --seed 42 --output runs/exp010/g2_1q_ao_ak_s42.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     0
+    ],
+    "ood_depths": [
+     1
+    ],
+    "answer_only": true,
+    "pool_size": 16,
+    "queries_per_row": 1,
+    "labelled_queries": 1,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/g2_1q_ao_ak_s42.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 183.02,
+   "final_train_loss": 0.5616511702537537,
+   "final_val_loss": 0.568318635225296,
+   "val_curve": [
+    [
+     1000,
+     0.6967843025922775
+    ],
+    [
+     2000,
+     0.6566015779972076
+    ],
+    [
+     3000,
+     0.5839256793260574
+    ],
+    [
+     4000,
+     0.5891253352165222
+    ],
+    [
+     5000,
+     0.5841530412435532
+    ],
+    [
+     6000,
+     0.5742272287607193
+    ],
+    [
+     7000,
+     0.5655864477157593
+    ],
+    [
+     8000,
+     0.575117900967598
+    ],
+    [
+     9000,
+     0.569066509604454
+    ],
+    [
+     10000,
+     0.568318635225296
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1489,
+    "dropped": 11
+   },
+   "id_cells": {
+    "d0": {
+     "n": 739,
+     "correct": 257,
+     "acc": 0.34776725304465494,
+     "mean_nll": 1.1244648598205091,
+     "floor_binomial_p_raw": 0.21332699680525694,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.16,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.9933063783248266,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 739,
+     "acc": 0.34776725304465494,
+     "mean_nll": 1.1244648598205091,
+     "prompt_blind_acc": 0.06359945872801083,
+     "prompt_blind_nll": 2.9436959740278965
+    },
+    "eval_ood|pointer_chain|d1": {
+     "n": 750,
+     "acc": 0.33866666666666667,
+     "mean_nll": 1.1376368776559829,
+     "prompt_blind_acc": 0.036,
+     "prompt_blind_nll": 2.9452588621937963
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.3333333333333333,
+     "mean_p_correct": 0.330827672680219,
+     "mean_candidate_mass": 0.9933063783248266,
+     "frac_prediction_changes_with_key": 0.16,
+     "frac_all_keys_right": 0.0
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.33166666666666667,
+     "mean_p_correct": 0.3311814127016502,
+     "mean_candidate_mass": 0.9932401717702548,
+     "frac_prediction_changes_with_key": 0.175,
+     "frac_all_keys_right": 0.0
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 739,
+     "q1": 0.3382949932341001,
+     "q2": 0.33964817320703655,
+     "q3": 0.28010825439783493,
+     "all": 0.3193504736129905
+    },
+    "eval_ood|d1": {
+     "n": 750,
+     "q1": 0.324,
+     "q2": 0.30533333333333335,
+     "q3": 0.2866666666666667,
+     "all": 0.30533333333333335
+    }
+   },
+   "verdict": "plateaus"
+  },
+  {
+   "arm": "G3",
+   "name": "ptr_1q_ao_ak_s137",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --train-depths 0 --ood-depths 1 --answer-only --queries-per-row 1 --query-format ans_key --seed 137 --output runs/exp010/g3_1q_ao_ak_s137.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     0
+    ],
+    "ood_depths": [
+     1
+    ],
+    "answer_only": true,
+    "pool_size": 16,
+    "queries_per_row": 1,
+    "labelled_queries": 1,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 137,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/g3_1q_ao_ak_s137.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 180.53,
+   "final_train_loss": 0.567764163017273,
+   "final_val_loss": 0.5635602921247482,
+   "val_curve": [
+    [
+     1000,
+     0.68246990442276
+    ],
+    [
+     2000,
+     0.6424136608839035
+    ],
+    [
+     3000,
+     0.6321660876274109
+    ],
+    [
+     4000,
+     0.5869090706110001
+    ],
+    [
+     5000,
+     0.583159327507019
+    ],
+    [
+     6000,
+     0.5896360874176025
+    ],
+    [
+     7000,
+     0.5854263156652451
+    ],
+    [
+     8000,
+     0.5648937821388245
+    ],
+    [
+     9000,
+     0.5564882308244705
+    ],
+    [
+     10000,
+     0.5635602921247482
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1488,
+    "dropped": 12
+   },
+   "id_cells": {
+    "d0": {
+     "n": 738,
+     "correct": 228,
+     "acc": 0.3089430894308943,
+     "mean_nll": 1.1332757592524294,
+     "floor_binomial_p_raw": 0.9264182982433073,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.185,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.9937701731920242,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 738,
+     "acc": 0.3089430894308943,
+     "mean_nll": 1.1332757592524294,
+     "prompt_blind_acc": 0.056910569105691054,
+     "prompt_blind_nll": 2.9439264080244443
+    },
+    "eval_ood|pointer_chain|d1": {
+     "n": 750,
+     "acc": 0.31733333333333336,
+     "mean_nll": 1.1486597674687704,
+     "prompt_blind_acc": 0.052,
+     "prompt_blind_nll": 2.9447812668546796
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.3333333333333333,
+     "mean_p_correct": 0.3321059228790303,
+     "mean_candidate_mass": 0.9937701731920242,
+     "frac_prediction_changes_with_key": 0.185,
+     "frac_all_keys_right": 0.0
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.3433333333333333,
+     "mean_p_correct": 0.3307655049849806,
+     "mean_candidate_mass": 0.9937908946474393,
+     "frac_prediction_changes_with_key": 0.145,
+     "frac_all_keys_right": 0.0
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 738,
+     "q1": 0.3428184281842818,
+     "q2": 0.2967479674796748,
+     "q3": 0.2994579945799458,
+     "all": 0.3130081300813008
+    },
+    "eval_ood|d1": {
+     "n": 750,
+     "q1": 0.37333333333333335,
+     "q2": 0.29733333333333334,
+     "q3": 0.30666666666666664,
+     "all": 0.3257777777777778
+    }
+   },
+   "verdict": "plateaus"
+  },
+  {
+   "arm": "G4",
+   "name": "ptr_1q_ao_ak_s2025",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --train-depths 0 --ood-depths 1 --answer-only --queries-per-row 1 --query-format ans_key --seed 2025 --output runs/exp010/g4_1q_ao_ak_s2025.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     0
+    ],
+    "ood_depths": [
+     1
+    ],
+    "answer_only": true,
+    "pool_size": 16,
+    "queries_per_row": 1,
+    "labelled_queries": 1,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 2025,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/g4_1q_ao_ak_s2025.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 182.77,
+   "final_train_loss": 0.5230330228805542,
+   "final_val_loss": 0.5600711852312088,
+   "val_curve": [
+    [
+     1000,
+     0.6458719372749329
+    ],
+    [
+     2000,
+     0.623951643705368
+    ],
+    [
+     3000,
+     0.6206825524568558
+    ],
+    [
+     4000,
+     0.5970702916383743
+    ],
+    [
+     5000,
+     0.5779257118701935
+    ],
+    [
+     6000,
+     0.5873016864061356
+    ],
+    [
+     7000,
+     0.5672337412834167
+    ],
+    [
+     8000,
+     0.5643480271100998
+    ],
+    [
+     9000,
+     0.5645506381988525
+    ],
+    [
+     10000,
+     0.5600711852312088
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1477,
+    "dropped": 23
+   },
+   "id_cells": {
+    "d0": {
+     "n": 727,
+     "correct": 241,
+     "acc": 0.3314993122420908,
+     "mean_nll": 1.1242023705616286,
+     "floor_binomial_p_raw": 0.5556448764459619,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.185,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.9932573355237643,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 727,
+     "acc": 0.3314993122420908,
+     "mean_nll": 1.1242023705616286,
+     "prompt_blind_acc": 0.039889958734525444,
+     "prompt_blind_nll": 2.9437084848986883
+    },
+    "eval_ood|pointer_chain|d1": {
+     "n": 750,
+     "acc": 0.31466666666666665,
+     "mean_nll": 1.1133661035696665,
+     "prompt_blind_acc": 0.04133333333333333,
+     "prompt_blind_nll": 2.9437165218386436
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.3333333333333333,
+     "mean_p_correct": 0.33195833596090474,
+     "mean_candidate_mass": 0.9932573355237643,
+     "frac_prediction_changes_with_key": 0.185,
+     "frac_all_keys_right": 0.0
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.3333333333333333,
+     "mean_p_correct": 0.331022888670365,
+     "mean_candidate_mass": 0.993212110598882,
+     "frac_prediction_changes_with_key": 0.135,
+     "frac_all_keys_right": 0.0
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 727,
+     "q1": 0.3658872077028886,
+     "q2": 0.34800550206327374,
+     "q3": 0.3246217331499312,
+     "all": 0.34617148097203115
+    },
+    "eval_ood|d1": {
+     "n": 750,
+     "q1": 0.33866666666666667,
+     "q2": 0.31733333333333336,
+     "q3": 0.332,
+     "all": 0.3293333333333333
+    }
+   },
+   "verdict": "plateaus"
+  },
+  {
+   "arm": "G5",
+   "name": "ptr_1q_full_ak",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --train-depths 0 --ood-depths 1 --queries-per-row 1 --query-format ans_key --seed 42 --output runs/exp010/g5_1q_full_ak.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     0
+    ],
+    "ood_depths": [
+     1
+    ],
+    "answer_only": false,
+    "pool_size": 16,
+    "queries_per_row": 1,
+    "labelled_queries": 1,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/g5_1q_full_ak.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 181.02,
+   "final_train_loss": 0.811117947101593,
+   "final_val_loss": 0.8171131759881973,
+   "val_curve": [
+    [
+     1000,
+     0.9161713719367981
+    ],
+    [
+     2000,
+     0.9020218998193741
+    ],
+    [
+     3000,
+     0.8900464773178101
+    ],
+    [
+     4000,
+     0.8881331384181976
+    ],
+    [
+     5000,
+     0.8843116462230682
+    ],
+    [
+     6000,
+     0.8751746714115143
+    ],
+    [
+     7000,
+     0.865933358669281
+    ],
+    [
+     8000,
+     0.8200033754110336
+    ],
+    [
+     9000,
+     0.8194383531808853
+    ],
+    [
+     10000,
+     0.8171131759881973
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1489,
+    "dropped": 11
+   },
+   "id_cells": {
+    "d0": {
+     "n": 739,
+     "correct": 739,
+     "acc": 1.0,
+     "mean_nll": 0.003264995119411559,
+     "floor_binomial_p_raw": 0.0,
+     "floor_binomial_p_bonf20": 0.0,
+     "key_swap_changes": 1.0,
+     "key_swap_all_right": 1.0,
+     "mean_candidate_mass": 0.9984935170412064,
+     "verdict": "learns"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 739,
+     "acc": 1.0,
+     "mean_nll": 0.003264995119411559,
+     "prompt_blind_acc": 0.06359945872801083,
+     "prompt_blind_nll": 2.9436959740278965
+    },
+    "eval_ood|pointer_chain|d1": {
+     "n": 750,
+     "acc": 0.30266666666666664,
+     "mean_nll": 4.27616335779281,
+     "prompt_blind_acc": 0.036,
+     "prompt_blind_nll": 2.9452588621937963
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 1.0,
+     "mean_p_correct": 0.9963972268501917,
+     "mean_candidate_mass": 0.9984935170412064,
+     "frac_prediction_changes_with_key": 1.0,
+     "frac_all_keys_right": 1.0
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.29,
+     "mean_p_correct": 0.2695048529337759,
+     "mean_candidate_mass": 0.8374114012564404,
+     "frac_prediction_changes_with_key": 0.8,
+     "frac_all_keys_right": 0.015
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 739,
+     "q1": 1.0,
+     "q2": 0.9161028416779432,
+     "q3": 0.7861975642760487,
+     "all": 0.900766801984664
+    },
+    "eval_ood|d1": {
+     "n": 750,
+     "q1": 0.28933333333333333,
+     "q2": 0.196,
+     "q3": 0.09866666666666667,
+     "all": 0.19466666666666665
+    }
+   },
+   "verdict": "learns"
+  },
+  {
+   "arm": "G6",
+   "name": "ptr_1q_full_ka",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --train-depths 0 --ood-depths 1 --queries-per-row 1 --query-format key_ans --seed 42 --output runs/exp010/g6_1q_full_ka.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     0
+    ],
+    "ood_depths": [
+     1
+    ],
+    "answer_only": false,
+    "pool_size": 16,
+    "queries_per_row": 1,
+    "labelled_queries": 1,
+    "kv_format": "equals",
+    "query_format": "key_ans",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/g6_1q_full_ka.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 181.2,
+   "final_train_loss": 0.8701179027557373,
+   "final_val_loss": 0.8725606054067612,
+   "val_curve": [
+    [
+     1000,
+     0.9080177843570709
+    ],
+    [
+     2000,
+     0.9016612023115158
+    ],
+    [
+     3000,
+     0.8928112536668777
+    ],
+    [
+     4000,
+     0.8909005671739578
+    ],
+    [
+     5000,
+     0.8894123286008835
+    ],
+    [
+     6000,
+     0.8789466619491577
+    ],
+    [
+     7000,
+     0.880860224366188
+    ],
+    [
+     8000,
+     0.8756693601608276
+    ],
+    [
+     9000,
+     0.8750743269920349
+    ],
+    [
+     10000,
+     0.8725606054067612
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1489,
+    "dropped": 11
+   },
+   "id_cells": {
+    "d0": {
+     "n": 739,
+     "correct": 243,
+     "acc": 0.32882273342354534,
+     "mean_nll": 1.1267888883131283,
+     "floor_binomial_p_raw": 0.6160583808977669,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.075,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.989972428282102,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 739,
+     "acc": 0.32882273342354534,
+     "mean_nll": 1.1267888883131283,
+     "prompt_blind_acc": 0.06359945872801083,
+     "prompt_blind_nll": 2.9436959740278965
+    },
+    "eval_ood|pointer_chain|d1": {
+     "n": 750,
+     "acc": 0.3586666666666667,
+     "mean_nll": 1.1512216109832127,
+     "prompt_blind_acc": 0.036,
+     "prompt_blind_nll": 2.9452588621937963
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.33166666666666667,
+     "mean_p_correct": 0.32980084178348384,
+     "mean_candidate_mass": 0.989972428282102,
+     "frac_prediction_changes_with_key": 0.075,
+     "frac_all_keys_right": 0.0
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.335,
+     "mean_p_correct": 0.3297782139045497,
+     "mean_candidate_mass": 0.9888829330603282,
+     "frac_prediction_changes_with_key": 0.055,
+     "frac_all_keys_right": 0.0
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 739,
+     "q1": 0.32205683355886333,
+     "q2": 0.2828146143437077,
+     "q3": 0.18538565629228687,
+     "all": 0.2634190347316193
+    },
+    "eval_ood|d1": {
+     "n": 750,
+     "q1": 0.352,
+     "q2": 0.23333333333333334,
+     "q3": 0.20133333333333334,
+     "all": 0.26222222222222225
+    }
+   },
+   "verdict": "plateaus"
+  },
+  {
+   "arm": "D1",
+   "name": "ptr_d1_3q_masked_ak",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --train-depths 1 --ood-depths 2 --answer-only --queries-per-row 3 --answer-history masked --query-format ans_key --seed 42 --output runs/exp010/d1_d1_3q_masked_ak.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     1
+    ],
+    "ood_depths": [
+     2
+    ],
+    "answer_only": true,
+    "pool_size": 16,
+    "queries_per_row": 3,
+    "labelled_queries": 3,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "masked",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/d1_d1_3q_masked_ak.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 186.18,
+   "final_train_loss": 0.826988697052002,
+   "final_val_loss": 0.8397224247455597,
+   "val_curve": [
+    [
+     1000,
+     0.8398348987102509
+    ],
+    [
+     2000,
+     0.8359624147415161
+    ],
+    [
+     3000,
+     0.8305426985025406
+    ],
+    [
+     4000,
+     0.8307916522026062
+    ],
+    [
+     5000,
+     0.8299718350172043
+    ],
+    [
+     6000,
+     0.8292775452136993
+    ],
+    [
+     7000,
+     0.8305318355560303
+    ],
+    [
+     8000,
+     0.8343149721622467
+    ],
+    [
+     9000,
+     0.8336131870746613
+    ],
+    [
+     10000,
+     0.8397224247455597
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1500,
+    "dropped": 0
+   },
+   "id_cells": {
+    "d1": {
+     "n": 750,
+     "correct": 243,
+     "acc": 0.324,
+     "mean_nll": 1.113649308681488,
+     "floor_binomial_p_raw": 0.7183844176533245,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.475,
+     "key_swap_all_right": 0.005,
+     "mean_candidate_mass": 0.9995106751720111,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d1": {
+     "n": 750,
+     "acc": 0.324,
+     "mean_nll": 1.113649308681488,
+     "prompt_blind_acc": 0.06266666666666666,
+     "prompt_blind_nll": 2.944271833790384
+    },
+    "eval_ood|pointer_chain|d2": {
+     "n": 750,
+     "acc": 0.328,
+     "mean_nll": 1.1059624749819437,
+     "prompt_blind_acc": 0.04533333333333334,
+     "prompt_blind_nll": 2.944693459648362
+    }
+   },
+   "key_swap": {
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.32666666666666666,
+     "mean_p_correct": 0.33138275901476544,
+     "mean_candidate_mass": 0.9995106751720111,
+     "frac_prediction_changes_with_key": 0.475,
+     "frac_all_keys_right": 0.005
+    },
+    "d2": {
+     "n_prompts": 200,
+     "acc": 0.33166666666666667,
+     "mean_p_correct": 0.33255410720904666,
+     "mean_candidate_mass": 0.9995186689496041,
+     "frac_prediction_changes_with_key": 0.465,
+     "frac_all_keys_right": 0.005
+    }
+   },
+   "multiquery": {
+    "eval_id|d1": {
+     "n": 750,
+     "q1": 0.31333333333333335,
+     "q2": 0.352,
+     "q3": 0.32,
+     "all": 0.32844444444444443
+    },
+    "eval_ood|d2": {
+     "n": 750,
+     "q1": 0.32,
+     "q2": 0.3333333333333333,
+     "q3": 0.348,
+     "all": 0.3337777777777778
+    }
+   },
+   "verdict": "plateaus"
+  },
+  {
+   "arm": "D2",
+   "name": "ptr_d1_1q_ao_ak",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --train-depths 1 --ood-depths 2 --answer-only --queries-per-row 1 --query-format ans_key --seed 42 --output runs/exp010/d2_d1_1q_ao_ak.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     1
+    ],
+    "ood_depths": [
+     2
+    ],
+    "answer_only": true,
+    "pool_size": 16,
+    "queries_per_row": 1,
+    "labelled_queries": 1,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/d2_d1_1q_ao_ak.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 185.97,
+   "final_train_loss": 0.5545565485954285,
+   "final_val_loss": 0.577689453959465,
+   "val_curve": [
+    [
+     1000,
+     0.7035249769687653
+    ],
+    [
+     2000,
+     0.6179247796535492
+    ],
+    [
+     3000,
+     0.598735511302948
+    ],
+    [
+     4000,
+     0.5765340030193329
+    ],
+    [
+     5000,
+     0.5771476328372955
+    ],
+    [
+     6000,
+     0.5975047647953033
+    ],
+    [
+     7000,
+     0.580718457698822
+    ],
+    [
+     8000,
+     0.5849005430936813
+    ],
+    [
+     9000,
+     0.5724050551652908
+    ],
+    [
+     10000,
+     0.577689453959465
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1500,
+    "dropped": 0
+   },
+   "id_cells": {
+    "d1": {
+     "n": 750,
+     "correct": 228,
+     "acc": 0.304,
+     "mean_nll": 1.1380314160982767,
+     "floor_binomial_p_raw": 0.9601341066784385,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.215,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.9934967255592346,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d1": {
+     "n": 750,
+     "acc": 0.304,
+     "mean_nll": 1.1380314160982767,
+     "prompt_blind_acc": 0.06266666666666666,
+     "prompt_blind_nll": 2.944271833790384
+    },
+    "eval_ood|pointer_chain|d2": {
+     "n": 750,
+     "acc": 0.3333333333333333,
+     "mean_nll": 1.1235163667996724,
+     "prompt_blind_acc": 0.04533333333333334,
+     "prompt_blind_nll": 2.944693459648362
+    }
+   },
+   "key_swap": {
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.31833333333333336,
+     "mean_p_correct": 0.3308452114587029,
+     "mean_candidate_mass": 0.9934967255592346,
+     "frac_prediction_changes_with_key": 0.215,
+     "frac_all_keys_right": 0.0
+    },
+    "d2": {
+     "n_prompts": 200,
+     "acc": 0.33,
+     "mean_p_correct": 0.33064326299975316,
+     "mean_candidate_mass": 0.9936041915416718,
+     "frac_prediction_changes_with_key": 0.22,
+     "frac_all_keys_right": 0.0
+    }
+   },
+   "multiquery": {
+    "eval_id|d1": {
+     "n": 750,
+     "q1": 0.336,
+     "q2": 0.33066666666666666,
+     "q3": 0.33066666666666666,
+     "all": 0.33244444444444443
+    },
+    "eval_ood|d2": {
+     "n": 750,
+     "q1": 0.3253333333333333,
+     "q2": 0.3453333333333333,
+     "q3": 0.34933333333333333,
+     "all": 0.34
+    }
+   },
+   "verdict": "plateaus"
+  },
+  {
+   "arm": "D3",
+   "name": "ptr_d012_3q_small",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --preset micro-small --train-depths 0,1,2 --ood-depths 3 --answer-only --queries-per-row 3 --answer-history masked --query-format ans_key --seed 42 --output runs/exp010/d3_d012_3q_small.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     0,
+     1,
+     2
+    ],
+    "ood_depths": [
+     3
+    ],
+    "answer_only": true,
+    "pool_size": 16,
+    "queries_per_row": 3,
+    "labelled_queries": 3,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "masked",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/d3_d012_3q_small.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 181.35,
+   "final_train_loss": 0.8145450949668884,
+   "final_val_loss": 0.8357227742671967,
+   "val_curve": [
+    [
+     1000,
+     0.8373164981603622
+    ],
+    [
+     2000,
+     0.832878440618515
+    ],
+    [
+     3000,
+     0.830387532711029
+    ],
+    [
+     4000,
+     0.8359790444374084
+    ],
+    [
+     5000,
+     0.8292014598846436
+    ],
+    [
+     6000,
+     0.8275086283683777
+    ],
+    [
+     7000,
+     0.8267908096313477
+    ],
+    [
+     8000,
+     0.8285557478666306
+    ],
+    [
+     9000,
+     0.8318305611610413
+    ],
+    [
+     10000,
+     0.8357227742671967
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1497,
+    "dropped": 3
+   },
+   "id_cells": {
+    "d0": {
+     "n": 372,
+     "correct": 117,
+     "acc": 0.31451612903225806,
+     "mean_nll": 1.1261099966302994,
+     "floor_binomial_p_raw": 0.7947152699528928,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.495,
+     "key_swap_all_right": 0.015,
+     "mean_candidate_mass": 0.9995025245348612,
+     "verdict": "plateaus"
+    },
+    "d1": {
+     "n": 375,
+     "correct": 126,
+     "acc": 0.336,
+     "mean_nll": 1.1065626494089762,
+     "floor_binomial_p_raw": 0.47574576753072567,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.565,
+     "key_swap_all_right": 0.01,
+     "mean_candidate_mass": 0.9995119721690814,
+     "verdict": "plateaus"
+    },
+    "d2": {
+     "n": 375,
+     "correct": 127,
+     "acc": 0.33866666666666667,
+     "mean_nll": 1.0966418383916219,
+     "floor_binomial_p_raw": 0.4324243785320214,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.5,
+     "key_swap_all_right": 0.01,
+     "mean_candidate_mass": 0.9995073438684146,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 372,
+     "acc": 0.31451612903225806,
+     "mean_nll": 1.1261099966302994,
+     "prompt_blind_acc": 0.056451612903225805,
+     "prompt_blind_nll": 2.9440887649421303
+    },
+    "eval_id|pointer_chain|d1": {
+     "n": 375,
+     "acc": 0.336,
+     "mean_nll": 1.1065626494089762,
+     "prompt_blind_acc": 0.04533333333333334,
+     "prompt_blind_nll": 2.945928389140863
+    },
+    "eval_id|pointer_chain|d2": {
+     "n": 375,
+     "acc": 0.33866666666666667,
+     "mean_nll": 1.0966418383916219,
+     "prompt_blind_acc": 0.048,
+     "prompt_blind_nll": 2.9450881401187097
+    },
+    "eval_ood|pointer_chain|d3": {
+     "n": 375,
+     "acc": 0.304,
+     "mean_nll": 1.12231676419576,
+     "prompt_blind_acc": 0.050666666666666665,
+     "prompt_blind_nll": 2.9444440071689737
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.31666666666666665,
+     "mean_p_correct": 0.33128175981342795,
+     "mean_candidate_mass": 0.9995025245348612,
+     "frac_prediction_changes_with_key": 0.495,
+     "frac_all_keys_right": 0.015
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.315,
+     "mean_p_correct": 0.3307267223050197,
+     "mean_candidate_mass": 0.9995119721690814,
+     "frac_prediction_changes_with_key": 0.565,
+     "frac_all_keys_right": 0.01
+    },
+    "d2": {
+     "n_prompts": 200,
+     "acc": 0.33166666666666667,
+     "mean_p_correct": 0.33417233486970266,
+     "mean_candidate_mass": 0.9995073438684146,
+     "frac_prediction_changes_with_key": 0.5,
+     "frac_all_keys_right": 0.01
+    },
+    "d3": {
+     "n_prompts": 200,
+     "acc": 0.3416666666666667,
+     "mean_p_correct": 0.33308610366036495,
+     "mean_candidate_mass": 0.9995228239893913,
+     "frac_prediction_changes_with_key": 0.565,
+     "frac_all_keys_right": 0.015
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 372,
+     "q1": 0.31989247311827956,
+     "q2": 0.31451612903225806,
+     "q3": 0.3655913978494624,
+     "all": 0.3333333333333333
+    },
+    "eval_id|d1": {
+     "n": 375,
+     "q1": 0.376,
+     "q2": 0.32,
+     "q3": 0.3413333333333333,
+     "all": 0.3457777777777778
+    },
+    "eval_id|d2": {
+     "n": 375,
+     "q1": 0.344,
+     "q2": 0.3546666666666667,
+     "q3": 0.3546666666666667,
+     "all": 0.3511111111111111
+    },
+    "eval_ood|d3": {
+     "n": 375,
+     "q1": 0.34933333333333333,
+     "q2": 0.30933333333333335,
+     "q3": 0.3253333333333333,
+     "all": 0.328
+    }
+   },
+   "verdict": {
+    "d0": "plateaus",
+    "d1": "plateaus",
+    "d2": "plateaus"
+   }
+  },
+  {
+   "arm": "D4",
+   "name": "ptr_d012_3q_large",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --preset micro-large --train-depths 0,1,2 --ood-depths 3 --answer-only --queries-per-row 3 --answer-history masked --query-format ans_key --seed 42 --output runs/exp010/d4_d012_3q_large.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-large",
+    "train_depths": [
+     0,
+     1,
+     2
+    ],
+    "ood_depths": [
+     3
+    ],
+    "answer_only": true,
+    "pool_size": 16,
+    "queries_per_row": 3,
+    "labelled_queries": 3,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "masked",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/d4_d012_3q_large.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 265.52,
+   "final_train_loss": 0.8249434232711792,
+   "final_val_loss": 0.8304567337036133,
+   "val_curve": [
+    [
+     1000,
+     0.8556252866983414
+    ],
+    [
+     2000,
+     0.8354642987251282
+    ],
+    [
+     3000,
+     0.8298589736223221
+    ],
+    [
+     4000,
+     0.8270628452301025
+    ],
+    [
+     5000,
+     0.8271751552820206
+    ],
+    [
+     6000,
+     0.825244814157486
+    ],
+    [
+     7000,
+     0.8266270905733109
+    ],
+    [
+     8000,
+     0.8273525983095169
+    ],
+    [
+     9000,
+     0.8272950053215027
+    ],
+    [
+     10000,
+     0.8304567337036133
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1497,
+    "dropped": 3
+   },
+   "id_cells": {
+    "d0": {
+     "n": 372,
+     "correct": 124,
+     "acc": 0.3333333333333333,
+     "mean_nll": 1.115247055888176,
+     "floor_binomial_p_raw": 0.5194917758274975,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.655,
+     "key_swap_all_right": 0.025,
+     "mean_candidate_mass": 0.9996411725878716,
+     "verdict": "plateaus"
+    },
+    "d1": {
+     "n": 375,
+     "correct": 130,
+     "acc": 0.3466666666666667,
+     "mean_nll": 1.1012447430292764,
+     "floor_binomial_p_raw": 0.30942694247279845,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.585,
+     "key_swap_all_right": 0.02,
+     "mean_candidate_mass": 0.9996580544114113,
+     "verdict": "plateaus"
+    },
+    "d2": {
+     "n": 375,
+     "correct": 113,
+     "acc": 0.30133333333333334,
+     "mean_nll": 1.1165776104927063,
+     "floor_binomial_p_raw": 0.9154502974549802,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.545,
+     "key_swap_all_right": 0.01,
+     "mean_candidate_mass": 0.9996443694829941,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 372,
+     "acc": 0.3333333333333333,
+     "mean_nll": 1.115247055888176,
+     "prompt_blind_acc": 0.056451612903225805,
+     "prompt_blind_nll": 2.9440887649421303
+    },
+    "eval_id|pointer_chain|d1": {
+     "n": 375,
+     "acc": 0.3466666666666667,
+     "mean_nll": 1.1012447430292764,
+     "prompt_blind_acc": 0.04533333333333334,
+     "prompt_blind_nll": 2.945928389140863
+    },
+    "eval_id|pointer_chain|d2": {
+     "n": 375,
+     "acc": 0.30133333333333334,
+     "mean_nll": 1.1165776104927063,
+     "prompt_blind_acc": 0.048,
+     "prompt_blind_nll": 2.9450881401187097
+    },
+    "eval_ood|pointer_chain|d3": {
+     "n": 375,
+     "acc": 0.296,
+     "mean_nll": 1.1075829370816548,
+     "prompt_blind_acc": 0.050666666666666665,
+     "prompt_blind_nll": 2.9444440071689737
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.34833333333333333,
+     "mean_p_correct": 0.3333093169331551,
+     "mean_candidate_mass": 0.9996411725878716,
+     "frac_prediction_changes_with_key": 0.655,
+     "frac_all_keys_right": 0.025
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.3383333333333333,
+     "mean_p_correct": 0.33425781145691874,
+     "mean_candidate_mass": 0.9996580544114113,
+     "frac_prediction_changes_with_key": 0.585,
+     "frac_all_keys_right": 0.02
+    },
+    "d2": {
+     "n_prompts": 200,
+     "acc": 0.3616666666666667,
+     "mean_p_correct": 0.33356920699278514,
+     "mean_candidate_mass": 0.9996443694829941,
+     "frac_prediction_changes_with_key": 0.545,
+     "frac_all_keys_right": 0.01
+    },
+    "d3": {
+     "n_prompts": 200,
+     "acc": 0.3283333333333333,
+     "mean_p_correct": 0.3324448332935572,
+     "mean_candidate_mass": 0.9996325569351514,
+     "frac_prediction_changes_with_key": 0.585,
+     "frac_all_keys_right": 0.01
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 372,
+     "q1": 0.34946236559139787,
+     "q2": 0.31989247311827956,
+     "q3": 0.3225806451612903,
+     "all": 0.33064516129032256
+    },
+    "eval_id|d1": {
+     "n": 375,
+     "q1": 0.328,
+     "q2": 0.384,
+     "q3": 0.336,
+     "all": 0.34933333333333333
+    },
+    "eval_id|d2": {
+     "n": 375,
+     "q1": 0.3546666666666667,
+     "q2": 0.33866666666666667,
+     "q3": 0.37333333333333335,
+     "all": 0.35555555555555557
+    },
+    "eval_ood|d3": {
+     "n": 375,
+     "q1": 0.352,
+     "q2": 0.2853333333333333,
+     "q3": 0.36533333333333334,
+     "all": 0.3342222222222222
+    }
+   },
+   "verdict": {
+    "d0": "plateaus",
+    "d1": "plateaus",
+    "d2": "plateaus"
+   }
+  },
+  {
+   "arm": "D5",
+   "name": "ptr_d012_1q_full_small",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --preset micro-small --train-depths 0,1,2 --ood-depths 3 --queries-per-row 1 --query-format ans_key --seed 42 --output runs/exp010/d5_d012_1q_full_small.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-small",
+    "train_depths": [
+     0,
+     1,
+     2
+    ],
+    "ood_depths": [
+     3
+    ],
+    "answer_only": false,
+    "pool_size": 16,
+    "queries_per_row": 1,
+    "labelled_queries": 1,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/d5_d012_1q_full_small.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 185.12,
+   "final_train_loss": 1.2736400365829468,
+   "final_val_loss": 1.237245798110962,
+   "val_curve": [
+    [
+     1000,
+     1.2731574475765228
+    ],
+    [
+     2000,
+     1.2687777280807495
+    ],
+    [
+     3000,
+     1.2699844539165497
+    ],
+    [
+     4000,
+     1.265133410692215
+    ],
+    [
+     5000,
+     1.2583576440811157
+    ],
+    [
+     6000,
+     1.2537292838096619
+    ],
+    [
+     7000,
+     1.2462559640407562
+    ],
+    [
+     8000,
+     1.2423073053359985
+    ],
+    [
+     9000,
+     1.2374092936515808
+    ],
+    [
+     10000,
+     1.237245798110962
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1497,
+    "dropped": 3
+   },
+   "id_cells": {
+    "d0": {
+     "n": 372,
+     "correct": 105,
+     "acc": 0.28225806451612906,
+     "mean_nll": 2.081995428569855,
+     "floor_binomial_p_raw": 0.9849772474052914,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.1,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.5326395171384016,
+     "verdict": "plateaus"
+    },
+    "d1": {
+     "n": 375,
+     "correct": 141,
+     "acc": 0.376,
+     "mean_nll": 1.8733480714162192,
+     "floor_binomial_p_raw": 0.045751494481219894,
+     "floor_binomial_p_bonf20": 0.9150298896243979,
+     "key_swap_changes": 0.135,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.5327767286201318,
+     "verdict": "plateaus"
+    },
+    "d2": {
+     "n": 375,
+     "correct": 114,
+     "acc": 0.304,
+     "mean_nll": 2.007899429798126,
+     "floor_binomial_p_raw": 0.8968214822286017,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.09,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.549262464940548,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 372,
+     "acc": 0.28225806451612906,
+     "mean_nll": 2.081995428569855,
+     "prompt_blind_acc": 0.056451612903225805,
+     "prompt_blind_nll": 2.9440887649421303
+    },
+    "eval_id|pointer_chain|d1": {
+     "n": 375,
+     "acc": 0.376,
+     "mean_nll": 1.8733480714162192,
+     "prompt_blind_acc": 0.04533333333333334,
+     "prompt_blind_nll": 2.945928389140863
+    },
+    "eval_id|pointer_chain|d2": {
+     "n": 375,
+     "acc": 0.304,
+     "mean_nll": 2.007899429798126,
+     "prompt_blind_acc": 0.048,
+     "prompt_blind_nll": 2.9450881401187097
+    },
+    "eval_ood|pointer_chain|d3": {
+     "n": 375,
+     "acc": 0.31466666666666665,
+     "mean_nll": 1.9818168880144755,
+     "prompt_blind_acc": 0.050666666666666665,
+     "prompt_blind_nll": 2.9444440071689737
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.33,
+     "mean_p_correct": 0.17809704305604102,
+     "mean_candidate_mass": 0.5326395171384016,
+     "frac_prediction_changes_with_key": 0.1,
+     "frac_all_keys_right": 0.0
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.31166666666666665,
+     "mean_p_correct": 0.17733321115685005,
+     "mean_candidate_mass": 0.5327767286201318,
+     "frac_prediction_changes_with_key": 0.135,
+     "frac_all_keys_right": 0.0
+    },
+    "d2": {
+     "n_prompts": 200,
+     "acc": 0.325,
+     "mean_p_correct": 0.18342021201892444,
+     "mean_candidate_mass": 0.549262464940548,
+     "frac_prediction_changes_with_key": 0.09,
+     "frac_all_keys_right": 0.0
+    },
+    "d3": {
+     "n_prompts": 200,
+     "acc": 0.28833333333333333,
+     "mean_p_correct": 0.1718869721191004,
+     "mean_candidate_mass": 0.5181671645492315,
+     "frac_prediction_changes_with_key": 0.13,
+     "frac_all_keys_right": 0.0
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 372,
+     "q1": 0.30376344086021506,
+     "q2": 0.27419354838709675,
+     "q3": 0.20698924731182797,
+     "all": 0.2616487455197133
+    },
+    "eval_id|d1": {
+     "n": 375,
+     "q1": 0.3253333333333333,
+     "q2": 0.23733333333333334,
+     "q3": 0.24,
+     "all": 0.26755555555555555
+    },
+    "eval_id|d2": {
+     "n": 375,
+     "q1": 0.36,
+     "q2": 0.21333333333333335,
+     "q3": 0.21333333333333335,
+     "all": 0.26222222222222225
+    },
+    "eval_ood|d3": {
+     "n": 375,
+     "q1": 0.30133333333333334,
+     "q2": 0.19466666666666665,
+     "q3": 0.216,
+     "all": 0.23733333333333334
+    }
+   },
+   "verdict": {
+    "d0": "plateaus",
+    "d1": "plateaus",
+    "d2": "plateaus"
+   }
+  },
+  {
+   "arm": "D6",
+   "name": "ptr_d012_1q_full_large",
+   "command": "python scripts/probe_learnability.py --tasks pointer --kv-format equals --holdout bindings --eval-seed 9003 --lr 0.001 --steps 10000 --device cuda --preset micro-large --train-depths 0,1,2 --ood-depths 3 --queries-per-row 1 --query-format ans_key --seed 42 --output runs/exp010/d6_d012_1q_full_large.json",
+   "config": {
+    "tasks": "pointer",
+    "preset": "micro-large",
+    "train_depths": [
+     0,
+     1,
+     2
+    ],
+    "ood_depths": [
+     3
+    ],
+    "answer_only": false,
+    "pool_size": 16,
+    "queries_per_row": 1,
+    "labelled_queries": 1,
+    "kv_format": "equals",
+    "query_format": "ans_key",
+    "answer_history": "gold",
+    "holdout": "bindings",
+    "eval_seed": 9003,
+    "seed": 42,
+    "lr": 0.001,
+    "steps": 10000,
+    "eval_checkpoint": null,
+    "threads": 4,
+    "device": "cuda",
+    "output": "runs/exp010/d6_d012_1q_full_large.json",
+    "n_train": 50000,
+    "batch_size": 32
+   },
+   "train_seconds": 259.01,
+   "final_train_loss": 1.2570582628250122,
+   "final_val_loss": 1.234601467847824,
+   "val_curve": [
+    [
+     1000,
+     1.273846834897995
+    ],
+    [
+     2000,
+     1.2691170275211334
+    ],
+    [
+     3000,
+     1.270053744316101
+    ],
+    [
+     4000,
+     1.2709734737873077
+    ],
+    [
+     5000,
+     1.2683727741241455
+    ],
+    [
+     6000,
+     1.2691276371479034
+    ],
+    [
+     7000,
+     1.2535850405693054
+    ],
+    [
+     8000,
+     1.2433635890483856
+    ],
+    [
+     9000,
+     1.2377166450023651
+    ],
+    [
+     10000,
+     1.234601467847824
+    ]
+   ],
+   "holdout": {
+    "candidates": 1500,
+    "kept": 1497,
+    "dropped": 3
+   },
+   "id_cells": {
+    "d0": {
+     "n": 372,
+     "correct": 121,
+     "acc": 0.32526881720430106,
+     "mean_nll": 2.010302482593444,
+     "floor_binomial_p_raw": 0.6478980942332734,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.06,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.5504588013887406,
+     "verdict": "plateaus"
+    },
+    "d1": {
+     "n": 375,
+     "correct": 133,
+     "acc": 0.3546666666666667,
+     "mean_nll": 1.9568042766253153,
+     "floor_binomial_p_raw": 0.20510355833595162,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.06,
+     "key_swap_all_right": 0.0,
+     "mean_candidate_mass": 0.5578529977798462,
+     "verdict": "plateaus"
+    },
+    "d2": {
+     "n": 375,
+     "correct": 121,
+     "acc": 0.32266666666666666,
+     "mean_nll": 2.07196239789327,
+     "floor_binomial_p_raw": 0.6873113877143812,
+     "floor_binomial_p_bonf20": 1.0,
+     "key_swap_changes": 0.07,
+     "key_swap_all_right": 0.005,
+     "mean_candidate_mass": 0.5703155997395516,
+     "verdict": "plateaus"
+    }
+   },
+   "cells": {
+    "eval_id|pointer_chain|d0": {
+     "n": 372,
+     "acc": 0.32526881720430106,
+     "mean_nll": 2.010302482593444,
+     "prompt_blind_acc": 0.056451612903225805,
+     "prompt_blind_nll": 2.9440887649421303
+    },
+    "eval_id|pointer_chain|d1": {
+     "n": 375,
+     "acc": 0.3546666666666667,
+     "mean_nll": 1.9568042766253153,
+     "prompt_blind_acc": 0.04533333333333334,
+     "prompt_blind_nll": 2.945928389140863
+    },
+    "eval_id|pointer_chain|d2": {
+     "n": 375,
+     "acc": 0.32266666666666666,
+     "mean_nll": 2.07196239789327,
+     "prompt_blind_acc": 0.048,
+     "prompt_blind_nll": 2.9450881401187097
+    },
+    "eval_ood|pointer_chain|d3": {
+     "n": 375,
+     "acc": 0.304,
+     "mean_nll": 2.1702569363911945,
+     "prompt_blind_acc": 0.050666666666666665,
+     "prompt_blind_nll": 2.9444440071689737
+    }
+   },
+   "key_swap": {
+    "d0": {
+     "n_prompts": 200,
+     "acc": 0.31666666666666665,
+     "mean_p_correct": 0.1832559475225086,
+     "mean_candidate_mass": 0.5504588013887406,
+     "frac_prediction_changes_with_key": 0.06,
+     "frac_all_keys_right": 0.0
+    },
+    "d1": {
+     "n_prompts": 200,
+     "acc": 0.32666666666666666,
+     "mean_p_correct": 0.1864284231181955,
+     "mean_candidate_mass": 0.5578529977798462,
+     "frac_prediction_changes_with_key": 0.06,
+     "frac_all_keys_right": 0.0
+    },
+    "d2": {
+     "n_prompts": 200,
+     "acc": 0.3283333333333333,
+     "mean_p_correct": 0.19016113561849732,
+     "mean_candidate_mass": 0.5703155997395516,
+     "frac_prediction_changes_with_key": 0.07,
+     "frac_all_keys_right": 0.005
+    },
+    "d3": {
+     "n_prompts": 200,
+     "acc": 0.32666666666666666,
+     "mean_p_correct": 0.19117683311730313,
+     "mean_candidate_mass": 0.5748993696769079,
+     "frac_prediction_changes_with_key": 0.085,
+     "frac_all_keys_right": 0.0
+    }
+   },
+   "multiquery": {
+    "eval_id|d0": {
+     "n": 372,
+     "q1": 0.32526881720430106,
+     "q2": 0.22043010752688172,
+     "q3": 0.3118279569892473,
+     "all": 0.28584229390681004
+    },
+    "eval_id|d1": {
+     "n": 375,
+     "q1": 0.34933333333333333,
+     "q2": 0.2,
+     "q3": 0.32,
+     "all": 0.2897777777777778
+    },
+    "eval_id|d2": {
+     "n": 375,
+     "q1": 0.3413333333333333,
+     "q2": 0.2,
+     "q3": 0.2853333333333333,
+     "all": 0.27555555555555555
+    },
+    "eval_ood|d3": {
+     "n": 375,
+     "q1": 0.304,
+     "q2": 0.21333333333333335,
+     "q3": 0.28,
+     "all": 0.2657777777777778
+    }
+   },
+   "verdict": {
+    "d0": "plateaus",
+    "d1": "plateaus",
+    "d2": "plateaus"
+   }
+  }
+ ]
+}

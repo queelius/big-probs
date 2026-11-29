@@ -15,7 +15,7 @@
 | **`EXP-007`** | `2026-11-27` | Trainer Check on Zoology MQAR (`BL-12` step 1) | `RQ-01`, `H1` | `0.92M`/`0.86M`, 3 arms × 10k steps | `3.95` CPU-hrs (summed; runs overlapped) | `completed` | `RULE A` *(stack learns MQAR)* |
 | **`EXP-008`** | `2026-11-27` | Labels per Row on MQAR and Pointer Chains (`BL-12` step 2) | `RQ-01`, `H1` | `0.92M`/`0.98M`, 6 arms × 10k steps | `6.98` CPU-hrs (summed; runs overlapped) | `completed` | `NEGATIVE` *(all 6 arms plateau)* |
 | **`EXP-009`** | `2026-11-29` | Format Contrasts on MQAR and Pointer Chains (`BL-12` step 3) | `RQ-01`, `H1` | `0.92M`/`0.98M`, 10 arms × 10k steps | `0.507` T4 GPU-hrs (`0.66` CU) | `completed` | `POSITIVE_FORMAT_DIAGNOSIS` *(`<ans>k` solves `d=0`)* |
-| **`EXP-010`** | `2026-11-29` | Multi-Hop Pointer Depth, Single-Query, Full-Seq Loss & `B1` vs `B2` (`BL-12` step 4) | `RQ-01`, `H1`, `H1b` | `0.98M` vs `2.85M`, 12 arms × 10k steps | `~0.7` T4 GPU-hrs *(est.)* | `preregistered` | `PENDING` |
+| **`EXP-010`** | `2026-11-29` | Multi-Hop Pointer Depth, Single-Query, Full-Seq Loss & `B1` vs `B2` (`BL-12` step 4) | `RQ-01`, `H1`, `H1b` | `0.98M` vs `2.85M`, 12 arms × 10k steps | `0.655` T4 GPU-hrs (`0.87` CU) | `completed` | `MIXED_BOUNDARY_MAPPED` *(`G5` `1.000`; `d≥1` plateaus)* |
 | **`EXP-002`** | `planned` | Phase 1 Stage 1 H100 Core Pilot | `RQ-01`, `H1`, `H1a`, `H1b`, `H1c` | `160M` vs `410M`/`1.0B` (2B tok) | `~35–40` H100-hrs | `planned` | `PENDING` |
 | **`EXP-003`** | `planned` | Phase 2 Factorized Matrix & H1 Transfer Audit | `RQ-01`, `H1`, `H1a`, `H1c` | `Qwen2.5-0.5B/1.5B` vs `3B/7B` | `~250–400` H100-hrs | `planned` | `PENDING` |
 | **`EXP-004`** | `planned` | Phase 3 Cross-Domain Tier 0B–2 Stack & H2 Test | `RQ-02`, `RQ-03`, `H2` | PDE / Contract PoV + PAJAMA + PP | `~500–1000` H100-hrs | `planned` | `PENDING` |
@@ -324,6 +324,37 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   - `D4`: `python scripts/probe_learnability.py $COMMON --preset micro-large --train-depths 0,1,2 --ood-depths 3 --answer-only --queries-per-row 3 --answer-history masked --query-format ans_key --seed 42 --output runs/exp010/d4_d012_3q_large.json`
   - `D5`: `python scripts/probe_learnability.py $COMMON --preset micro-small --train-depths 0,1,2 --ood-depths 3 --queries-per-row 1 --query-format ans_key --seed 42 --output runs/exp010/d5_d012_1q_full_small.json`
   - `D6`: `python scripts/probe_learnability.py $COMMON --preset micro-large --train-depths 0,1,2 --ood-depths 3 --queries-per-row 1 --query-format ans_key --seed 42 --output runs/exp010/d6_d012_1q_full_large.json`
+
+**Results** (`2026-11-29`; configs, curves, cells, key-swap, multi-query, Bonferroni-20 floor tests, and all 8 paired McNemar tests: [`phase1_pilot/results/exp010_pointer_depth_summary.json`](../phase1_pilot/results/exp010_pointer_depth_summary.json), preregistration commit `3cddf38`). Every arm ran all 10,000 steps on one Google Colab Tesla T4 GPU; none aborted.
+
+#### Wave A (`d=0`, `micro-small`, original `k = v` syntax, lr `1e-3`)
+
+| Arm | Setup (`queries` / `hist` / `loss` / `query` / `seed`) | `d=0` ID acc (`n`) | Floor `p` (raw / Bonf-20) | `d=0` NLL | Key swap `d=0` (`chg` / `all`) | Multi-query `q1`/`q2`/`q3` | Reading |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| `G1` | `3q` / `gold` / `answer-only` / `<ans>k` / `42` | `0.3410` (739) | `0.34` / `1` | `1.118` | `0.085` / `0.000` | `0.368` / `0.474` / `1.000` | plateaus |
+| `G2` | `1q` / — / `answer-only` / `<ans>k` / `42` | `0.3478` (739) | `0.21` / `1` | `1.124` | `0.160` / `0.000` | `0.338` / `0.340` / `0.280` | plateaus |
+| `G3` | `1q` / — / `answer-only` / `<ans>k` / `137` | `0.3089` (738) | `0.93` / `1` | `1.133` | `0.185` / `0.000` | `0.343` / `0.297` / `0.299` | plateaus |
+| `G4` | `1q` / — / `answer-only` / `<ans>k` / `2025` | `0.3315` (727) | `0.56` / `1` | `1.124` | `0.185` / `0.000` | `0.366` / `0.348` / `0.325` | plateaus |
+| **`G5`** | **`1q` / — / `full-seq` / `<ans>k` / `42`** | **`1.0000`** (739) | **`0` / `0`** | **`0.003`** | **`1.000` / `1.000`** | **`1.000` / `0.916` / `0.786`** | **learns** |
+| `G6` | `1q` / — / `full-seq` / `k<ans>` / `42` | `0.3288` (739) | `0.62` / `1` | `1.127` | `0.075` / `0.000` | `0.322` / `0.283` / `0.185` | plateaus |
+
+#### Wave B (Multi-Hop `d=1` & `d ∈ {0, 1, 2}` $\to$ OOD `d=3`, `<ans>k`, `k = v`, lr `1e-3`, seed `42`)
+
+| Arm | Model / Setup | `d=0` ID | `d=1` ID | `d=2` ID | OOD (`d=2` or `d=3`) | Key swap `chg` / `all` (ID) | Reading |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| `D1` | `micro-small`, `d=1`, `3q` `masked` `ao` | — | `0.3240` (750) | — | `d2: 0.3280` | `0.475` / `0.005` | plateaus |
+| `D2` | `micro-small`, `d=1`, `1q` `ao` | — | `0.3040` (750) | — | `d2: 0.3333` | `0.215` / `0.000` | plateaus |
+| `D3` | `micro-small`, `d=0,1,2`, `3q` `masked` `ao` | `0.3145` (372) | `0.3360` (375) | `0.3387` (375) | `d3: 0.3040` | `0.50–0.57` / `0.010–0.015` | plateaus |
+| `D4` | `micro-large`, `d=0,1,2`, `3q` `masked` `ao` | `0.3333` (372) | `0.3467` (375) | `0.3013` (375) | `d3: 0.2960` | `0.55–0.66` / `0.010–0.025` | plateaus |
+| `D5` | `micro-small`, `d=0,1,2`, `1q` `full-seq` | `0.2823` (372) | `0.3760` (375) | `0.3040` (375) | `d3: 0.3147` | `0.09–0.14` / `0.000` | plateaus |
+| `D6` | `micro-large`, `d=0,1,2`, `1q` `full-seq` | `0.3253` (372) | `0.3547` (375) | `0.3227` (375) | `d3: 0.3040` | `0.06–0.07` / `0.000–0.005` | plateaus |
+
+- **Wave A — `DE-008` confirmed under standard full-sequence NTP (`G5` vs. `G6`).** Under the pilot's actual default loss (1-query, full-sequence NTP over prompt + answer + `<eos>`), `Query: <ans>k` (`G5`) reaches **`1.0000` (`739/739`, NLL `0.0033`, key-swap `1.000/1.000`, zero-shot multi-query `q1=1.000, q2=0.916, q3=0.786`)** with a sharp phase transition between steps `7,000` and `8,000` (`val_loss 0.8659` $\to$ `0.8200`), whereas paired `Query: k<ans>` (`G6`) plateaus at `0.3288` (`243/739`, NLL `1.1268`, key-swap `0.075/0.000`). Exact McNemar: discordant `(496, 0)`, **`p_bonf8 = 7.82e-149`**. Prompt-token NTP supervision does *not* rescue `Query: k<ans>`.
+- **Wave A — Supervision density and shortcut interference (`G1`–`G4`).** All 3 seeds of 1-query answer-only `<ans>k` (`G2=0.3478`, `G3=0.3089`, `G4=0.3315`, all `p_bonf20 = 1`) plateau at `1/3`, proving 1 answer label per row without prompt-token loss is too sparse even with `<ans>k`. Meanwhile, `G1` (`3q`, `gold` history, `<ans>k`) plateaus at `0.3410` (`q1=0.368, q2=0.474, q3=1.000`, `val_loss=0.4616`), proving that leaving earlier gold answers in the input creates an elimination shortcut that actively *prevents* lookup learning even when `<ans>k` is used (vs. `EXP-009` `F8` `masked` `1.0000`; `DE-009`).
+- **Wave B — Un-scaffolded multi-hop (`d ≥ 1`) does not emerge from scratch in 10k steps (`D1`–`D6`).** None of the 6 multi-hop arms clears the Bonferroni-20 floor test on any ID depth (`0.2823–0.3760`; smallest raw `p = 0.0458`, `p_bonf20 = 0.915` for `D5` `d=1`), and there is zero significant `B1`-vs-`B2` separation across all 6 paired depth comparisons (`D3` vs. `D4`, `D5` vs. `D6`: all McNemar `p_bonf8 = 1.0`). Two mechanisms show up in the telemetry: (i) in `D5`/`D6`, `mean_candidate_mass` is only `0.53–0.57` (`NLL ≈ 2.0`) at step `10,000` because `d=0` gets only `1/3` of rows (~3.3k steps vs. `G5`'s phase transition at step `7.5k`); (ii) in `D1`/`D3`/`D4`, `mean_candidate_mass = 1.000` and key-swap `chg = 0.475–0.655` show the model attends to the query key, yet cannot solve 2-hop composition (`d=1`) in one pass from random init — and mixing `d=1,2` (2/3 of rows) drowns out `d=0` (`DE-009`).
+- **Budget & provenance.** `2,357.6s` (`0.655` T4 GPU-hrs, ~40 min wall clock, `0.87` Colab compute units) vs. `~0.7` GPU-hrs estimated.
+
+**Next (implications for `BL-12` & Track 1).** We have now mapped the exact micro-scale learnability boundary: 1-hop `d=0` lookup is cleanly solved (`1.0000`) under both 3-query `masked` answer-only (`F8`) and 1-query full-sequence NTP (`G5`) once `<ans>` precedes `k`, whereas un-scaffolded `d ≥ 1` multi-hop chasing stalls from scratch at 10k steps on both 4-layer (`0.98M`) and 6-layer (`2.85M`) NTP models. Two immediate high-VoI follow-ups (both runnable on free `clab`): (1) **3-seed confirmation of `G5` vs. `G6` + `B3` pause-token check** (testing whether pause tokens artificially rescue `Query: k<ans>` while losing their edge on `Query: <ans>k` — a crisp methodological result); (2) **Curriculum / latent-step bridge (`d=0` warm-start $\to$ `d=1`)**: starting from a `100%`-competent `d=0` `G5` checkpoint, test whether `B1`/`B2` (NTP), `B3` (pause), `B4` (continuous latent), and `I2-Hybrid` can compose two 1-hop lookups into `d=1` (`v0 -> v5 -> 8`), OR move multi-hop capacity tests directly to `L2` (`160M`, 12 layers).
 
 ---
 
