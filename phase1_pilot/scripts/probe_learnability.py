@@ -353,7 +353,7 @@ def _build_data(args: argparse.Namespace, tok: PilotTokenizer):
     cells: dict[str, list[TokenizedSample]] = defaultdict(list)
     if args.tasks == "stratified":
         ds = build_stratified_datasets(
-            DataConfig(seed=SEED, train_depths=args.train_depths, eval_ood_depths=args.ood_depths,
+            DataConfig(seed=args.seed, train_depths=args.train_depths, eval_ood_depths=args.ood_depths,
                        n_train_samples=N_TRAIN, n_eval_samples=600, max_seq_len=MAX_SEQ_LEN),
             tok,
         )
@@ -364,7 +364,7 @@ def _build_data(args: argparse.Namespace, tok: PilotTokenizer):
         return train, val, cells
 
     if args.holdout == "prompt":  # EXP-006: drop eval prompts whose tokens equal a train prompt
-        train = [tokenize_sample(s, tok, MAX_SEQ_LEN) for s in generate_pointer_chains(N_TRAIN, args.train_depths, SEED, args.pool_size)]
+        train = [tokenize_sample(s, tok, MAX_SEQ_LEN) for s in generate_pointer_chains(N_TRAIN, args.train_depths, args.seed, args.pool_size)]
         seen = {tuple(t.input_ids) for t in train}
         depths = tuple(args.train_depths) + tuple(args.ood_depths)
         ev = [
@@ -406,7 +406,7 @@ def _build_pointer_data(args: argparse.Namespace, tok: PilotTokenizer) -> dict[s
     scored on the same single-query cells and the same multi-query rows, rendered in the
     arm's own `(kv_format, query_format, answer_history)`.
     """
-    train_b = pointer_binding_rows(N_TRAIN, args.train_depths, SEED, args.pool_size)
+    train_b = pointer_binding_rows(N_TRAIN, args.train_depths, args.seed, args.pool_size)
     depths = tuple(args.train_depths) + tuple(args.ood_depths)
     candidates = pointer_binding_rows(1500, depths, args.eval_seed, args.pool_size)
     eval_b = binding_holdout(train_b, candidates)
@@ -415,7 +415,7 @@ def _build_pointer_data(args: argparse.Namespace, tok: PilotTokenizer) -> dict[s
         train: list[Any] = single_train
     else:
         train = multiquery_rows(
-            train_b, SEED, tok, args.labelled_queries,
+            train_b, args.seed, tok, args.labelled_queries,
             kv_format=args.kv_format, query_format=args.query_format, answer_history=args.answer_history,
         )
     cells: dict[str, list[TokenizedSample]] = defaultdict(list)
@@ -441,7 +441,7 @@ def _build_pointer_data(args: argparse.Namespace, tok: PilotTokenizer) -> dict[s
 
 def run_probe(args: argparse.Namespace) -> dict[str, Any]:
     torch.set_num_threads(args.threads)
-    set_seed(SEED)
+    set_seed(args.seed)
     tok = PilotTokenizer()
     extra: dict[str, Any] = {}
     if args.tasks == "pointer" and args.holdout == "bindings":
@@ -476,7 +476,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         res = train_supervised(
             model, train_loader, val_loader,
             TrainConfig(preset=args.preset, batch_size=32, max_steps=args.steps, lr=lr,
-                        log_every=max(1, args.steps // 10), output_dir=args.output + ".d", seed=SEED, device=args.device),
+                        log_every=max(1, args.steps // 10), output_dir=args.output + ".d", seed=args.seed, device=args.device),
             pad_id=tok.pad_id, step_callback=abort_on_non_finite,
         )
     train_seconds = time.perf_counter() - t0
@@ -507,7 +507,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
             for key, rows in sorted(extra.get("multiquery_rows", {}).items())
         }
     return {
-        "config": {**vars(args), "seed": SEED, "n_train": N_TRAIN, "lr": lr, "batch_size": 32},
+        "config": {**vars(args), "n_train": N_TRAIN, "lr": lr, "batch_size": 32},
         "train_seconds": train_seconds,
         "final_train_loss": res["final_train_loss"],
         "final_val_loss": res["final_val_loss"],
@@ -541,6 +541,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--holdout", choices=("prompt", "bindings"), default="prompt",
                    help="pointer eval rows exclude train prompts (EXP-006) or every train binding set")
     p.add_argument("--eval-seed", type=int, default=POINTER_EVAL_SEED, help="seed of the pointer eval binding sets")
+    p.add_argument("--seed", type=int, default=SEED, help="training data, model init, and dataloader seed (default 42)")
     p.add_argument("--lr", type=float, default=None, help="override preset learning rate (default: micro-small 1.5e-3)")
     p.add_argument("--steps", type=int, default=3000)
     p.add_argument("--eval-checkpoint", default=None,
