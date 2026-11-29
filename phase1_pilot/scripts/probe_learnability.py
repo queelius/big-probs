@@ -44,7 +44,7 @@ from phase1_pilot.data.generators import tokenize_sample
 from phase1_pilot.data.records import Sample, TokenizedSample
 from phase1_pilot.eval.reference import prompt_blind_reference
 from phase1_pilot.models import build_model
-from phase1_pilot.train import set_seed, train_supervised
+from phase1_pilot.train import model_device, resolve_device, set_seed, train_supervised
 
 SEED = 42
 POINTER_EVAL_SEED = 4242
@@ -114,7 +114,9 @@ def binding_holdout(train: list[PointerBindings], candidates: list[PointerBindin
 class MultiQueryRow:
     """All chain heads queried in one sequence: `Ptr: ...; Query: a<ans>4; Query: b<ans>9; ...`.
 
-    `answer_positions` index each queried head's answer token in query order;
+    `answer_positions` index each queried head's answer slot in query order;
+    `answer_ids` hold the gold answer token ID for each slot (so `input_ids[pos]` may hold
+    a neutral `<sep>` placeholder when `answer_history="masked"`);
     `labelled_positions` is the subset supervised in training.
     """
 
@@ -124,44 +126,110 @@ class MultiQueryRow:
     eqs: list[str]
     queries: list[str]
     depth: int
+    answer_ids: list[int]
+
+
+def _encode_bindings(eqs: list[str], tok: PilotTokenizer, kv_format: str = "equals") -> list[int]:
+    """Encode pointer equations at the token-ID level so adjacent keys/values never merge.
+
+    In `PilotTokenizer`, string concatenation like `v1` + `0` merges into `v10`. Encoding each
+    token separately guarantees identical token count and zero merge collisions across formats:
+      - `equals`:   `[k, '=', v]` (value at offset +2 from key)
+      - `adjacent`: `[k, v, '=']` (value at offset +1 from key)
+    """
+    if kv_format not in ("equals", "adjacent"):
+        raise ValueError(f"unknown kv_format {kv_format!r}")
+    eq_tok = tok.encode("=")
+    sep_tok = tok.encode("; ")
+    ids = tok.encode("Ptr: ")
+    for j, eq in enumerate(eqs):
+        if j > 0:
+            ids += sep_tok
+        lhs, rhs = eq.split("=", 1)
+        lhs_ids, rhs_ids = tok.encode(lhs), tok.encode(rhs)
+        if kv_format == "equals":
+            ids += lhs_ids + eq_tok + rhs_ids
+        else:
+            ids += lhs_ids + rhs_ids + eq_tok
+    return ids
+
+
+def _encode_query_segment(query: str, tok: PilotTokenizer, query_format: str = "key_ans") -> list[int]:
+    """Encode `; Query: <query><ans>` (`key_ans`) or `; Query: <ans><query>` (`ans_key`)."""
+    if query_format not in ("key_ans", "ans_key"):
+        raise ValueError(f"unknown query_format {query_format!r}")
+    prefix = tok.encode("; Query: ")
+    q_ids = tok.encode(query)
+    if query_format == "key_ans":
+        return prefix + q_ids + [tok.ans_id]
+    return prefix + [tok.ans_id] + q_ids
+
+
+def _encode_pointer_prompt(
+    eqs: list[str],
+    query: str,
+    tok: PilotTokenizer,
+    kv_format: str = "equals",
+    query_format: str = "key_ans",
+) -> list[int]:
+    """Token IDs of a single-query pointer prompt (without leading `<bos>`)."""
+    return _encode_bindings(eqs, tok, kv_format) + _encode_query_segment(query, tok, query_format)
 
 
 def multiquery_rows(
-    bindings: list[PointerBindings], seed: int, tok: PilotTokenizer, labelled_queries: int = POINTER_CHAINS
+    bindings: list[PointerBindings],
+    seed: int,
+    tok: PilotTokenizer,
+    labelled_queries: int = POINTER_CHAINS,
+    kv_format: str = "equals",
+    query_format: str = "key_ans",
+    answer_history: str = "gold",
 ) -> list[MultiQueryRow]:
     """Query every head of each binding set once, in random order; label `labelled_queries` of them.
 
     Query order and label choice use their own random streams, so the label count never
     changes the inputs and the binding sets match `generate_pointer_chains` at the same seed.
-    The first segment is exactly the single-query prompt of the first queried head.
+    The first segment is exactly the single-query prompt of the first queried head in the
+    chosen `(kv_format, query_format)`. When `answer_history="masked"`, each answer slot in
+    `input_ids` holds `tok.sep_id` instead of the gold answer token so later queries cannot
+    use elimination, while `answer_ids` and training labels still carry the gold answer.
     """
+    if answer_history not in ("gold", "masked"):
+        raise ValueError(f"unknown answer_history {answer_history!r}")
     order_rng, label_rng = random.Random(f"order-{seed}"), random.Random(f"labels-{seed}")
     out = []
     for r in bindings:
         order = order_rng.sample(range(POINTER_CHAINS), POINTER_CHAINS)
-        ids, positions = [tok.bos_id], []
-        for k, c in enumerate(order):
-            ids += tok.encode(_pointer_prompt(r.eqs, r.heads[c]) if k == 0 else f"; Query: {r.heads[c]}<ans>")
+        ids = [tok.bos_id] + _encode_bindings(r.eqs, tok, kv_format)
+        positions: list[int] = []
+        answer_ids: list[int] = []
+        for c in order:
+            ids += _encode_query_segment(r.heads[c], tok, query_format)
             answer = tok.encode(str(r.literals[c]))
             if len(answer) != 1:
                 raise ValueError(f"literal {r.literals[c]} is {len(answer)} tokens; answers must be one token")
             positions.append(len(ids))
-            ids += answer
+            answer_ids.append(answer[0])
+            ids.append(answer[0] if answer_history == "gold" else tok.sep_id)
         ids.append(tok.eos_id)
         out.append(MultiQueryRow(ids, positions, sorted(label_rng.sample(positions, labelled_queries)),
-                                 r.eqs, [r.heads[c] for c in order], r.depth))
+                                 r.eqs, [r.heads[c] for c in order], r.depth, answer_ids))
     return out
 
 
 def generate_pointer_multiquery(
     n: int, depths: tuple[int, ...], seed: int, tok: PilotTokenizer,
     pool_size: int = DEFAULT_POINTER_POOL, labelled_queries: int = POINTER_CHAINS,
+    kv_format: str = "equals", query_format: str = "key_ans", answer_history: str = "gold",
 ) -> list[MultiQueryRow]:
-    return multiquery_rows(pointer_binding_rows(n, depths, seed, pool_size), seed, tok, labelled_queries)
+    return multiquery_rows(
+        pointer_binding_rows(n, depths, seed, pool_size), seed, tok, labelled_queries,
+        kv_format=kv_format, query_format=query_format, answer_history=answer_history,
+    )
 
 
 def multiquery_collate(rows: list[MultiQueryRow], pad_id: int) -> dict[str, torch.Tensor]:
-    """Pad rows; supervise the labelled answers and the final `<eos>`, nothing else."""
+    """Pad rows; supervise the labelled answers (from `answer_ids`) and the final `<eos>`, nothing else."""
     width = max(len(r.input_ids) for r in rows)
     input_ids = torch.full((len(rows), width), pad_id, dtype=torch.long)
     attention = torch.zeros((len(rows), width), dtype=torch.long)
@@ -169,8 +237,10 @@ def multiquery_collate(rows: list[MultiQueryRow], pad_id: int) -> dict[str, torc
     for i, r in enumerate(rows):
         input_ids[i, : len(r.input_ids)] = torch.tensor(r.input_ids)
         attention[i, : len(r.input_ids)] = 1
-        for pos in (*r.labelled_positions, len(r.input_ids) - 1):
-            labels[i, pos] = r.input_ids[pos]
+        pos_to_answer = dict(zip(r.answer_positions, r.answer_ids))
+        for pos in r.labelled_positions:
+            labels[i, pos] = pos_to_answer[pos]
+        labels[i, len(r.input_ids) - 1] = r.input_ids[-1]  # <eos>
     return {"input_ids": input_ids, "attention_mask": attention, "labels": labels}
 
 
@@ -181,10 +251,11 @@ def multiquery_accuracy(model: torch.nn.Module, rows: list[MultiQueryRow], pad_i
     for s in range(0, len(rows), batch_size):
         chunk = rows[s : s + batch_size]
         batch = multiquery_collate(chunk, pad_id)
-        preds = model(batch["input_ids"], attention_mask=batch["attention_mask"]).logits.argmax(-1)
+        device = model_device(model)
+        preds = model(batch["input_ids"].to(device), attention_mask=batch["attention_mask"].to(device)).logits.argmax(-1)
         for i, r in enumerate(chunk):
-            for k, pos in enumerate(r.answer_positions):
-                hit = int(preds[i, pos - 1]) == r.input_ids[pos]
+            for k, (pos, ans_id) in enumerate(zip(r.answer_positions, r.answer_ids)):
+                hit = int(preds[i, pos - 1]) == ans_id
                 hits[f"q{k + 1}"].append(hit)
                 hits["all"].append(hit)
     return {k: sum(v) / len(v) for k, v in sorted(hits.items(), key=lambda kv: (kv[0] == "all", kv[0]))}
@@ -211,6 +282,7 @@ def _pointer_prompt(eqs: list[str], query: str) -> str:
 def key_swap_probe(
     model: torch.nn.Module, tok: PilotTokenizer, depth: int, n: int = 200, seed: int = 777,
     pool_size: int = DEFAULT_POINTER_POOL, bindings: list[PointerBindings] | None = None,
+    kv_format: str = "equals", query_format: str = "key_ans",
 ) -> dict[str, float]:
     """Query each chain head of `n` fixed binding sets; report what the answer depends on.
 
@@ -224,14 +296,15 @@ def key_swap_probe(
     if any(b.depth != depth for b in bindings):
         raise ValueError(f"key_swap_probe at depth {depth} was given bindings of another depth")
     n = len(bindings)
+    device = model_device(model)
     mass = p_right = right = changed = all_right = 0.0
     for b in bindings:
         heads, literals, eqs = b.heads, b.literals, b.eqs
         cand = [tok.encode(str(x))[0] for x in literals]
         preds = []
         for head, target in zip(heads, cand):
-            ids = [tok.bos_id] + tok.encode(_pointer_prompt(eqs, head))
-            probs = torch.softmax(model(torch.tensor([ids])).logits[0, -1].float(), -1)
+            ids = [tok.bos_id] + _encode_pointer_prompt(eqs, head, tok, kv_format, query_format)
+            probs = torch.softmax(model(torch.tensor([ids], device=device)).logits[0, -1].float(), -1).cpu()
             mass += float(probs[cand].sum())
             p_right += float(probs[target])
             preds.append(int(probs.argmax()))
@@ -245,6 +318,26 @@ def key_swap_probe(
         "mean_candidate_mass": mass / queries,
         "frac_prediction_changes_with_key": changed / n, "frac_all_keys_right": all_right / n,
     }
+
+
+@torch.no_grad()
+def score_cell_hits(model: torch.nn.Module, samples: list[TokenizedSample]) -> tuple[list[int], float]:
+    """Per-sample greedy hit flags (0/1) and summed NLL of each sample's first answer token."""
+    device = model_device(model)
+    hits: list[int] = []
+    nll = 0.0
+    for s in samples:
+        logits = model(torch.tensor([s.input_ids[: s.prompt_len]], device=device)).logits[0, -1].float().cpu()
+        hits.append(int(int(logits.argmax()) == s.target_ids[0]))
+        nll -= float(torch.log_softmax(logits, -1)[s.target_ids[0]])
+    return hits, nll
+
+
+@torch.no_grad()
+def score_cell(model: torch.nn.Module, samples: list[TokenizedSample]) -> tuple[int, float]:
+    """Greedy hits and summed NLL of each sample's first answer token, given its prompt."""
+    hits, nll = score_cell_hits(model, samples)
+    return sum(hits), nll
 
 
 def answer_only_collate(items: list[TokenizedSample], pad_id: int) -> dict[str, Any]:
@@ -286,14 +379,23 @@ def _build_data(args: argparse.Namespace, tok: PilotTokenizer):
     raise AssertionError("pointer runs with --holdout bindings use _build_pointer_data")
 
 
-def _single_query(rows: list[PointerBindings], tok: PilotTokenizer) -> list[TokenizedSample]:
-    """Each binding set as the single-query sample `generate_pointer_chains` makes of it."""
-    return [
-        tokenize_sample(Sample(prompt=_pointer_prompt(r.eqs, r.heads[0]), target=str(r.literals[0]),
-                               full_text="", regime="algorithmic", task="pointer_chain", depth=r.depth,
-                               answer_span_start=0), tok, MAX_SEQ_LEN)
-        for r in rows
-    ]
+def _single_query(
+    rows: list[PointerBindings],
+    tok: PilotTokenizer,
+    kv_format: str = "equals",
+    query_format: str = "key_ans",
+) -> list[TokenizedSample]:
+    """Each binding set as a single-query sample in `(kv_format, query_format)`."""
+    out: list[TokenizedSample] = []
+    for r in rows:
+        prompt_ids = [tok.bos_id] + _encode_pointer_prompt(r.eqs, r.heads[0], tok, kv_format, query_format)
+        target_ids = tok.encode(str(r.literals[0]))
+        full_ids = (prompt_ids + target_ids + [tok.eos_id])[:MAX_SEQ_LEN]
+        out.append(TokenizedSample(
+            input_ids=full_ids, prompt_len=min(len(prompt_ids), len(full_ids)),
+            target_ids=target_ids, regime="algorithmic", task="pointer_chain", depth=r.depth,
+        ))
+    return out
 
 
 def _build_pointer_data(args: argparse.Namespace, tok: PilotTokenizer) -> dict[str, Any]:
@@ -301,26 +403,34 @@ def _build_pointer_data(args: argparse.Namespace, tok: PilotTokenizer) -> dict[s
 
     Training rows are single-query samples or multi-query rows built from the same binding
     sets. Eval binding sets never occur in training, in any equation order. Every arm is
-    scored on the same single-query cells and the same multi-query rows.
+    scored on the same single-query cells and the same multi-query rows, rendered in the
+    arm's own `(kv_format, query_format, answer_history)`.
     """
     train_b = pointer_binding_rows(N_TRAIN, args.train_depths, SEED, args.pool_size)
     depths = tuple(args.train_depths) + tuple(args.ood_depths)
     candidates = pointer_binding_rows(1500, depths, args.eval_seed, args.pool_size)
     eval_b = binding_holdout(train_b, candidates)
-    single_train = _single_query(train_b, tok)
+    single_train = _single_query(train_b, tok, args.kv_format, args.query_format)
     if args.queries_per_row == 1:
         train: list[Any] = single_train
     else:
-        train = multiquery_rows(train_b, SEED, tok, args.labelled_queries)
+        train = multiquery_rows(
+            train_b, SEED, tok, args.labelled_queries,
+            kv_format=args.kv_format, query_format=args.query_format, answer_history=args.answer_history,
+        )
     cells: dict[str, list[TokenizedSample]] = defaultdict(list)
     mq_eval: dict[str, list[MultiQueryRow]] = defaultdict(list)
-    eval_mq = multiquery_rows(eval_b, args.eval_seed, tok, POINTER_CHAINS)
-    for s, row in zip(_single_query(eval_b, tok), eval_mq):
+    eval_mq = multiquery_rows(
+        eval_b, args.eval_seed, tok, POINTER_CHAINS,
+        kv_format=args.kv_format, query_format=args.query_format, answer_history=args.answer_history,
+    )
+    eval_single = _single_query(eval_b, tok, args.kv_format, args.query_format)
+    for s, row in zip(eval_single, eval_mq):
         split = "eval_id" if s.depth in args.train_depths else "eval_ood"
         cells[f"{split}|{s.task}|d{s.depth}"].append(s)
         mq_eval[f"{split}|d{s.depth}"].append(row)
     val_rows = [r for r, b in zip(eval_mq, eval_b) if b.depth in args.train_depths][:256]
-    val_single = [s for s in _single_query(eval_b, tok) if s.depth in args.train_depths][:256]
+    val_single = [s for s in eval_single if s.depth in args.train_depths][:256]
     return {
         "train": train, "reference_train": single_train, "cells": cells, "multiquery": mq_eval,
         "val": val_rows if args.queries_per_row > 1 else val_single,
@@ -351,10 +461,12 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         val_loader = DataLoader(TokenizedDataset(val), batch_size=64, collate_fn=collate)
     model = build_model(ModelConfig.preset(args.preset, vocab_size=tok.vocab_size, max_seq_len=MAX_SEQ_LEN, variant="ntp"))
 
+    lr = LR[args.preset] if args.lr is None else args.lr
     t0 = time.perf_counter()
     if args.eval_checkpoint:
         state = torch.load(args.eval_checkpoint, map_location="cpu", weights_only=True)["model_state_dict"]
         model.load_state_dict(state)  # strict: a preset mismatch raises
+        model.to(resolve_device(args.device))
         res = {"final_train_loss": None, "final_val_loss": None, "history": []}
     else:
         def abort_on_non_finite(step: int, record: dict[str, Any]) -> None:
@@ -363,29 +475,29 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
 
         res = train_supervised(
             model, train_loader, val_loader,
-            TrainConfig(preset=args.preset, batch_size=32, max_steps=args.steps, lr=LR[args.preset],
-                        log_every=max(1, args.steps // 10), output_dir=args.output + ".d", seed=SEED, device="cpu"),
+            TrainConfig(preset=args.preset, batch_size=32, max_steps=args.steps, lr=lr,
+                        log_every=max(1, args.steps // 10), output_dir=args.output + ".d", seed=SEED, device=args.device),
             pad_id=tok.pad_id, step_callback=abort_on_non_finite,
         )
     train_seconds = time.perf_counter() - t0
 
     model.eval()
     out_cells: dict[str, Any] = {}
+    cell_hits: dict[str, str] = {}
     with torch.no_grad():
         for key, samples in sorted(cells.items()):
-            correct, nll = 0, 0.0
-            for s in samples:
-                logits = model(torch.tensor([s.input_ids[: s.prompt_len]])).logits[0, -1]
-                correct += int(int(logits.argmax()) == s.target_ids[0])
-                nll -= float(torch.log_softmax(logits, -1)[s.target_ids[0]])
+            hits, nll = score_cell_hits(model, samples)
+            correct = sum(hits)
             ref = prompt_blind_reference(reference_train, [s for s in samples])
             out_cells[key] = {
                 "n": len(samples), "acc": correct / len(samples), "mean_nll": nll / len(samples),
                 "prompt_blind_acc": ref.accuracy, "prompt_blind_nll": ref.mean_nll,
             }
+            cell_hits[key] = "".join(str(h) for h in hits)
         held_out = extra.get("held_out_bindings")
         key_swap = (
             {f"d{d}": key_swap_probe(model, tok, d, pool_size=args.pool_size,
+                                     kv_format=args.kv_format, query_format=args.query_format,
                                      **({} if held_out is None else {"bindings": [b for b in held_out if b.depth == d][:200]}))
              for d in (*args.train_depths, *args.ood_depths)}
             if args.tasks == "pointer" else {}
@@ -395,12 +507,13 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
             for key, rows in sorted(extra.get("multiquery_rows", {}).items())
         }
     return {
-        "config": {**vars(args), "seed": SEED, "n_train": N_TRAIN, "lr": LR[args.preset], "batch_size": 32},
+        "config": {**vars(args), "seed": SEED, "n_train": N_TRAIN, "lr": lr, "batch_size": 32},
         "train_seconds": train_seconds,
         "final_train_loss": res["final_train_loss"],
         "final_val_loss": res["final_val_loss"],
         "val_curve": [[h["step"], h["val_loss"]] for h in res["history"] if h.get("val_loss")],
         "cells": out_cells,
+        "cell_hits": cell_hits,
         "key_swap": key_swap,
         "multiquery": multiquery,
         "holdout": extra.get("holdout", {"mode": "prompt"}),
@@ -419,13 +532,22 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
                    help=f"pointer inputs: 1 = one query per prompt (EXP-006); {POINTER_CHAINS} = every chain head queried in one row")
     p.add_argument("--labelled-queries", type=int, default=None,
                    help="answers supervised per multi-query row (default: all queries)")
+    p.add_argument("--kv-format", choices=("equals", "adjacent"), default="equals",
+                   help="pointer binding layout: equals ([k, '=', v]) or adjacent ([k, v, '='])")
+    p.add_argument("--query-format", choices=("key_ans", "ans_key"), default="key_ans",
+                   help="pointer query layout: key_ans (Query: k<ans>) or ans_key (Query: <ans>k)")
+    p.add_argument("--answer-history", choices=("gold", "masked"), default="gold",
+                   help="multi-query answer slots in input_ids: gold answer tokens or neutral <sep> placeholders")
     p.add_argument("--holdout", choices=("prompt", "bindings"), default="prompt",
                    help="pointer eval rows exclude train prompts (EXP-006) or every train binding set")
     p.add_argument("--eval-seed", type=int, default=POINTER_EVAL_SEED, help="seed of the pointer eval binding sets")
+    p.add_argument("--lr", type=float, default=None, help="override preset learning rate (default: micro-small 1.5e-3)")
     p.add_argument("--steps", type=int, default=3000)
     p.add_argument("--eval-checkpoint", default=None,
                    help="score this saved probe checkpoint (`<output>.d/checkpoint.pt`) instead of training")
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu",
+                   help="training and eval device (default cpu, as EXP-006 to EXP-008 ran); every arm of one experiment uses one device")
     p.add_argument("--output", required=True)
     args = p.parse_args(argv)
     if set(args.train_depths) & set(args.ood_depths):
@@ -438,6 +560,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         p.error("--queries-per-row > 1 needs --holdout bindings: a multi-query row contains every single-query prompt")
     if args.holdout == "bindings" and args.tasks != "pointer":
         p.error("--holdout bindings applies to --tasks pointer only")
+    if (args.kv_format != "equals" or args.query_format != "key_ans") and (
+        args.tasks != "pointer" or args.holdout != "bindings"
+    ):
+        p.error("--kv-format and --query-format non-defaults require --tasks pointer --holdout bindings")
+    if args.answer_history != "gold" and (args.tasks != "pointer" or args.queries_per_row <= 1):
+        p.error("--answer-history masked requires --tasks pointer --queries-per-row > 1")
     return args
 
 

@@ -34,7 +34,7 @@ from torch.utils.data import DataLoader, TensorDataset
 
 from phase1_pilot.config import ModelConfig, TrainConfig
 from phase1_pilot.models import build_model
-from phase1_pilot.train import set_seed, train_supervised
+from phase1_pilot.train import model_device, set_seed, train_supervised
 
 ID_OFFSET = 8  # first ID after the eight protocol tokens
 TEST_SEED_OFFSET = 1_000_003
@@ -50,6 +50,7 @@ def generate_mqar(
     power_a: float = 0.01,
     random_non_queries: bool = True,
     supervised_queries: int | None = None,
+    kv_sep_mode: str = "none",
     seed: int = 0,
 ) -> tuple[torch.Tensor, torch.Tensor]:
     """`(input_ids, labels)`, both `[n, seq_len]`; labels are -100 except after query keys.
@@ -57,8 +58,18 @@ def generate_mqar(
     Labels are aligned with `input_ids` (the loss shifts them), so `labels[t]` is the value
     bound to the key at `input_ids[t - 1]`. Keys are `ID_OFFSET + 1 .. ID_OFFSET + n_keys`,
     values the next `n_values` IDs, and filler is drawn from all of them plus `ID_OFFSET`.
+
+    `kv_sep_mode`:
+      - `"none"`: original Zoology layout (`k v` pairs, context length `2 * num_kv_pairs`).
+      - `"after_value"`: reserved separator token after each value (`k v SEP`, context `3 * K`).
+      - `"between_kv"`: same reserved separator between key and value (`k SEP v`, context `3 * K`).
+    The two separator modes share sequence length, vocabulary, filler, query positions, and labels,
+    isolating key-to-value offset (+1 vs +2).
     """
-    context = 2 * num_kv_pairs
+    if kv_sep_mode not in ("none", "after_value", "between_kv"):
+        raise ValueError(f"unknown kv_sep_mode {kv_sep_mode!r}")
+    stride = 2 if kv_sep_mode == "none" else 3
+    context = stride * num_kv_pairs
     space = (seq_len - context) // 2
     if num_kv_pairs > min(n_keys, n_values, space):
         raise ValueError(f"{num_kv_pairs} pairs do not fit n_keys={n_keys}, n_values={n_values}, seq_len={seq_len}")
@@ -68,6 +79,7 @@ def generate_mqar(
     weights /= weights.sum()
     key_ids = ID_OFFSET + 1 + np.arange(n_keys)
     value_ids = ID_OFFSET + 1 + n_keys + np.arange(n_values)
+    sep_id = ID_OFFSET + 1 + n_keys + n_values  # reserved outside filler/key/value ranges
 
     x = np.zeros((n, seq_len), dtype=np.int64)
     y = np.full((n, seq_len), -100, dtype=np.int64)
@@ -78,7 +90,12 @@ def generate_mqar(
     for i in range(n):
         keys = rng.choice(key_ids, num_kv_pairs, replace=False)
         values = rng.choice(value_ids, num_kv_pairs, replace=False)
-        x[i, 0:context:2], x[i, 1:context:2] = keys, values
+        if kv_sep_mode == "none":
+            x[i, 0:context:2], x[i, 1:context:2] = keys, values
+        elif kv_sep_mode == "after_value":
+            x[i, 0:context:3], x[i, 1:context:3], x[i, 2:context:3] = keys, values, sep_id
+        else:
+            x[i, 0:context:3], x[i, 1:context:3], x[i, 2:context:3] = keys, sep_id, values
         gaps = rng.choice(space, num_kv_pairs, replace=False, p=weights)
         query_pos = context + 2 * gaps
         x[i, query_pos] = keys
@@ -94,10 +111,11 @@ def answer_accuracy(model: torch.nn.Module, x: torch.Tensor, y: torch.Tensor, ba
     """Greedy accuracy over labelled positions: logits at `t - 1` against `labels[t]`."""
     was_training = getattr(model, "training", False)
     model.eval()
+    device = model_device(model)
     correct = total = 0
     for s in range(0, x.shape[0], batch_size):
-        logits = model(x[s : s + batch_size]).logits[:, :-1]
-        target = y[s : s + batch_size, 1:]
+        logits = model(x[s : s + batch_size].to(device)).logits[:, :-1]
+        target = y[s : s + batch_size, 1:].to(logits.device)
         mask = target != -100
         correct += int((logits.argmax(-1)[mask] == target[mask]).sum())
         total += int(mask.sum())
@@ -127,14 +145,15 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     torch.set_num_threads(args.threads)
     set_seed(args.seed)
     data_kw = dict(n_keys=args.n_keys, n_values=args.n_values, seq_len=args.seq_len,
-                   num_kv_pairs=args.num_kv_pairs, supervised_queries=args.supervised_queries)
+                   num_kv_pairs=args.num_kv_pairs, supervised_queries=args.supervised_queries,
+                   kv_sep_mode=args.kv_sep_mode)
     x_tr, y_tr = generate_mqar(args.n_train, seed=args.seed, **data_kw)
     # Test rows are scored on every query, whatever the training label density.
     x_te, y_te = generate_mqar(args.n_test, seed=args.seed + TEST_SEED_OFFSET, **{**data_kw, "supervised_queries": None})
     train_loader = DataLoader(TensorDataset(x_tr, y_tr), batch_size=args.batch_size, shuffle=True)
     val_loader = DataLoader(TensorDataset(x_te, y_te), batch_size=250)
 
-    vocab = ID_OFFSET + 1 + args.n_keys + args.n_values
+    vocab = ID_OFFSET + (1 if args.kv_sep_mode == "none" else 2) + args.n_keys + args.n_values
     model = build_model(ModelConfig.preset(args.preset, vocab_size=vocab, max_seq_len=args.seq_len, variant="ntp"))
     curve: list[dict[str, float]] = []
 
@@ -150,7 +169,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     res = train_supervised(
         model, train_loader, None,
         TrainConfig(preset=args.preset, batch_size=args.batch_size, max_steps=args.steps, lr=args.lr,
-                    log_every=0, output_dir=None, seed=args.seed, device="cpu"),
+                    log_every=0, output_dir=None, seed=args.seed, device=args.device),
         step_callback=on_step,
     )
     # The same training inputs with every query labelled (inputs do not depend on the label count).
@@ -176,6 +195,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--n-values", type=int, default=128)
     p.add_argument("--seq-len", type=int, default=64)
     p.add_argument("--num-kv-pairs", type=int, default=4)
+    p.add_argument("--kv-sep-mode", choices=("none", "after_value", "between_kv"), default="none",
+                   help="context separator placement: none (k v), after_value (k v SEP), or between_kv (k SEP v)")
     p.add_argument("--supervised-queries", type=int, default=None, help="labelled queries per train row (default all)")
     p.add_argument("--n-train", type=int, default=10_000)
     p.add_argument("--n-test", type=int, default=1_000)
@@ -185,6 +206,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p.add_argument("--eval-every", type=int, default=500)
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--device", choices=("cpu", "cuda", "auto"), default="cpu",
+                   help="training and eval device (default cpu, as EXP-006 to EXP-008 ran); every arm of one experiment uses one device")
     p.add_argument("--output", required=True)
     return p.parse_args(argv)
 

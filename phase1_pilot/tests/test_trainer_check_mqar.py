@@ -140,3 +140,34 @@ def test_report_includes_train_query_accuracy(tmp_path):
     full = mqar.main(["--steps", "2", "--eval-every", "2", "--n-train", "64", "--n-test", "32", "--threads", "1",
                       "--output", str(tmp_path / "f.json")])
     assert full["final_train_query_acc"]["unlabelled"] is None  # every query is labelled
+
+
+def test_kv_sep_modes_pair_identical_query_regions_and_only_swap_sep_and_value():
+    x_adj, y_adj = mqar.generate_mqar(100, num_kv_pairs=4, kv_sep_mode="after_value", seed=9)
+    x_sep, y_sep = mqar.generate_mqar(100, num_kv_pairs=4, kv_sep_mode="between_kv", seed=9)
+    ctx = 12  # 3 * 4
+    sep_id = mqar.ID_OFFSET + 1 + 127 + 128
+    assert x_adj.shape == x_sep.shape == (100, 64)
+    assert torch.equal(x_adj[:, ctx:], x_sep[:, ctx:])  # identical filler & queries
+    assert torch.equal(y_adj, y_sep)  # identical labels
+    assert torch.equal(x_adj[:, 0:ctx:3], x_sep[:, 0:ctx:3])  # identical keys
+    assert torch.equal(x_adj[:, 1:ctx:3], x_sep[:, 2:ctx:3])  # values moved +1 -> +2
+    assert (x_adj[:, 2:ctx:3] == sep_id).all()
+    assert (x_sep[:, 1:ctx:3] == sep_id).all()
+    assert (x_adj[:, ctx:] != sep_id).all()  # separator never appears as filler
+    for row_a, row_s, lab in zip(x_adj, x_sep, y_adj):
+        bind_a = dict(zip(row_a[0:ctx:3].tolist(), row_a[1:ctx:3].tolist()))
+        bind_s = dict(zip(row_s[0:ctx:3].tolist(), row_s[2:ctx:3].tolist()))
+        assert bind_a == bind_s
+        for t in (lab != -100).nonzero().flatten().tolist():
+            assert t > ctx and int(lab[t]) == bind_a[int(row_a[t - 1])]
+
+
+def test_kv_sep_modes_share_vocab_and_parameter_count(tmp_path):
+    r_adj = mqar.main(["--steps", "2", "--eval-every", "2", "--n-train", "64", "--n-test", "32",
+                       "--kv-sep-mode", "after_value", "--threads", "1", "--output", str(tmp_path / "adj.json")])
+    r_sep = mqar.main(["--steps", "2", "--eval-every", "2", "--n-train", "64", "--n-test", "32",
+                       "--kv-sep-mode", "between_kv", "--threads", "1", "--output", str(tmp_path / "sep.json")])
+    assert r_adj["n_params"] == r_sep["n_params"]
+    assert r_adj["config"]["kv_sep_mode"] == "after_value"
+    assert r_sep["config"]["kv_sep_mode"] == "between_kv"
