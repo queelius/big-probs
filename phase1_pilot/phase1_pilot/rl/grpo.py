@@ -463,6 +463,7 @@ class SSLRLTrainer:
             target_ids=safe_targets,
             prefix_mask=prefix_mask,
             ref_model=self.ref_model,
+            thought_position=self.rl_cfg.thought_position,
         )
         return new_lp, cont.with_thought
 

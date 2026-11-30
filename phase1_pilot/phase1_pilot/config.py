@@ -6,10 +6,11 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 
-VALID_VARIANTS = ("ntp", "pause", "continuous_latent", "hybrid_latent")
+VALID_VARIANTS = ("ntp", "pause", "continuous_latent", "hybrid_latent", "looped")
 VALID_REWARDS = ("R1_exact", "R2_log", "R3_brier")
 VALID_FILTERS = ("T0_all", "T1_entropy", "T2_self", "T2_scale")
 VALID_INTERFACES = ("I1_discrete", "I2_hybrid")
+VALID_THOUGHT_POSITIONS = ("inline", "prepend")
 
 
 @dataclass
@@ -29,6 +30,7 @@ class ModelConfig:
     variant: str = "ntp"
     n_pause_tokens: int = 4
     n_latent_steps: int = 4
+    n_loops: int = 3
     max_thought_len: int = 8
 
     def __post_init__(self) -> None:
@@ -118,6 +120,7 @@ class RLConfig:
     reward_type: str = "R3_brier"
     filter_type: str = "T2_self"
     interface: str = "I1_discrete"
+    thought_position: str = "inline"
     group_size: int = 8
     n_ahead: int = 4
     thought_len: int = 8
@@ -143,6 +146,10 @@ class RLConfig:
         if self.interface not in VALID_INTERFACES:
             raise ValueError(
                 f"Unknown interface {self.interface!r}; expected one of {VALID_INTERFACES}"
+            )
+        if self.thought_position not in VALID_THOUGHT_POSITIONS:
+            raise ValueError(
+                f"Unknown thought_position {self.thought_position!r}; expected one of {VALID_THOUGHT_POSITIONS}"
             )
         if self.group_size < 2:
             raise ValueError(f"group_size must be >= 2, got {self.group_size}")

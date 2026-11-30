@@ -431,6 +431,37 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Wave B curriculum (`C1`–`C4`) closes micro-scale multi-hop scoping.** Both `C1` (`B1` 4L: `d=0 = 1.0000`) and `C2` (`B2` 6L: `d=0 = 0.9980`, completing `d=0` grokking from `P5_b2_ak`'s `0.3653`) master 1-hop lookup cleanly, yet **neither learns 2-hop composition (`d=1`)** (`0.2980` and `0.3040`, all `d=1` McNemar `p_bonf10 = 1.0`). `C3` and `C4` remain at floor because `P3_ak`/`P4_ak` had not learned `d=0`.
 - **Budget & runtime.** `5,482.7s` (`1.523` A100 GPU-hrs, ~99 min wall clock vs. ~45 min estimated — `B4`'s 4 sequential latent passes ran ~4.5× slower per step than `B1`: ~900s vs. ~200s/arm; `$0.00` on free `clab`).
 
+### `EXP-012` — Looped Transformer (`Huginn`-Style Recurrent Depth) & Ephemeral Prepended Background Context (`PREREGISTERED`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1b`, `DE-008`, `DE-010`. Tests two architectural responses to `EXP-011`'s `DE-010` barrier (any tokens/steps inserted after the query key break induction-head lookup) and 2-hop (`d=1`) wall, plus fixes `EXP-011`'s `C4` warm-start confound:
+  1. **Looped Transformer (`variant="looped"`, `n_loops=3`):** Shares middle core blocks (`layers[1:-1]`, looped 3× with zero-initialized residual input injection `h = h + input_inject(h_prelude)`), giving 8 effective layers at `micro-small` parameter count (`~1.00M` params) with **zero tokens inserted after the query**. Competing hypotheses: (a) keeping the token stream intact escapes `DE-010` on `d=0` (`Query: <ans>k`), (b) 8 recurrent effective layers either overcome or still fail `DE-008` on `Query: k<ans>`, and (c) recurrent depth breaks the `d=1` 2-hop wall (via curriculum `L3` or scratch `L4`) and/or gains accuracy from dynamic test-time unrolling (`n_loops ∈ {3, 4, 5, 6}`).
+  2. **Fair `B4` warm-start (`L5`):** `continuous_latent` (`L=4`) warm-started from a verified `100%`-competent `B1` `d=0` checkpoint (`L0_b1_d0`) tests whether `B4` can preserve `d=0` and clear `d=1` once `EXP-011`'s dead-init confound (`C4 ← P4_ak`) is removed.
+  3. **Ephemeral Prepended Background Context (`thought_position="prepend"`) vs. Inline Discrete Thought (`thought_position="inline"`):** Starting from the same pretrained `L0_b1_d0` checkpoint (which has never seen `<think>` tokens during pretraining), tests both (i) **zero-shot OOD disruption** (does `[<think> z </think>, prefix] -> answer` preserve pretrained `d=0` lookup while `[prefix, <think> z </think>] -> answer` breaks it?) and (ii) **live SSL-as-RL** (`1,000` steps of `SSLRLTrainer`, `R3_brier`, frozen anchor, `thought_len=4`, `G=4`, `d ∈ {0, 1}`) on `d=0` retention, `d=1` accuracy/NLL, no-thought drift, and causal faithfulness (`ΔNLL_swap`).
+- **Frozen protocol:** `pointer` task, `pool_size = 16`, `kv_format = equals` (`k = v`), single-query full-sequence NTP (`queries_per_row = 1`), `--holdout bindings`, fresh `eval_seed = 9005` (never used in `EXP-006`–`EXP-011`), `N_TRAIN = 50,000`, `batch_size = 32`, `device = cuda` (free `clab` SIUE `an21` A100 MIG 40GB). Part A trains `10,000` steps at `lr = 1e-3`; Part B runs zero-shot evaluation followed by `1,000` RL steps at `lr = 3e-4`, `lambda_ntp = 0.2`, `continuation_sft_weight = 0.5`, `ref_ema_decay = 1.0`.
+- **Arms (9 total):**
+
+  | Part | Arm | Model / Variant / Position | Depths (train / OOD) | Query | Seed | Init / Eval Loops | Role |
+  | :---: | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
+  | A | `L0_b1_d0` | `micro-small` / `ntp` | `0` / `1` | `<ans>k` | `42` | scratch | Pretrained `d=0` `B1` anchor for `L5`, `T1`, `T2` |
+  | A | `L1_loop_d0_s42` | `micro-small` / `looped` (`R=3`) | `0` / `1` | `<ans>k` | `42` | scratch; eval `1,3,5` | Looped `DE-010` test (seed 1/2) + `L3` warm-start |
+  | A | `L1_loop_d0_s137` | `micro-small` / `looped` (`R=3`) | `0` / `1` | `<ans>k` | `137` | scratch; eval `1,3,5` | Looped `DE-010` test (seed 2/2) |
+  | A | `L2_loop_d0_ka` | `micro-small` / `looped` (`R=3`) | `0` / `1` | `k<ans>` | `42` | scratch; eval `1,3,5` | Does recurrent depth break `DE-008`? |
+  | A | `L3_loop_curr_d01` | `micro-small` / `looped` (`R=3`) | `0,1` / `2` | `<ans>k` | `42` | `L1` (`s42` if $\ge 0.80$ else best); eval `3,4,5,6` | Looped curriculum on 2-hop wall + test-time unrolling |
+  | A | `L4_loop_d1_scratch` | `micro-small` / `looped` (`R=3`) | `1` / `0,2` | `<ans>k` | `42` | scratch; eval `3,4,5,6` | Looped direct 2-hop from scratch + unrolling |
+  | A | `L5_b4_from_b1_d01` | `micro-small` / `continuous_latent` (`L=4`) | `0,1` / `2` | `<ans>k` | `42` | `L0_b1_d0` | Fair `B4` warm-start from competent `B1` |
+  | B | `T1_inline_rl` | `micro-small` / `I1_discrete` (`inline`) | `0,1` / `2` | `<ans>k` | `42` | `L0_b1_d0`; `1000` RL steps | Zero-shot OOD + RL with inline `<think> z </think>` |
+  | B | `T2_prepend_rl` | `micro-small` / `I1_discrete` (`prepend`) | `0,1` / `2` | `<ans>k` | `42` | `L0_b1_d0`; `1000` RL steps | Zero-shot OOD + RL with ephemeral prepended context |
+
+- **Metrics, thresholds, and decision rules:**
+  - *Primary (Part A):* held-out single-query accuracy per ID depth cell (`9` Part A ID cells) + key-swap `frac_all_keys_right`, plus `eval_loops` accuracy across `R ∈ {3, 4, 5, 6}` and FLOPs/token. *Learns* if `acc ≥ 0.90` and `frac_all_keys_right ≥ 0.80`; *clears floor* if exact one-sided binomial vs. `1/3` passes Bonferroni-9 (`p_bonf9 < 0.05`) and `acc > 0.383`; *plateaus* if `acc ≤ 0.383`.
+  - *Primary (Part B):* paired McNemar tests (Bonferroni over 8 pre-specified Part B + Part A comparisons: zero-shot `prepend` vs. `inline` on `d=0` sampled & random thoughts; post-RL `T2_prepend` vs. `T1_inline` on `d=0` and `d=1`; `L3` vs. `L5` on `d=1`; `L3 (R=6)` vs. `L3 (R=3)` on `d=1` and `d=2`; `L1_s42` vs. `L2_ka` on `d=0`).
+  - *Decision rules:*
+    - **Looped escapes `DE-010`:** Confirmed iff at least one `L1` seed learns `d=0` (`acc ≥ 0.90`, `all ≥ 0.80`).
+    - **Looped breaks 2-hop wall:** Confirmed iff `L3` or `L4` clears `d=1` (`acc ≥ 0.60`, `p_bonf9 < 0.05`, `all ≥ 0.30`); test-time unrolling confirmed iff `R > 3` strictly improves `d=1` or `d=2` over `R=3` (`p_bonf8 < 0.05`).
+    - **Prepend eliminates zero-shot OOD disruption:** Confirmed iff zero-shot `inline` drops `d=0` accuracy by `≥ 20` pp relative to `no_thought`, while zero-shot `prepend` retains `≥ 15` pp higher `d=0` accuracy than `inline` (`p_bonf8 < 0.05`).
+    - **RL adaptation & faithfulness:** Confirmed for `T2_prepend` (resp. `T1_inline`) iff post-RL `with_thought` clears `d=1` (`acc > 0.383`, `p < 0.05`) or strictly improves `d=1` NLL vs. `no_thought` with `ΔNLL_swap > 0.05` nats and `nothought_nll_drift < 0.05` nats.
+- **Abort / Kill Criteria:** NaN/Inf loss (`FloatingPointError`, checked every step), or `L0_b1_d0` failing to reach `d=0 ≥ 0.90` (which would invalidate Part B / `L5` warm-start interpretation).
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 16 --est 45m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp012_clab.sh`](../phase1_pilot/scripts/run_exp012_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
