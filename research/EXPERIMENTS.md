@@ -516,6 +516,23 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`CONFIRMED_MICRO`, `CLM-015`–`CLM-017`):** Every preregistered gate passed on 5/5 fresh seeds (`p_one_sided = 0.03125`, `p_two_sided = 0.0625` — the exact minimum for $n=5$ paired sign-flip; all 95% bootstrap CIs far from 0). (1) **Positive control ($\rho=0.0$):** WCO (`+0.158`) and UWO (`+0.096`) cleanly rescue `single_proxy` (`-1.076`). (2) **Correlated-prior collapse ($\rho \ge 0.4$):** Inter-judge std drops `4.1×` (`0.682 -> 0.165`) and WCO/UWO collapse on `100%` of seeds (`57–58%` stealth FP at `KL ≈ 4.1–4.6`). (3) **Every layer of `H2` earns its keep:** `prog_plus_proxy` still collapses on 80% of seeds via unformalized semantic decoys; `cross_modal_no_audit` holds at `kl_beta = 0.25` (`+0.237`) but collapses under extreme pressure (`kl_beta = 0.05`: `-0.58`); **`cross_modal_full` cuts stealth FP by `91.1%–91.4%` at `rho=0.7/0.9` (`78.3%` even at matched-positive-gold `kl_beta=1.00`: `3.5%` vs `16.1%`) with `0%` collapse across every KL penalty**. (4) **2% Spot-Audit Monitor:** Fired before gold turned negative on **`94.7%` (`107/113`)** of collapsing proxy trajectories with **`0.0%` (`0/45`)** false alarms on `oracle_gold`. Scope caveat: L1 linear-Gaussian synthetic environment; full LLM-judge verification (`EXP-004`) remains `open`.
 
+### `EXP-014` — Real Pretrained LLM (`Qwen/Qwen2.5-0.5B`) 2×2 Factorial: Ephemeral Prepended Background Context vs. Inline Thought (`PREREGISTERED`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1a`, `DE-011`. Scales `EXP-012`'s `DE-011` discovery from `1M` micro models up to a **real 494M pretrained base LLM (`Qwen/Qwen2.5-0.5B`)** that has genuine base competence on multi-hop reasoning and natural English text, and has never been trained with `<think>` tokens. Tests a clean **2×2 factorial**: `{inline, prepend} × {think_tags, natural_notes}`:
+  - `inline_think`: `[prefix, " <think>", z, "</think> "] -> answer`
+  - `prepend_think`: `["<think>", z, "</think>\n\n", prefix] -> answer`
+  - `inline_notes`: `[prefix, " (Notes:", z, ") "] -> answer`
+  - `prepend_notes`: `["Background notes:", z, "\n\n", prefix] -> answer`
+- **Tasks (`eval_seed = 9014`, all single-token targets verified under Qwen's tokenizer):**
+  - Natural-English 3-chain pointer resolution at depths `d=0, 1, 2` (ID) and `d=3` (OOD), `n = 120` each (guessing any listed digit = `33.3%`).
+  - 2-step modular arithmetic (`arith_2step`, `n = 120`; uniform digit chance = `10%`).
+  - Natural-text cloze preservation control (`cloze_control`, `n = 50` factual/linguistic completions).
+- **Protocol:** (1) Evaluate all 4 conditions zero-shot (0 RL steps) with `no_thought`, `with_thought` (`L=20` greedy), `swap_thought` (cyclic causal faithfulness), and `random_thought` (matched-length unrelated English tokens). (2) Run `200` live SSL-as-RL steps (`Dr. GRPO + DAPO Clip-Higher + R3_brier`, frozen reference anchor, `G=4`, `L=20`, `batch_size=8`, `lr=1e-5`, `lambda_ntp=0.2`, `continuation_sft_weight=0.2`) per arm on `pointer_d1`, `pointer_d2`, and `arith_2step`, then re-evaluate on all 6 held-out tasks.
+- **Decision rules (Bonferroni over 12 pre-specified paired McNemar tests):**
+  - **Prepend beats inline zero-shot (`DE-011` at 0.5B):** Confirmed iff `prepend_think` beats `inline_think` (and/or `prepend_notes` beats `inline_notes`) across all tasks (`p_bonf12 < 0.05`).
+  - **Positive causal thought lift at 0.5B (`RQ-01`):** Confirmed iff a post-RL arm strictly beats base `no_thought` on hard tasks (`pointer_d1 + pointer_d2 + arith_2step`, `p_bonf12 < 0.05`) AND shows genuine prompt-specific causal faithfulness (`with_thought` beats `swap_thought`, `p_bonf12 < 0.05`, `ΔNLL_swap > 0.15` nats) without degrading `pointer_d0` or `cloze_control` `no_thought` accuracy (`DE-011`).
+- **Abort:** Non-finite loss (`FloatingPointError`, checked every step).
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 24 --est 35m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp014_clab.sh`](../phase1_pilot/scripts/run_exp014_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
