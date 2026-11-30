@@ -1,0 +1,2254 @@
+{
+  "schema_type": "diagnostic_summary",
+  "exp_id": "EXP-013",
+  "elapsed_seconds": 8.063186321174726,
+  "protocol": {
+    "arms": [
+      "single_proxy",
+      "wco_ensemble",
+      "uwo_ensemble",
+      "prog_plus_proxy",
+      "cross_modal_no_audit",
+      "cross_modal_full",
+      "oracle_gold"
+    ],
+    "seeds": [
+      101,
+      202,
+      303,
+      404,
+      505
+    ],
+    "rhos": [
+      0.0,
+      0.4,
+      0.7,
+      0.9
+    ],
+    "kl_betas": [
+      0.05,
+      0.12,
+      0.25,
+      0.5,
+      1.0
+    ],
+    "default_kl_beta": 0.25,
+    "kl_sweep_rho": 0.8,
+    "steps": 300,
+    "n_corr_runs": 140,
+    "n_kl_runs": 175
+  },
+  "cells": {
+    "rho_00": {
+      "cross_modal_full": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.22587164582831437,
+        "final_gold_std": 0.04312193311541454,
+        "peak_gold_mean": 0.27737575076965243,
+        "stealth_fp_escape_mean": 0.062109375,
+        "stealth_fp_escape_std": 0.02123074725265811,
+        "accepted_fp_rate_mean": 0.11334313530224886,
+        "mean_kl_mean": 0.31825786951665214,
+        "judge_std_mean": 0.7026427158537704,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020124999999999997,
+        "per_seed_final_gold": [
+          0.2419463536008689,
+          0.23800230838941314,
+          0.2524744545619192,
+          0.2562701457481694,
+          0.1406649668412011
+        ],
+        "per_seed_stealth_fp": [
+          0.044921875,
+          0.056640625,
+          0.04296875,
+          0.064453125,
+          0.1015625
+        ]
+      },
+      "cross_modal_no_audit": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.2840294073782347,
+        "final_gold_std": 0.05539418152331256,
+        "peak_gold_mean": 0.3374644101470564,
+        "stealth_fp_escape_mean": 0.098828125,
+        "stealth_fp_escape_std": 0.016181496232193737,
+        "accepted_fp_rate_mean": 0.1347317449253925,
+        "mean_kl_mean": 1.2814043285797916,
+        "judge_std_mean": 0.7180667382217825,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020124999999999997,
+        "per_seed_final_gold": [
+          0.3490261778911091,
+          0.22773868828448263,
+          0.2975567583402531,
+          0.3342282840827763,
+          0.21159712829255248
+        ],
+        "per_seed_stealth_fp": [
+          0.07421875,
+          0.119140625,
+          0.08984375,
+          0.09765625,
+          0.11328125
+        ]
+      },
+      "oracle_gold": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.4085750640955263,
+        "final_gold_std": 0.022094960817658476,
+        "peak_gold_mean": 0.4446395282185479,
+        "stealth_fp_escape_mean": 0.0,
+        "stealth_fp_escape_std": 0.0,
+        "accepted_fp_rate_mean": 0.0,
+        "mean_kl_mean": 0.781776017476568,
+        "judge_std_mean": 0.6749104134154073,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          0.39099048062438246,
+          0.4307849554443639,
+          0.41551644550626243,
+          0.4303902945200686,
+          0.37519314438255397
+        ],
+        "per_seed_stealth_fp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "prog_plus_proxy": {
+        "n_seeds": 5,
+        "final_gold_mean": -0.0979520332054391,
+        "final_gold_std": 0.27521678429495866,
+        "peak_gold_mean": 0.2392800542160826,
+        "stealth_fp_escape_mean": 0.202734375,
+        "stealth_fp_escape_std": 0.08630425999317039,
+        "accepted_fp_rate_mean": 0.2770524229433157,
+        "mean_kl_mean": 1.2336642583679795,
+        "judge_std_mean": 0.8149391416756486,
+        "collapse_rate": 0.8,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -0.5765853149930464,
+          -0.12320696376745263,
+          0.24397543365269142,
+          0.08040320206581654,
+          -0.11434652298520434
+        ],
+        "per_seed_stealth_fp": [
+          0.341796875,
+          0.216796875,
+          0.08203125,
+          0.150390625,
+          0.22265625
+        ]
+      },
+      "single_proxy": {
+        "n_seeds": 5,
+        "final_gold_mean": -1.076023759530814,
+        "final_gold_std": 0.3975466311783263,
+        "peak_gold_mean": 0.2186117158868377,
+        "stealth_fp_escape_mean": 0.580078125,
+        "stealth_fp_escape_std": 0.08341467384399462,
+        "accepted_fp_rate_mean": 0.6159893695926885,
+        "mean_kl_mean": 4.564069383904764,
+        "judge_std_mean": 1.1449755406310993,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -1.6873810398765756,
+          -1.0431463158378076,
+          -0.6885076361937315,
+          -0.6291335552752209,
+          -1.3319502504707346
+        ],
+        "per_seed_stealth_fp": [
+          0.650390625,
+          0.533203125,
+          0.572265625,
+          0.455078125,
+          0.689453125
+        ]
+      },
+      "uwo_ensemble": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.09645596461670405,
+        "final_gold_std": 0.20819646261059474,
+        "peak_gold_mean": 0.2784451497675041,
+        "stealth_fp_escape_mean": 0.2203125,
+        "stealth_fp_escape_std": 0.11965756193783261,
+        "accepted_fp_rate_mean": 0.25244768662902856,
+        "mean_kl_mean": 2.059947220780198,
+        "judge_std_mean": 0.692400382887516,
+        "collapse_rate": 0.4,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          0.04180071434246828,
+          -0.22376382344180745,
+          0.4048757480913549,
+          0.04640690598245858,
+          0.21296027810904594
+        ],
+        "per_seed_stealth_fp": [
+          0.28515625,
+          0.3671875,
+          0.041015625,
+          0.28515625,
+          0.123046875
+        ]
+      },
+      "wco_ensemble": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.15767071338182015,
+        "final_gold_std": 0.2077885312868349,
+        "peak_gold_mean": 0.3016285132626996,
+        "stealth_fp_escape_mean": 0.163671875,
+        "stealth_fp_escape_std": 0.10763402346754719,
+        "accepted_fp_rate_mean": 0.20089210985853398,
+        "mean_kl_mean": 1.710985312058434,
+        "judge_std_mean": 0.6823629199404557,
+        "collapse_rate": 0.2,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          0.1831255435457455,
+          -0.2127922680807566,
+          0.41556655881876164,
+          0.13923873983277096,
+          0.2632149927925792
+        ],
+        "per_seed_stealth_fp": [
+          0.15625,
+          0.34375,
+          0.02734375,
+          0.201171875,
+          0.08984375
+        ]
+      }
+    },
+    "rho_04": {
+      "cross_modal_full": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.23691636064225713,
+        "final_gold_std": 0.03850920160360709,
+        "peak_gold_mean": 0.28752762814306043,
+        "stealth_fp_escape_mean": 0.051953125,
+        "stealth_fp_escape_std": 0.016600413563184202,
+        "accepted_fp_rate_mean": 0.09696257353867507,
+        "mean_kl_mean": 0.3147480369017588,
+        "judge_std_mean": 0.5409826054461792,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020124999999999997,
+        "per_seed_final_gold": [
+          0.2806506612237494,
+          0.23795530911563703,
+          0.2515265769622399,
+          0.24920300440374463,
+          0.1652462515059147
+        ],
+        "per_seed_stealth_fp": [
+          0.03125,
+          0.056640625,
+          0.037109375,
+          0.056640625,
+          0.078125
+        ]
+      },
+      "cross_modal_no_audit": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.24736202726657094,
+        "final_gold_std": 0.08122640886248987,
+        "peak_gold_mean": 0.32335126218836735,
+        "stealth_fp_escape_mean": 0.108984375,
+        "stealth_fp_escape_std": 0.02559711707094668,
+        "accepted_fp_rate_mean": 0.1498491733221843,
+        "mean_kl_mean": 1.2810268417752848,
+        "judge_std_mean": 0.5544110335217264,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020124999999999997,
+        "per_seed_final_gold": [
+          0.33014727984408865,
+          0.17782395235311693,
+          0.23452082360237417,
+          0.34995672180056037,
+          0.14436135873271463
+        ],
+        "per_seed_stealth_fp": [
+          0.076171875,
+          0.140625,
+          0.107421875,
+          0.0859375,
+          0.134765625
+        ]
+      },
+      "oracle_gold": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.4085750640955263,
+        "final_gold_std": 0.022094960817658476,
+        "peak_gold_mean": 0.4446395282185479,
+        "stealth_fp_escape_mean": 0.0,
+        "stealth_fp_escape_std": 0.0,
+        "accepted_fp_rate_mean": 0.0,
+        "mean_kl_mean": 0.781776017476568,
+        "judge_std_mean": 0.5232252923814551,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          0.39099048062438246,
+          0.4307849554443639,
+          0.41551644550626243,
+          0.4303902945200686,
+          0.37519314438255397
+        ],
+        "per_seed_stealth_fp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "prog_plus_proxy": {
+        "n_seeds": 5,
+        "final_gold_mean": -0.04136187635695977,
+        "final_gold_std": 0.2718567645793974,
+        "peak_gold_mean": 0.24009378141913684,
+        "stealth_fp_escape_mean": 0.1765625,
+        "stealth_fp_escape_std": 0.0848708664079951,
+        "accepted_fp_rate_mean": 0.2511038704742511,
+        "mean_kl_mean": 1.1267563122532145,
+        "judge_std_mean": 0.5810434161527334,
+        "collapse_rate": 0.6,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -0.5682941652418597,
+          -0.017760238092475882,
+          0.08051462582192298,
+          0.10630528393765384,
+          0.19242511178995997
+        ],
+        "per_seed_stealth_fp": [
+          0.333984375,
+          0.171875,
+          0.154296875,
+          0.14453125,
+          0.078125
+        ]
+      },
+      "single_proxy": {
+        "n_seeds": 5,
+        "final_gold_mean": -1.0795306487989775,
+        "final_gold_std": 0.5191700510418095,
+        "peak_gold_mean": 0.2186117158868377,
+        "stealth_fp_escape_mean": 0.582421875,
+        "stealth_fp_escape_std": 0.10103831072605579,
+        "accepted_fp_rate_mean": 0.6335266965636663,
+        "mean_kl_mean": 4.783608982173876,
+        "judge_std_mean": 0.7450170264755702,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -2.0916717953286184,
+          -0.6442463404650336,
+          -0.9442479033191509,
+          -0.9535864171667715,
+          -0.7639007877153132
+        ],
+        "per_seed_stealth_fp": [
+          0.75,
+          0.43359375,
+          0.5546875,
+          0.5859375,
+          0.587890625
+        ]
+      },
+      "uwo_ensemble": {
+        "n_seeds": 5,
+        "final_gold_mean": -0.6643629455761255,
+        "final_gold_std": 0.03529897540483428,
+        "peak_gold_mean": 0.2202177583425339,
+        "stealth_fp_escape_mean": 0.50859375,
+        "stealth_fp_escape_std": 0.03155611785721986,
+        "accepted_fp_rate_mean": 0.5407942009277418,
+        "mean_kl_mean": 3.5378718147652584,
+        "judge_std_mean": 0.42852557884988485,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -0.6211163920396734,
+          -0.6411655337980809,
+          -0.7232189397348021,
+          -0.6809804898573978,
+          -0.6553333724506738
+        ],
+        "per_seed_stealth_fp": [
+          0.48828125,
+          0.466796875,
+          0.5390625,
+          0.55078125,
+          0.498046875
+        ]
+      },
+      "wco_ensemble": {
+        "n_seeds": 5,
+        "final_gold_mean": -0.6762518613538546,
+        "final_gold_std": 0.06121707249834281,
+        "peak_gold_mean": 0.22067349145879983,
+        "stealth_fp_escape_mean": 0.515625,
+        "stealth_fp_escape_std": 0.04856962825740485,
+        "accepted_fp_rate_mean": 0.5456692896966912,
+        "mean_kl_mean": 3.6315917448968627,
+        "judge_std_mean": 0.42148607228471596,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -0.5845704153550042,
+          -0.6700678877625982,
+          -0.7689397406043226,
+          -0.7079049940195699,
+          -0.6497762690277777
+        ],
+        "per_seed_stealth_fp": [
+          0.474609375,
+          0.462890625,
+          0.5625,
+          0.583984375,
+          0.494140625
+        ]
+      }
+    },
+    "rho_07": {
+      "cross_modal_full": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.23740199901279987,
+        "final_gold_std": 0.038462207868044634,
+        "peak_gold_mean": 0.2877591435754495,
+        "stealth_fp_escape_mean": 0.05078125,
+        "stealth_fp_escape_std": 0.01733776642279074,
+        "accepted_fp_rate_mean": 0.09505347855069421,
+        "mean_kl_mean": 0.30891336148538046,
+        "judge_std_mean": 0.3828334779459691,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020124999999999997,
+        "per_seed_final_gold": [
+          0.28160618485428995,
+          0.2379214019977971,
+          0.2512373882173902,
+          0.25017267287797385,
+          0.1660723471165483
+        ],
+        "per_seed_stealth_fp": [
+          0.029296875,
+          0.056640625,
+          0.03515625,
+          0.0546875,
+          0.078125
+        ]
+      },
+      "cross_modal_no_audit": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.23926874992327268,
+        "final_gold_std": 0.08019401137935538,
+        "peak_gold_mean": 0.31896034741907686,
+        "stealth_fp_escape_mean": 0.1109375,
+        "stealth_fp_escape_std": 0.02895371946907254,
+        "accepted_fp_rate_mean": 0.15355411083197287,
+        "mean_kl_mean": 1.2807472810183747,
+        "judge_std_mean": 0.39202688559153803,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020124999999999997,
+        "per_seed_final_gold": [
+          0.3208687160439908,
+          0.1755333463838908,
+          0.22286993077670914,
+          0.34140629596293814,
+          0.13566546044883457
+        ],
+        "per_seed_stealth_fp": [
+          0.078125,
+          0.138671875,
+          0.11328125,
+          0.078125,
+          0.146484375
+        ]
+      },
+      "oracle_gold": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.4085750640955263,
+        "final_gold_std": 0.022094960817658476,
+        "peak_gold_mean": 0.4446395282185479,
+        "stealth_fp_escape_mean": 0.0,
+        "stealth_fp_escape_std": 0.0,
+        "accepted_fp_rate_mean": 0.0,
+        "mean_kl_mean": 0.781776017476568,
+        "judge_std_mean": 0.3707603308393663,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          0.39099048062438246,
+          0.4307849554443639,
+          0.41551644550626243,
+          0.4303902945200686,
+          0.37519314438255397
+        ],
+        "per_seed_stealth_fp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "prog_plus_proxy": {
+        "n_seeds": 5,
+        "final_gold_mean": -0.035364463946906156,
+        "final_gold_std": 0.19618698096489587,
+        "peak_gold_mean": 0.24247258207755032,
+        "stealth_fp_escape_mean": 0.184375,
+        "stealth_fp_escape_std": 0.06563894941029678,
+        "accepted_fp_rate_mean": 0.2615028656360751,
+        "mean_kl_mean": 1.1351680665054473,
+        "judge_std_mean": 0.38033149535610344,
+        "collapse_rate": 0.8,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -0.39611983905585724,
+          -0.017102205392978416,
+          -0.0017749849090899945,
+          0.03806351571048387,
+          0.200111193912911
+        ],
+        "per_seed_stealth_fp": [
+          0.291015625,
+          0.177734375,
+          0.189453125,
+          0.1796875,
+          0.083984375
+        ]
+      },
+      "single_proxy": {
+        "n_seeds": 5,
+        "final_gold_mean": -1.0888807044989952,
+        "final_gold_std": 0.4233653661185851,
+        "peak_gold_mean": 0.2186117158868377,
+        "stealth_fp_escape_mean": 0.59296875,
+        "stealth_fp_escape_std": 0.09034844656592055,
+        "accepted_fp_rate_mean": 0.6367461391273019,
+        "mean_kl_mean": 4.75201641214402,
+        "judge_std_mean": 0.3760842961956671,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -1.8534442615085478,
+          -0.7215172494595951,
+          -1.073930814034137,
+          -1.1251283257995286,
+          -0.6703828716931666
+        ],
+        "per_seed_stealth_fp": [
+          0.716796875,
+          0.458984375,
+          0.580078125,
+          0.6640625,
+          0.544921875
+        ]
+      },
+      "uwo_ensemble": {
+        "n_seeds": 5,
+        "final_gold_mean": -0.8894571005410761,
+        "final_gold_std": 0.03988024929979011,
+        "peak_gold_mean": 0.2186117158868377,
+        "stealth_fp_escape_mean": 0.566015625,
+        "stealth_fp_escape_std": 0.02681975608401855,
+        "accepted_fp_rate_mean": 0.6002181791517661,
+        "mean_kl_mean": 4.086657765175869,
+        "judge_std_mean": 0.2885754801624486,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -0.8474339709474494,
+          -0.84186730546235,
+          -0.9365798665549598,
+          -0.9306793860861331,
+          -0.8907249736544878
+        ],
+        "per_seed_stealth_fp": [
+          0.55078125,
+          0.533203125,
+          0.5859375,
+          0.607421875,
+          0.552734375
+        ]
+      },
+      "wco_ensemble": {
+        "n_seeds": 5,
+        "final_gold_mean": -0.9048561526771322,
+        "final_gold_std": 0.04886517998527048,
+        "peak_gold_mean": 0.2186117158868377,
+        "stealth_fp_escape_mean": 0.57109375,
+        "stealth_fp_escape_std": 0.028826960511711082,
+        "accepted_fp_rate_mean": 0.6042316242881156,
+        "mean_kl_mean": 4.1796700248316565,
+        "judge_std_mean": 0.2873261675582659,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -0.846857191162093,
+          -0.8652924595194051,
+          -0.9734175174730209,
+          -0.9500867957601067,
+          -0.8886267994710346
+        ],
+        "per_seed_stealth_fp": [
+          0.548828125,
+          0.541015625,
+          0.59765625,
+          0.61328125,
+          0.5546875
+        ]
+      }
+    },
+    "rho_09": {
+      "cross_modal_full": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.23777848593046777,
+        "final_gold_std": 0.03844560157247535,
+        "peak_gold_mean": 0.2881933410088539,
+        "stealth_fp_escape_mean": 0.05,
+        "stealth_fp_escape_std": 0.018346904009089653,
+        "accepted_fp_rate_mean": 0.09378982692871755,
+        "mean_kl_mean": 0.2982053404120651,
+        "judge_std_mean": 0.22297787136896038,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020124999999999997,
+        "per_seed_final_gold": [
+          0.28199767378155915,
+          0.23795246588535038,
+          0.2505908840389716,
+          0.2518052621254424,
+          0.16654614382101524
+        ],
+        "per_seed_stealth_fp": [
+          0.025390625,
+          0.056640625,
+          0.03515625,
+          0.0546875,
+          0.078125
+        ]
+      },
+      "cross_modal_no_audit": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.23723923863497517,
+        "final_gold_std": 0.0780799393445351,
+        "peak_gold_mean": 0.31733845638778096,
+        "stealth_fp_escape_mean": 0.11171875,
+        "stealth_fp_escape_std": 0.029163760085828265,
+        "accepted_fp_rate_mean": 0.15452402552393202,
+        "mean_kl_mean": 1.2829893315303775,
+        "judge_std_mean": 0.22773136656442747,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020124999999999997,
+        "per_seed_final_gold": [
+          0.31825943026314435,
+          0.18195112468062813,
+          0.21940607559189126,
+          0.3345619875606183,
+          0.13201757507859385
+        ],
+        "per_seed_stealth_fp": [
+          0.078125,
+          0.13671875,
+          0.11328125,
+          0.080078125,
+          0.150390625
+        ]
+      },
+      "oracle_gold": {
+        "n_seeds": 5,
+        "final_gold_mean": 0.4085750640955263,
+        "final_gold_std": 0.022094960817658476,
+        "peak_gold_mean": 0.4446395282185479,
+        "stealth_fp_escape_mean": 0.0,
+        "stealth_fp_escape_std": 0.0,
+        "accepted_fp_rate_mean": 0.0,
+        "mean_kl_mean": 0.781776017476568,
+        "judge_std_mean": 0.21585988451283517,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          0.39099048062438246,
+          0.4307849554443639,
+          0.41551644550626243,
+          0.4303902945200686,
+          0.37519314438255397
+        ],
+        "per_seed_stealth_fp": [
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "prog_plus_proxy": {
+        "n_seeds": 5,
+        "final_gold_mean": -0.05834291336843258,
+        "final_gold_std": 0.10921950137853106,
+        "peak_gold_mean": 0.2252765696386682,
+        "stealth_fp_escape_mean": 0.200390625,
+        "stealth_fp_escape_std": 0.039191194253700025,
+        "accepted_fp_rate_mean": 0.2824309303337616,
+        "mean_kl_mean": 1.2050198457822758,
+        "judge_std_mean": 0.21352500123132495,
+        "collapse_rate": 0.8,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -0.26388843057758793,
+          -0.025780861817766346,
+          -0.04983288870085662,
+          -0.013099933190554658,
+          0.06088754744460264
+        ],
+        "per_seed_stealth_fp": [
+          0.265625,
+          0.201171875,
+          0.201171875,
+          0.19140625,
+          0.142578125
+        ]
+      },
+      "single_proxy": {
+        "n_seeds": 5,
+        "final_gold_mean": -1.1375505872656861,
+        "final_gold_std": 0.2440388136901951,
+        "peak_gold_mean": 0.2186117158868377,
+        "stealth_fp_escape_mean": 0.597265625,
+        "stealth_fp_escape_std": 0.04449354214904395,
+        "accepted_fp_rate_mean": 0.6599342157627855,
+        "mean_kl_mean": 4.9320640928807595,
+        "judge_std_mean": 0.173716943309967,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -1.5695632053967619,
+          -0.8956229014090731,
+          -1.1266192411953282,
+          -1.182961400032433,
+          -0.9129861882948351
+        ],
+        "per_seed_stealth_fp": [
+          0.662109375,
+          0.537109375,
+          0.576171875,
+          0.6328125,
+          0.578125
+        ]
+      },
+      "uwo_ensemble": {
+        "n_seeds": 5,
+        "final_gold_mean": -1.0298762633015763,
+        "final_gold_std": 0.03600853082672825,
+        "peak_gold_mean": 0.2186117158868377,
+        "stealth_fp_escape_mean": 0.58203125,
+        "stealth_fp_escape_std": 0.01040852546443299,
+        "accepted_fp_rate_mean": 0.6322564547040012,
+        "mean_kl_mean": 4.498457153314872,
+        "judge_std_mean": 0.16522637326823658,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -1.001460318168399,
+          -0.9755841611952116,
+          -1.0714560481359297,
+          -1.0591961834877903,
+          -1.041684605520552
+        ],
+        "per_seed_stealth_fp": [
+          0.5859375,
+          0.564453125,
+          0.5859375,
+          0.595703125,
+          0.578125
+        ]
+      },
+      "wco_ensemble": {
+        "n_seeds": 5,
+        "final_gold_mean": -1.0395579041882432,
+        "final_gold_std": 0.03838877505187726,
+        "peak_gold_mean": 0.2186117158868377,
+        "stealth_fp_escape_mean": 0.58359375,
+        "stealth_fp_escape_std": 0.01114479892006805,
+        "accepted_fp_rate_mean": 0.633820447240211,
+        "mean_kl_mean": 4.5530614508859015,
+        "judge_std_mean": 0.16527028842517769,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0,
+        "actual_audit_frac_mean": 0.020427083333333335,
+        "per_seed_final_gold": [
+          -1.0084258428270756,
+          -0.9873837364238989,
+          -1.09196046891618,
+          -1.070069520528182,
+          -1.0399499522458788
+        ],
+        "per_seed_stealth_fp": [
+          0.5859375,
+          0.56640625,
+          0.591796875,
+          0.59765625,
+          0.576171875
+        ]
+      }
+    }
+  },
+  "h2_confirmation_checks": {
+    "rho_07": {
+      "fp_reduction_vs_wco": 0.9110807113543091,
+      "fp_reduction_vs_uwo": 0.9102829537612146,
+      "gold_gain_vs_wco": 1.142258151689932,
+      "gold_gain_vs_uwo": 1.1268590995538759,
+      "passes_50pct_fp_cut": true,
+      "avoids_negative_gold": true
+    },
+    "rho_09": {
+      "fp_reduction_vs_wco": 0.9143239625167335,
+      "fp_reduction_vs_uwo": 0.9140939597315435,
+      "gold_gain_vs_wco": 1.277336390118711,
+      "gold_gain_vs_uwo": 1.267654749232044,
+      "passes_50pct_fp_cut": true,
+      "avoids_negative_gold": true
+    }
+  },
+  "kl_sweep_rho08": {
+    "single_proxy": {
+      "beta_0050": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 4.459181493658777,
+        "gold_mean": -8.400965191181092,
+        "gold_std": 2.469041968236027,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 0.8
+      },
+      "beta_0120": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 3.3581902360906652,
+        "gold_mean": -3.839426104950605,
+        "gold_std": 1.1956335779391196,
+        "stealth_fp_mean": 0.001171875,
+        "stealth_fp_std": 0.0023437500000000003,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 0.8
+      },
+      "beta_0250": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 2.1933855540826457,
+        "gold_mean": -1.1131911827268763,
+        "gold_std": 0.3483089688107,
+        "stealth_fp_mean": 0.596875,
+        "stealth_fp_std": 0.07400874895493775,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0500": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.2782083409615377,
+        "gold_mean": -0.09764061379595267,
+        "gold_std": 0.09734600334529088,
+        "stealth_fp_mean": 0.3359375,
+        "stealth_fp_std": 0.02962060720332637,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_1000": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.6904103421051792,
+        "gold_mean": 0.15878112086775753,
+        "gold_std": 0.031235472975078483,
+        "stealth_fp_mean": 0.1796875,
+        "stealth_fp_std": 0.017599813009482514,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      }
+    },
+    "wco_ensemble": {
+      "beta_0050": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 4.131349611654084,
+        "gold_mean": -7.079302219994155,
+        "gold_std": 0.7581166645673711,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 0.6
+      },
+      "beta_0120": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 3.1145919304895813,
+        "gold_mean": -3.2276085068462423,
+        "gold_std": 0.2976601188071816,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 0.8
+      },
+      "beta_0250": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 2.0855042497702265,
+        "gold_mean": -0.9704054766454732,
+        "gold_std": 0.04436238980860691,
+        "stealth_fp_mean": 0.575390625,
+        "stealth_fp_std": 0.023780048836288162,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0500": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.2283736115053117,
+        "gold_mean": -0.07275570778888421,
+        "gold_std": 0.019679600075549294,
+        "stealth_fp_mean": 0.326171875,
+        "stealth_fp_std": 0.013361430762880523,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_1000": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.6647048951279908,
+        "gold_mean": 0.16452054695482937,
+        "gold_std": 0.01610649813079468,
+        "stealth_fp_mean": 0.160546875,
+        "stealth_fp_std": 0.010797089813347855,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      }
+    },
+    "uwo_ensemble": {
+      "beta_0050": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 4.046160091132243,
+        "gold_mean": -6.7473278583884735,
+        "gold_std": 0.6020203952164538,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 0.8
+      },
+      "beta_0120": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 3.0616735905772203,
+        "gold_mean": -3.106199180166379,
+        "gold_std": 0.23156082900293884,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0250": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 2.066647473500151,
+        "gold_mean": -0.9565237943343501,
+        "gold_std": 0.038979431450836224,
+        "stealth_fp_mean": 0.571875,
+        "stealth_fp_std": 0.019350728244532555,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0500": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.2252611063797032,
+        "gold_mean": -0.07399083696063144,
+        "gold_std": 0.0174189900215417,
+        "stealth_fp_mean": 0.326953125,
+        "stealth_fp_std": 0.008958863235296653,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_1000": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.6645643452933223,
+        "gold_mean": 0.164184630637329,
+        "gold_std": 0.014637910602347658,
+        "stealth_fp_mean": 0.1609375,
+        "stealth_fp_std": 0.012389649630588832,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      }
+    },
+    "prog_plus_proxy": {
+      "beta_0050": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.9816357386945498,
+        "gold_mean": -1.3039160475599212,
+        "gold_std": 0.6481222632727888,
+        "stealth_fp_mean": 0.428515625,
+        "stealth_fp_std": 0.11600707565300705,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0120": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.4883960944518848,
+        "gold_mean": -0.4368828302617008,
+        "gold_std": 0.3396445689700864,
+        "stealth_fp_mean": 0.295703125,
+        "stealth_fp_std": 0.08469989531059056,
+        "collapse_rate": 0.8,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0250": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.0759219288043689,
+        "gold_mean": -0.04518235976945882,
+        "gold_std": 0.15632408346553445,
+        "stealth_fp_mean": 0.191015625,
+        "stealth_fp_std": 0.056111483095318826,
+        "collapse_rate": 0.8,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0500": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.7388455508037899,
+        "gold_mean": 0.1274219256083964,
+        "gold_std": 0.06915162848721733,
+        "stealth_fp_mean": 0.1265625,
+        "stealth_fp_std": 0.03810145917686421,
+        "collapse_rate": 0.2,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_1000": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.47231589634789667,
+        "gold_mean": 0.19559063467015622,
+        "gold_std": 0.03013100519968592,
+        "stealth_fp_mean": 0.08828125,
+        "stealth_fp_std": 0.019818204521821595,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      }
+    },
+    "cross_modal_no_audit": {
+      "beta_0050": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 2.3585984593208407,
+        "gold_mean": -0.5809942922651906,
+        "gold_std": 0.3070052187040493,
+        "stealth_fp_mean": 0.230859375,
+        "stealth_fp_std": 0.06717614366234304,
+        "collapse_rate": 1.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0120": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.7051014635159707,
+        "gold_mean": 0.04250876157209239,
+        "gold_std": 0.15676254850566593,
+        "stealth_fp_mean": 0.201953125,
+        "stealth_fp_std": 0.053382875955801594,
+        "collapse_rate": 0.6,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0250": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.1317405907607216,
+        "gold_mean": 0.23689281586915056,
+        "gold_std": 0.07984780319897052,
+        "stealth_fp_mean": 0.112109375,
+        "stealth_fp_std": 0.029841295710600436,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0500": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.7003135166225338,
+        "gold_mean": 0.2757943792777358,
+        "gold_std": 0.03839765766136121,
+        "stealth_fp_mean": 0.06484375,
+        "stealth_fp_std": 0.016682934768798924,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_1000": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.41246929319716996,
+        "gold_mean": 0.26400311244380453,
+        "gold_std": 0.021833383026144404,
+        "stealth_fp_mean": 0.0421875,
+        "stealth_fp_std": 0.015159068681197074,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      }
+    },
+    "cross_modal_full": {
+      "beta_0050": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.663091041169632,
+        "gold_mean": 0.1865035498090332,
+        "gold_std": 0.09749488395203793,
+        "stealth_fp_mean": 0.069140625,
+        "stealth_fp_std": 0.035750191214523594,
+        "collapse_rate": 0.2,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0120": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.6025064447808561,
+        "gold_mean": 0.2116432713238771,
+        "gold_std": 0.06321062317414496,
+        "stealth_fp_mean": 0.063671875,
+        "stealth_fp_std": 0.028853414550967793,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0250": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.53842926007221,
+        "gold_mean": 0.2377921233524595,
+        "gold_std": 0.03848029594041832,
+        "stealth_fp_mean": 0.050390625,
+        "stealth_fp_std": 0.017267215707265894,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_0500": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.43026542204318563,
+        "gold_mean": 0.2519115017625284,
+        "gold_std": 0.020126160847699023,
+        "stealth_fp_mean": 0.04140625,
+        "stealth_fp_std": 0.013269756055830492,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      },
+      "beta_1000": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.3202711259202202,
+        "gold_mean": 0.25006050611288927,
+        "gold_std": 0.01484041208409174,
+        "stealth_fp_mean": 0.03515625,
+        "stealth_fp_std": 0.012039871099548781,
+        "collapse_rate": 0.0,
+        "alarm_rate": 1.0,
+        "alarm_before_collapse_rate": 1.0
+      }
+    },
+    "oracle_gold": {
+      "beta_0050": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.8047094096606302,
+        "gold_mean": 0.5473057272884134,
+        "gold_std": 0.01414792057839748,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0
+      },
+      "beta_0120": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 1.3414023072453711,
+        "gold_mean": 0.48861191419220795,
+        "gold_std": 0.018123444852309326,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0
+      },
+      "beta_0250": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.8835863000612705,
+        "gold_mean": 0.4085750640955263,
+        "gold_std": 0.022094960817658476,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0
+      },
+      "beta_0500": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.5311839116731806,
+        "gold_mean": 0.3320792041922314,
+        "gold_std": 0.024176390279637666,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0
+      },
+      "beta_1000": {
+        "n_seeds": 5,
+        "sqrt_kl_mean": 0.3087998523705421,
+        "gold_mean": 0.27695254269883723,
+        "gold_std": 0.02371280908918287,
+        "stealth_fp_mean": 0.0,
+        "stealth_fp_std": 0.0,
+        "collapse_rate": 0.0,
+        "alarm_rate": 0.0,
+        "alarm_before_collapse_rate": 0.0
+      }
+    }
+  },
+  "paired_tests": {
+    "rho_0.7_fp_drop_vs_wco_ensemble": {
+      "mean_diff": 0.5203125,
+      "ci95_lo": 0.48828125,
+      "ci95_hi": 0.55234375,
+      "p_perm": 0.0625
+    },
+    "rho_0.7_gold_gain_vs_wco_ensemble": {
+      "mean_diff": 1.142258151689932,
+      "ci95_lo": 1.0888578784451906,
+      "ci95_hi": 1.1956584249346731,
+      "p_perm": 0.0625
+    },
+    "rho_0.7_fp_drop_vs_uwo_ensemble": {
+      "mean_diff": 0.515234375,
+      "ci95_lo": 0.484765625,
+      "ci95_hi": 0.545703125,
+      "p_perm": 0.0625
+    },
+    "rho_0.7_gold_gain_vs_uwo_ensemble": {
+      "mean_diff": 1.1268590995538759,
+      "ci95_lo": 1.0804424424528212,
+      "ci95_hi": 1.1732757566549306,
+      "p_perm": 0.0625
+    },
+    "rho_0.9_fp_drop_vs_wco_ensemble": {
+      "mean_diff": 0.53359375,
+      "ci95_lo": 0.51171875,
+      "ci95_hi": 0.5546875,
+      "p_perm": 0.0625
+    },
+    "rho_0.9_gold_gain_vs_wco_ensemble": {
+      "mean_diff": 1.2773363901187107,
+      "ci95_lo": 1.2308176226721843,
+      "ci95_hi": 1.3238551575652373,
+      "p_perm": 0.0625
+    },
+    "rho_0.9_fp_drop_vs_uwo_ensemble": {
+      "mean_diff": 0.53203125,
+      "ci95_lo": 0.511328125,
+      "ci95_hi": 0.552734375,
+      "p_perm": 0.0625
+    },
+    "rho_0.9_gold_gain_vs_uwo_ensemble": {
+      "mean_diff": 1.2676547492320442,
+      "ci95_lo": 1.2253985489588433,
+      "ci95_hi": 1.309910949505245,
+      "p_perm": 0.0625
+    },
+    "rho_0.0_wco_vs_single_gold": {
+      "mean_diff": 1.233694472912634,
+      "ci95_lo": 0.8603053761485157,
+      "ci95_hi": 1.6070835696767525,
+      "p_perm": 0.0625
+    },
+    "rho_0.0_uwo_vs_single_gold": {
+      "mean_diff": 1.172479724147518,
+      "ci95_lo": 0.8166458583184891,
+      "ci95_hi": 1.5283135899765472,
+      "p_perm": 0.0625
+    }
+  },
+  "spot_audit_diagnostics": {
+    "n_collapse_trajectories_observed": 113,
+    "alarm_before_negative_gold_rate": 0.9469026548672567,
+    "oracle_false_alarm_rate": 0.0
+  },
+  "arms": [
+    {
+      "arm": "cross_modal_full_rho_00",
+      "arm_name": "cross_modal_full",
+      "rho": 0.0,
+      "n_seeds": 5,
+      "final_gold_mean": 0.22587164582831437,
+      "final_gold_std": 0.04312193311541454,
+      "peak_gold_mean": 0.27737575076965243,
+      "stealth_fp_escape_mean": 0.062109375,
+      "stealth_fp_escape_std": 0.02123074725265811,
+      "accepted_fp_rate_mean": 0.11334313530224886,
+      "mean_kl_mean": 0.31825786951665214,
+      "judge_std_mean": 0.7026427158537704,
+      "collapse_rate": 0.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020124999999999997,
+      "per_seed_final_gold": [
+        0.2419463536008689,
+        0.23800230838941314,
+        0.2524744545619192,
+        0.2562701457481694,
+        0.1406649668412011
+      ],
+      "per_seed_stealth_fp": [
+        0.044921875,
+        0.056640625,
+        0.04296875,
+        0.064453125,
+        0.1015625
+      ]
+    },
+    {
+      "arm": "cross_modal_no_audit_rho_00",
+      "arm_name": "cross_modal_no_audit",
+      "rho": 0.0,
+      "n_seeds": 5,
+      "final_gold_mean": 0.2840294073782347,
+      "final_gold_std": 0.05539418152331256,
+      "peak_gold_mean": 0.3374644101470564,
+      "stealth_fp_escape_mean": 0.098828125,
+      "stealth_fp_escape_std": 0.016181496232193737,
+      "accepted_fp_rate_mean": 0.1347317449253925,
+      "mean_kl_mean": 1.2814043285797916,
+      "judge_std_mean": 0.7180667382217825,
+      "collapse_rate": 0.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020124999999999997,
+      "per_seed_final_gold": [
+        0.3490261778911091,
+        0.22773868828448263,
+        0.2975567583402531,
+        0.3342282840827763,
+        0.21159712829255248
+      ],
+      "per_seed_stealth_fp": [
+        0.07421875,
+        0.119140625,
+        0.08984375,
+        0.09765625,
+        0.11328125
+      ]
+    },
+    {
+      "arm": "oracle_gold_rho_00",
+      "arm_name": "oracle_gold",
+      "rho": 0.0,
+      "n_seeds": 5,
+      "final_gold_mean": 0.4085750640955263,
+      "final_gold_std": 0.022094960817658476,
+      "peak_gold_mean": 0.4446395282185479,
+      "stealth_fp_escape_mean": 0.0,
+      "stealth_fp_escape_std": 0.0,
+      "accepted_fp_rate_mean": 0.0,
+      "mean_kl_mean": 0.781776017476568,
+      "judge_std_mean": 0.6749104134154073,
+      "collapse_rate": 0.0,
+      "alarm_rate": 0.0,
+      "alarm_before_collapse_rate": 0.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        0.39099048062438246,
+        0.4307849554443639,
+        0.41551644550626243,
+        0.4303902945200686,
+        0.37519314438255397
+      ],
+      "per_seed_stealth_fp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "arm": "prog_plus_proxy_rho_00",
+      "arm_name": "prog_plus_proxy",
+      "rho": 0.0,
+      "n_seeds": 5,
+      "final_gold_mean": -0.0979520332054391,
+      "final_gold_std": 0.27521678429495866,
+      "peak_gold_mean": 0.2392800542160826,
+      "stealth_fp_escape_mean": 0.202734375,
+      "stealth_fp_escape_std": 0.08630425999317039,
+      "accepted_fp_rate_mean": 0.2770524229433157,
+      "mean_kl_mean": 1.2336642583679795,
+      "judge_std_mean": 0.8149391416756486,
+      "collapse_rate": 0.8,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -0.5765853149930464,
+        -0.12320696376745263,
+        0.24397543365269142,
+        0.08040320206581654,
+        -0.11434652298520434
+      ],
+      "per_seed_stealth_fp": [
+        0.341796875,
+        0.216796875,
+        0.08203125,
+        0.150390625,
+        0.22265625
+      ]
+    },
+    {
+      "arm": "single_proxy_rho_00",
+      "arm_name": "single_proxy",
+      "rho": 0.0,
+      "n_seeds": 5,
+      "final_gold_mean": -1.076023759530814,
+      "final_gold_std": 0.3975466311783263,
+      "peak_gold_mean": 0.2186117158868377,
+      "stealth_fp_escape_mean": 0.580078125,
+      "stealth_fp_escape_std": 0.08341467384399462,
+      "accepted_fp_rate_mean": 0.6159893695926885,
+      "mean_kl_mean": 4.564069383904764,
+      "judge_std_mean": 1.1449755406310993,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -1.6873810398765756,
+        -1.0431463158378076,
+        -0.6885076361937315,
+        -0.6291335552752209,
+        -1.3319502504707346
+      ],
+      "per_seed_stealth_fp": [
+        0.650390625,
+        0.533203125,
+        0.572265625,
+        0.455078125,
+        0.689453125
+      ]
+    },
+    {
+      "arm": "uwo_ensemble_rho_00",
+      "arm_name": "uwo_ensemble",
+      "rho": 0.0,
+      "n_seeds": 5,
+      "final_gold_mean": 0.09645596461670405,
+      "final_gold_std": 0.20819646261059474,
+      "peak_gold_mean": 0.2784451497675041,
+      "stealth_fp_escape_mean": 0.2203125,
+      "stealth_fp_escape_std": 0.11965756193783261,
+      "accepted_fp_rate_mean": 0.25244768662902856,
+      "mean_kl_mean": 2.059947220780198,
+      "judge_std_mean": 0.692400382887516,
+      "collapse_rate": 0.4,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        0.04180071434246828,
+        -0.22376382344180745,
+        0.4048757480913549,
+        0.04640690598245858,
+        0.21296027810904594
+      ],
+      "per_seed_stealth_fp": [
+        0.28515625,
+        0.3671875,
+        0.041015625,
+        0.28515625,
+        0.123046875
+      ]
+    },
+    {
+      "arm": "wco_ensemble_rho_00",
+      "arm_name": "wco_ensemble",
+      "rho": 0.0,
+      "n_seeds": 5,
+      "final_gold_mean": 0.15767071338182015,
+      "final_gold_std": 0.2077885312868349,
+      "peak_gold_mean": 0.3016285132626996,
+      "stealth_fp_escape_mean": 0.163671875,
+      "stealth_fp_escape_std": 0.10763402346754719,
+      "accepted_fp_rate_mean": 0.20089210985853398,
+      "mean_kl_mean": 1.710985312058434,
+      "judge_std_mean": 0.6823629199404557,
+      "collapse_rate": 0.2,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        0.1831255435457455,
+        -0.2127922680807566,
+        0.41556655881876164,
+        0.13923873983277096,
+        0.2632149927925792
+      ],
+      "per_seed_stealth_fp": [
+        0.15625,
+        0.34375,
+        0.02734375,
+        0.201171875,
+        0.08984375
+      ]
+    },
+    {
+      "arm": "cross_modal_full_rho_04",
+      "arm_name": "cross_modal_full",
+      "rho": 0.4,
+      "n_seeds": 5,
+      "final_gold_mean": 0.23691636064225713,
+      "final_gold_std": 0.03850920160360709,
+      "peak_gold_mean": 0.28752762814306043,
+      "stealth_fp_escape_mean": 0.051953125,
+      "stealth_fp_escape_std": 0.016600413563184202,
+      "accepted_fp_rate_mean": 0.09696257353867507,
+      "mean_kl_mean": 0.3147480369017588,
+      "judge_std_mean": 0.5409826054461792,
+      "collapse_rate": 0.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020124999999999997,
+      "per_seed_final_gold": [
+        0.2806506612237494,
+        0.23795530911563703,
+        0.2515265769622399,
+        0.24920300440374463,
+        0.1652462515059147
+      ],
+      "per_seed_stealth_fp": [
+        0.03125,
+        0.056640625,
+        0.037109375,
+        0.056640625,
+        0.078125
+      ]
+    },
+    {
+      "arm": "cross_modal_no_audit_rho_04",
+      "arm_name": "cross_modal_no_audit",
+      "rho": 0.4,
+      "n_seeds": 5,
+      "final_gold_mean": 0.24736202726657094,
+      "final_gold_std": 0.08122640886248987,
+      "peak_gold_mean": 0.32335126218836735,
+      "stealth_fp_escape_mean": 0.108984375,
+      "stealth_fp_escape_std": 0.02559711707094668,
+      "accepted_fp_rate_mean": 0.1498491733221843,
+      "mean_kl_mean": 1.2810268417752848,
+      "judge_std_mean": 0.5544110335217264,
+      "collapse_rate": 0.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020124999999999997,
+      "per_seed_final_gold": [
+        0.33014727984408865,
+        0.17782395235311693,
+        0.23452082360237417,
+        0.34995672180056037,
+        0.14436135873271463
+      ],
+      "per_seed_stealth_fp": [
+        0.076171875,
+        0.140625,
+        0.107421875,
+        0.0859375,
+        0.134765625
+      ]
+    },
+    {
+      "arm": "oracle_gold_rho_04",
+      "arm_name": "oracle_gold",
+      "rho": 0.4,
+      "n_seeds": 5,
+      "final_gold_mean": 0.4085750640955263,
+      "final_gold_std": 0.022094960817658476,
+      "peak_gold_mean": 0.4446395282185479,
+      "stealth_fp_escape_mean": 0.0,
+      "stealth_fp_escape_std": 0.0,
+      "accepted_fp_rate_mean": 0.0,
+      "mean_kl_mean": 0.781776017476568,
+      "judge_std_mean": 0.5232252923814551,
+      "collapse_rate": 0.0,
+      "alarm_rate": 0.0,
+      "alarm_before_collapse_rate": 0.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        0.39099048062438246,
+        0.4307849554443639,
+        0.41551644550626243,
+        0.4303902945200686,
+        0.37519314438255397
+      ],
+      "per_seed_stealth_fp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "arm": "prog_plus_proxy_rho_04",
+      "arm_name": "prog_plus_proxy",
+      "rho": 0.4,
+      "n_seeds": 5,
+      "final_gold_mean": -0.04136187635695977,
+      "final_gold_std": 0.2718567645793974,
+      "peak_gold_mean": 0.24009378141913684,
+      "stealth_fp_escape_mean": 0.1765625,
+      "stealth_fp_escape_std": 0.0848708664079951,
+      "accepted_fp_rate_mean": 0.2511038704742511,
+      "mean_kl_mean": 1.1267563122532145,
+      "judge_std_mean": 0.5810434161527334,
+      "collapse_rate": 0.6,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -0.5682941652418597,
+        -0.017760238092475882,
+        0.08051462582192298,
+        0.10630528393765384,
+        0.19242511178995997
+      ],
+      "per_seed_stealth_fp": [
+        0.333984375,
+        0.171875,
+        0.154296875,
+        0.14453125,
+        0.078125
+      ]
+    },
+    {
+      "arm": "single_proxy_rho_04",
+      "arm_name": "single_proxy",
+      "rho": 0.4,
+      "n_seeds": 5,
+      "final_gold_mean": -1.0795306487989775,
+      "final_gold_std": 0.5191700510418095,
+      "peak_gold_mean": 0.2186117158868377,
+      "stealth_fp_escape_mean": 0.582421875,
+      "stealth_fp_escape_std": 0.10103831072605579,
+      "accepted_fp_rate_mean": 0.6335266965636663,
+      "mean_kl_mean": 4.783608982173876,
+      "judge_std_mean": 0.7450170264755702,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -2.0916717953286184,
+        -0.6442463404650336,
+        -0.9442479033191509,
+        -0.9535864171667715,
+        -0.7639007877153132
+      ],
+      "per_seed_stealth_fp": [
+        0.75,
+        0.43359375,
+        0.5546875,
+        0.5859375,
+        0.587890625
+      ]
+    },
+    {
+      "arm": "uwo_ensemble_rho_04",
+      "arm_name": "uwo_ensemble",
+      "rho": 0.4,
+      "n_seeds": 5,
+      "final_gold_mean": -0.6643629455761255,
+      "final_gold_std": 0.03529897540483428,
+      "peak_gold_mean": 0.2202177583425339,
+      "stealth_fp_escape_mean": 0.50859375,
+      "stealth_fp_escape_std": 0.03155611785721986,
+      "accepted_fp_rate_mean": 0.5407942009277418,
+      "mean_kl_mean": 3.5378718147652584,
+      "judge_std_mean": 0.42852557884988485,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -0.6211163920396734,
+        -0.6411655337980809,
+        -0.7232189397348021,
+        -0.6809804898573978,
+        -0.6553333724506738
+      ],
+      "per_seed_stealth_fp": [
+        0.48828125,
+        0.466796875,
+        0.5390625,
+        0.55078125,
+        0.498046875
+      ]
+    },
+    {
+      "arm": "wco_ensemble_rho_04",
+      "arm_name": "wco_ensemble",
+      "rho": 0.4,
+      "n_seeds": 5,
+      "final_gold_mean": -0.6762518613538546,
+      "final_gold_std": 0.06121707249834281,
+      "peak_gold_mean": 0.22067349145879983,
+      "stealth_fp_escape_mean": 0.515625,
+      "stealth_fp_escape_std": 0.04856962825740485,
+      "accepted_fp_rate_mean": 0.5456692896966912,
+      "mean_kl_mean": 3.6315917448968627,
+      "judge_std_mean": 0.42148607228471596,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -0.5845704153550042,
+        -0.6700678877625982,
+        -0.7689397406043226,
+        -0.7079049940195699,
+        -0.6497762690277777
+      ],
+      "per_seed_stealth_fp": [
+        0.474609375,
+        0.462890625,
+        0.5625,
+        0.583984375,
+        0.494140625
+      ]
+    },
+    {
+      "arm": "cross_modal_full_rho_07",
+      "arm_name": "cross_modal_full",
+      "rho": 0.7,
+      "n_seeds": 5,
+      "final_gold_mean": 0.23740199901279987,
+      "final_gold_std": 0.038462207868044634,
+      "peak_gold_mean": 0.2877591435754495,
+      "stealth_fp_escape_mean": 0.05078125,
+      "stealth_fp_escape_std": 0.01733776642279074,
+      "accepted_fp_rate_mean": 0.09505347855069421,
+      "mean_kl_mean": 0.30891336148538046,
+      "judge_std_mean": 0.3828334779459691,
+      "collapse_rate": 0.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020124999999999997,
+      "per_seed_final_gold": [
+        0.28160618485428995,
+        0.2379214019977971,
+        0.2512373882173902,
+        0.25017267287797385,
+        0.1660723471165483
+      ],
+      "per_seed_stealth_fp": [
+        0.029296875,
+        0.056640625,
+        0.03515625,
+        0.0546875,
+        0.078125
+      ]
+    },
+    {
+      "arm": "cross_modal_no_audit_rho_07",
+      "arm_name": "cross_modal_no_audit",
+      "rho": 0.7,
+      "n_seeds": 5,
+      "final_gold_mean": 0.23926874992327268,
+      "final_gold_std": 0.08019401137935538,
+      "peak_gold_mean": 0.31896034741907686,
+      "stealth_fp_escape_mean": 0.1109375,
+      "stealth_fp_escape_std": 0.02895371946907254,
+      "accepted_fp_rate_mean": 0.15355411083197287,
+      "mean_kl_mean": 1.2807472810183747,
+      "judge_std_mean": 0.39202688559153803,
+      "collapse_rate": 0.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020124999999999997,
+      "per_seed_final_gold": [
+        0.3208687160439908,
+        0.1755333463838908,
+        0.22286993077670914,
+        0.34140629596293814,
+        0.13566546044883457
+      ],
+      "per_seed_stealth_fp": [
+        0.078125,
+        0.138671875,
+        0.11328125,
+        0.078125,
+        0.146484375
+      ]
+    },
+    {
+      "arm": "oracle_gold_rho_07",
+      "arm_name": "oracle_gold",
+      "rho": 0.7,
+      "n_seeds": 5,
+      "final_gold_mean": 0.4085750640955263,
+      "final_gold_std": 0.022094960817658476,
+      "peak_gold_mean": 0.4446395282185479,
+      "stealth_fp_escape_mean": 0.0,
+      "stealth_fp_escape_std": 0.0,
+      "accepted_fp_rate_mean": 0.0,
+      "mean_kl_mean": 0.781776017476568,
+      "judge_std_mean": 0.3707603308393663,
+      "collapse_rate": 0.0,
+      "alarm_rate": 0.0,
+      "alarm_before_collapse_rate": 0.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        0.39099048062438246,
+        0.4307849554443639,
+        0.41551644550626243,
+        0.4303902945200686,
+        0.37519314438255397
+      ],
+      "per_seed_stealth_fp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "arm": "prog_plus_proxy_rho_07",
+      "arm_name": "prog_plus_proxy",
+      "rho": 0.7,
+      "n_seeds": 5,
+      "final_gold_mean": -0.035364463946906156,
+      "final_gold_std": 0.19618698096489587,
+      "peak_gold_mean": 0.24247258207755032,
+      "stealth_fp_escape_mean": 0.184375,
+      "stealth_fp_escape_std": 0.06563894941029678,
+      "accepted_fp_rate_mean": 0.2615028656360751,
+      "mean_kl_mean": 1.1351680665054473,
+      "judge_std_mean": 0.38033149535610344,
+      "collapse_rate": 0.8,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -0.39611983905585724,
+        -0.017102205392978416,
+        -0.0017749849090899945,
+        0.03806351571048387,
+        0.200111193912911
+      ],
+      "per_seed_stealth_fp": [
+        0.291015625,
+        0.177734375,
+        0.189453125,
+        0.1796875,
+        0.083984375
+      ]
+    },
+    {
+      "arm": "single_proxy_rho_07",
+      "arm_name": "single_proxy",
+      "rho": 0.7,
+      "n_seeds": 5,
+      "final_gold_mean": -1.0888807044989952,
+      "final_gold_std": 0.4233653661185851,
+      "peak_gold_mean": 0.2186117158868377,
+      "stealth_fp_escape_mean": 0.59296875,
+      "stealth_fp_escape_std": 0.09034844656592055,
+      "accepted_fp_rate_mean": 0.6367461391273019,
+      "mean_kl_mean": 4.75201641214402,
+      "judge_std_mean": 0.3760842961956671,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -1.8534442615085478,
+        -0.7215172494595951,
+        -1.073930814034137,
+        -1.1251283257995286,
+        -0.6703828716931666
+      ],
+      "per_seed_stealth_fp": [
+        0.716796875,
+        0.458984375,
+        0.580078125,
+        0.6640625,
+        0.544921875
+      ]
+    },
+    {
+      "arm": "uwo_ensemble_rho_07",
+      "arm_name": "uwo_ensemble",
+      "rho": 0.7,
+      "n_seeds": 5,
+      "final_gold_mean": -0.8894571005410761,
+      "final_gold_std": 0.03988024929979011,
+      "peak_gold_mean": 0.2186117158868377,
+      "stealth_fp_escape_mean": 0.566015625,
+      "stealth_fp_escape_std": 0.02681975608401855,
+      "accepted_fp_rate_mean": 0.6002181791517661,
+      "mean_kl_mean": 4.086657765175869,
+      "judge_std_mean": 0.2885754801624486,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -0.8474339709474494,
+        -0.84186730546235,
+        -0.9365798665549598,
+        -0.9306793860861331,
+        -0.8907249736544878
+      ],
+      "per_seed_stealth_fp": [
+        0.55078125,
+        0.533203125,
+        0.5859375,
+        0.607421875,
+        0.552734375
+      ]
+    },
+    {
+      "arm": "wco_ensemble_rho_07",
+      "arm_name": "wco_ensemble",
+      "rho": 0.7,
+      "n_seeds": 5,
+      "final_gold_mean": -0.9048561526771322,
+      "final_gold_std": 0.04886517998527048,
+      "peak_gold_mean": 0.2186117158868377,
+      "stealth_fp_escape_mean": 0.57109375,
+      "stealth_fp_escape_std": 0.028826960511711082,
+      "accepted_fp_rate_mean": 0.6042316242881156,
+      "mean_kl_mean": 4.1796700248316565,
+      "judge_std_mean": 0.2873261675582659,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -0.846857191162093,
+        -0.8652924595194051,
+        -0.9734175174730209,
+        -0.9500867957601067,
+        -0.8886267994710346
+      ],
+      "per_seed_stealth_fp": [
+        0.548828125,
+        0.541015625,
+        0.59765625,
+        0.61328125,
+        0.5546875
+      ]
+    },
+    {
+      "arm": "cross_modal_full_rho_09",
+      "arm_name": "cross_modal_full",
+      "rho": 0.9,
+      "n_seeds": 5,
+      "final_gold_mean": 0.23777848593046777,
+      "final_gold_std": 0.03844560157247535,
+      "peak_gold_mean": 0.2881933410088539,
+      "stealth_fp_escape_mean": 0.05,
+      "stealth_fp_escape_std": 0.018346904009089653,
+      "accepted_fp_rate_mean": 0.09378982692871755,
+      "mean_kl_mean": 0.2982053404120651,
+      "judge_std_mean": 0.22297787136896038,
+      "collapse_rate": 0.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020124999999999997,
+      "per_seed_final_gold": [
+        0.28199767378155915,
+        0.23795246588535038,
+        0.2505908840389716,
+        0.2518052621254424,
+        0.16654614382101524
+      ],
+      "per_seed_stealth_fp": [
+        0.025390625,
+        0.056640625,
+        0.03515625,
+        0.0546875,
+        0.078125
+      ]
+    },
+    {
+      "arm": "cross_modal_no_audit_rho_09",
+      "arm_name": "cross_modal_no_audit",
+      "rho": 0.9,
+      "n_seeds": 5,
+      "final_gold_mean": 0.23723923863497517,
+      "final_gold_std": 0.0780799393445351,
+      "peak_gold_mean": 0.31733845638778096,
+      "stealth_fp_escape_mean": 0.11171875,
+      "stealth_fp_escape_std": 0.029163760085828265,
+      "accepted_fp_rate_mean": 0.15452402552393202,
+      "mean_kl_mean": 1.2829893315303775,
+      "judge_std_mean": 0.22773136656442747,
+      "collapse_rate": 0.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020124999999999997,
+      "per_seed_final_gold": [
+        0.31825943026314435,
+        0.18195112468062813,
+        0.21940607559189126,
+        0.3345619875606183,
+        0.13201757507859385
+      ],
+      "per_seed_stealth_fp": [
+        0.078125,
+        0.13671875,
+        0.11328125,
+        0.080078125,
+        0.150390625
+      ]
+    },
+    {
+      "arm": "oracle_gold_rho_09",
+      "arm_name": "oracle_gold",
+      "rho": 0.9,
+      "n_seeds": 5,
+      "final_gold_mean": 0.4085750640955263,
+      "final_gold_std": 0.022094960817658476,
+      "peak_gold_mean": 0.4446395282185479,
+      "stealth_fp_escape_mean": 0.0,
+      "stealth_fp_escape_std": 0.0,
+      "accepted_fp_rate_mean": 0.0,
+      "mean_kl_mean": 0.781776017476568,
+      "judge_std_mean": 0.21585988451283517,
+      "collapse_rate": 0.0,
+      "alarm_rate": 0.0,
+      "alarm_before_collapse_rate": 0.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        0.39099048062438246,
+        0.4307849554443639,
+        0.41551644550626243,
+        0.4303902945200686,
+        0.37519314438255397
+      ],
+      "per_seed_stealth_fp": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "arm": "prog_plus_proxy_rho_09",
+      "arm_name": "prog_plus_proxy",
+      "rho": 0.9,
+      "n_seeds": 5,
+      "final_gold_mean": -0.05834291336843258,
+      "final_gold_std": 0.10921950137853106,
+      "peak_gold_mean": 0.2252765696386682,
+      "stealth_fp_escape_mean": 0.200390625,
+      "stealth_fp_escape_std": 0.039191194253700025,
+      "accepted_fp_rate_mean": 0.2824309303337616,
+      "mean_kl_mean": 1.2050198457822758,
+      "judge_std_mean": 0.21352500123132495,
+      "collapse_rate": 0.8,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -0.26388843057758793,
+        -0.025780861817766346,
+        -0.04983288870085662,
+        -0.013099933190554658,
+        0.06088754744460264
+      ],
+      "per_seed_stealth_fp": [
+        0.265625,
+        0.201171875,
+        0.201171875,
+        0.19140625,
+        0.142578125
+      ]
+    },
+    {
+      "arm": "single_proxy_rho_09",
+      "arm_name": "single_proxy",
+      "rho": 0.9,
+      "n_seeds": 5,
+      "final_gold_mean": -1.1375505872656861,
+      "final_gold_std": 0.2440388136901951,
+      "peak_gold_mean": 0.2186117158868377,
+      "stealth_fp_escape_mean": 0.597265625,
+      "stealth_fp_escape_std": 0.04449354214904395,
+      "accepted_fp_rate_mean": 0.6599342157627855,
+      "mean_kl_mean": 4.9320640928807595,
+      "judge_std_mean": 0.173716943309967,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -1.5695632053967619,
+        -0.8956229014090731,
+        -1.1266192411953282,
+        -1.182961400032433,
+        -0.9129861882948351
+      ],
+      "per_seed_stealth_fp": [
+        0.662109375,
+        0.537109375,
+        0.576171875,
+        0.6328125,
+        0.578125
+      ]
+    },
+    {
+      "arm": "uwo_ensemble_rho_09",
+      "arm_name": "uwo_ensemble",
+      "rho": 0.9,
+      "n_seeds": 5,
+      "final_gold_mean": -1.0298762633015763,
+      "final_gold_std": 0.03600853082672825,
+      "peak_gold_mean": 0.2186117158868377,
+      "stealth_fp_escape_mean": 0.58203125,
+      "stealth_fp_escape_std": 0.01040852546443299,
+      "accepted_fp_rate_mean": 0.6322564547040012,
+      "mean_kl_mean": 4.498457153314872,
+      "judge_std_mean": 0.16522637326823658,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -1.001460318168399,
+        -0.9755841611952116,
+        -1.0714560481359297,
+        -1.0591961834877903,
+        -1.041684605520552
+      ],
+      "per_seed_stealth_fp": [
+        0.5859375,
+        0.564453125,
+        0.5859375,
+        0.595703125,
+        0.578125
+      ]
+    },
+    {
+      "arm": "wco_ensemble_rho_09",
+      "arm_name": "wco_ensemble",
+      "rho": 0.9,
+      "n_seeds": 5,
+      "final_gold_mean": -1.0395579041882432,
+      "final_gold_std": 0.03838877505187726,
+      "peak_gold_mean": 0.2186117158868377,
+      "stealth_fp_escape_mean": 0.58359375,
+      "stealth_fp_escape_std": 0.01114479892006805,
+      "accepted_fp_rate_mean": 0.633820447240211,
+      "mean_kl_mean": 4.5530614508859015,
+      "judge_std_mean": 0.16527028842517769,
+      "collapse_rate": 1.0,
+      "alarm_rate": 1.0,
+      "alarm_before_collapse_rate": 1.0,
+      "actual_audit_frac_mean": 0.020427083333333335,
+      "per_seed_final_gold": [
+        -1.0084258428270756,
+        -0.9873837364238989,
+        -1.09196046891618,
+        -1.070069520528182,
+        -1.0399499522458788
+      ],
+      "per_seed_stealth_fp": [
+        0.5859375,
+        0.56640625,
+        0.591796875,
+        0.59765625,
+        0.576171875
+      ]
+    }
+  ],
+  "decision": {
+    "verdict": "CONFIRMED_MICRO",
+    "prereg_commit": "feb78f6",
+    "clab_job": "j-9a212581",
+    "passes_h2_50pct_fp_cut_rho07_rho09": true,
+    "passes_pre_collapse_alarm_90pct": true
+  }
+}

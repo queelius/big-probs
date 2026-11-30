@@ -44,7 +44,12 @@ from phase1_pilot.data import PilotTokenizer, TokenizedDataset, build_stratified
 from phase1_pilot.data.generators import tokenize_sample
 from phase1_pilot.data.records import Sample, TokenizedSample
 from phase1_pilot.eval.reference import prompt_blind_reference
-from phase1_pilot.models import build_model
+from phase1_pilot.models import (
+    build_model,
+    count_parameters,
+    default_extra_steps_for_config,
+    estimate_inference_flops_per_token,
+)
 from phase1_pilot.train import model_device, resolve_device, set_seed, train_supervised
 
 SEED = 42
@@ -279,14 +284,21 @@ def _pointer_prompt(eqs: list[str], query: str) -> str:
     return f"Ptr: {'; '.join(eqs)}; Query: {query}<ans>"
 
 
-def _forward_prompt_last_logits(model: torch.nn.Module, prompt_ids: list[int], device: torch.device) -> torch.Tensor:
-    """Next-token logits at the end of a prompt, matching training pause/latent insertion (`DE-003`)."""
+def _forward_prompt_last_logits(
+    model: torch.nn.Module,
+    prompt_ids: list[int],
+    device: torch.device,
+    n_loops: int | None = None,
+) -> torch.Tensor:
+    """Next-token logits at the end of a prompt, matching training pause/latent/looped calls (`DE-003`)."""
     inp = torch.tensor([prompt_ids], dtype=torch.long, device=device)
     unwrapped = model.module if hasattr(model, "module") else model
     params = inspect.signature(unwrapped.forward).parameters
     kwargs: dict[str, Any] = {}
     if "prompt_lens" in params:
         kwargs["prompt_lens"] = [len(prompt_ids)]
+    if n_loops is not None and "n_loops" in params:
+        kwargs["n_loops"] = n_loops
     return model(inp, **kwargs).logits[0, -1].float().cpu()
 
 
@@ -304,7 +316,7 @@ def _load_init_checkpoint(model: torch.nn.Module, checkpoint_path: str) -> None:
 def key_swap_probe(
     model: torch.nn.Module, tok: PilotTokenizer, depth: int, n: int = 200, seed: int = 777,
     pool_size: int = DEFAULT_POINTER_POOL, bindings: list[PointerBindings] | None = None,
-    kv_format: str = "equals", query_format: str = "key_ans",
+    kv_format: str = "equals", query_format: str = "key_ans", n_loops: int | None = None,
 ) -> dict[str, float]:
     """Query each chain head of `n` fixed binding sets; report what the answer depends on.
 
@@ -326,7 +338,7 @@ def key_swap_probe(
         preds = []
         for head, target in zip(heads, cand):
             ids = [tok.bos_id] + _encode_pointer_prompt(eqs, head, tok, kv_format, query_format)
-            probs = torch.softmax(_forward_prompt_last_logits(model, ids, device), -1)
+            probs = torch.softmax(_forward_prompt_last_logits(model, ids, device, n_loops=n_loops), -1)
             mass += float(probs[cand].sum())
             p_right += float(probs[target])
             preds.append(int(probs.argmax()))
@@ -343,13 +355,17 @@ def key_swap_probe(
 
 
 @torch.no_grad()
-def score_cell_hits(model: torch.nn.Module, samples: list[TokenizedSample]) -> tuple[list[int], float]:
+def score_cell_hits(
+    model: torch.nn.Module,
+    samples: list[TokenizedSample],
+    n_loops: int | None = None,
+) -> tuple[list[int], float]:
     """Per-sample greedy hit flags (0/1) and summed NLL of each sample's first answer token."""
     device = model_device(model)
     hits: list[int] = []
     nll = 0.0
     for s in samples:
-        logits = _forward_prompt_last_logits(model, s.input_ids[: s.prompt_len], device)
+        logits = _forward_prompt_last_logits(model, s.input_ids[: s.prompt_len], device, n_loops=n_loops)
         hits.append(int(int(logits.argmax()) == s.target_ids[0]))
         nll -= float(torch.log_softmax(logits, -1)[s.target_ids[0]])
     return hits, nll
@@ -481,10 +497,11 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         collate = partial(answer_only_collate if args.answer_only else collate_batch, pad_id=tok.pad_id)
         train_loader = DataLoader(TokenizedDataset(train), batch_size=32, shuffle=True, collate_fn=collate)
         val_loader = DataLoader(TokenizedDataset(val), batch_size=64, collate_fn=collate)
-    model = build_model(ModelConfig.preset(
+    model_cfg = ModelConfig.preset(
         args.preset, vocab_size=tok.vocab_size, max_seq_len=MAX_SEQ_LEN, variant=args.variant,
-        n_pause_tokens=args.n_pause_tokens, n_latent_steps=args.n_latent_steps,
-    ), pause_token_id=tok.pause_id)
+        n_pause_tokens=args.n_pause_tokens, n_latent_steps=args.n_latent_steps, n_loops=args.n_loops,
+    )
+    model = build_model(model_cfg, pause_token_id=tok.pause_id)
 
     lr = LR[args.preset] if args.lr is None else args.lr
     t0 = time.perf_counter()
@@ -533,10 +550,40 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
                 key: {"n": len(rows), **multiquery_accuracy(model, rows, pad_id=tok.pad_id)}
                 for key, rows in sorted(extra.get("multiquery_rows", {}).items())
             }
-            if args.variant == "ntp" else {}
+            if args.variant in ("ntp", "looped") else {}
         )
+        eval_loops_report: dict[str, Any] = {}
+        if args.variant == "looped" and args.eval_loops:
+            for r in args.eval_loops:
+                r_cells: dict[str, Any] = {}
+                r_hits: dict[str, str] = {}
+                for key, samples in sorted(cells.items()):
+                    hits, nll = score_cell_hits(model, samples, n_loops=r)
+                    correct = sum(hits)
+                    r_cells[key] = {
+                        "n": len(samples),
+                        "acc": correct / len(samples),
+                        "mean_nll": nll / len(samples),
+                    }
+                    r_hits[key] = "".join(str(h) for h in hits)
+                r_cfg = ModelConfig.preset(
+                    args.preset, vocab_size=tok.vocab_size, max_seq_len=MAX_SEQ_LEN,
+                    variant="looped", n_loops=r,
+                )
+                eval_loops_report[str(r)] = {
+                    "n_loops": r,
+                    "flops_per_token": estimate_inference_flops_per_token(r_cfg, seq_len=MAX_SEQ_LEN),
+                    "cells": r_cells,
+                    "cell_hits": r_hits,
+                }
     return {
         "config": {**vars(args), "n_train": N_TRAIN, "lr": lr, "batch_size": 32},
+        "model_stats": {
+            "n_params": count_parameters(model),
+            "flops_per_token": estimate_inference_flops_per_token(
+                model_cfg, seq_len=MAX_SEQ_LEN, extra_steps=default_extra_steps_for_config(model_cfg)
+            ),
+        },
         "train_seconds": train_seconds,
         "final_train_loss": res["final_train_loss"],
         "final_val_loss": res["final_val_loss"],
@@ -545,6 +592,7 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "cell_hits": cell_hits,
         "key_swap": key_swap,
         "multiquery": multiquery,
+        "eval_loops": eval_loops_report,
         "holdout": extra.get("holdout", {"mode": "prompt"}),
     }
 
@@ -553,10 +601,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--tasks", choices=("stratified", "pointer"), default="stratified")
     p.add_argument("--preset", choices=tuple(LR), default="micro-small")
-    p.add_argument("--variant", choices=("ntp", "pause", "continuous_latent"), default="ntp",
-                   help="model architecture variant (ntp=B1/B2, pause=B3, continuous_latent=B4)")
+    p.add_argument("--variant", choices=("ntp", "pause", "continuous_latent", "looped"), default="ntp",
+                   help="model architecture variant (ntp=B1/B2, pause=B3, continuous_latent=B4, looped=Huginn-style)")
     p.add_argument("--n-pause-tokens", type=int, default=4, help="number of pause tokens when --variant pause")
     p.add_argument("--n-latent-steps", type=int, default=4, help="number of continuous latent steps when --variant continuous_latent")
+    p.add_argument("--n-loops", type=int, default=3, help="recurrent core loops when --variant looped")
+    p.add_argument("--eval-loops", type=lambda s: tuple(int(x) for x in s.split(",")) if s else (), default=(),
+                   help="optional comma-separated test-time loop counts for dynamic unrolling eval (e.g. 3,4,5)")
     p.add_argument("--init-checkpoint", default=None,
                    help="warm-start weights from a saved checkpoint (strict load; supports ntp -> wrapper base_lm)")
     p.add_argument("--train-depths", type=lambda s: tuple(int(x) for x in s.split(",")), default=(2, 4))
@@ -602,7 +653,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         p.error("--kv-format and --query-format non-defaults require --tasks pointer --holdout bindings")
     if args.answer_history != "gold" and (args.tasks != "pointer" or args.queries_per_row <= 1):
         p.error("--answer-history masked requires --tasks pointer --queries-per-row > 1")
-    if args.variant != "ntp" and args.queries_per_row > 1:
+    if args.variant in ("pause", "continuous_latent") and args.queries_per_row > 1:
         p.error("--variant pause/continuous_latent inserts one latent/pause block per row and requires --queries-per-row 1")
     return args
 

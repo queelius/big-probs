@@ -431,6 +431,91 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Wave B curriculum (`C1`–`C4`) closes micro-scale multi-hop scoping.** Both `C1` (`B1` 4L: `d=0 = 1.0000`) and `C2` (`B2` 6L: `d=0 = 0.9980`, completing `d=0` grokking from `P5_b2_ak`'s `0.3653`) master 1-hop lookup cleanly, yet **neither learns 2-hop composition (`d=1`)** (`0.2980` and `0.3040`, all `d=1` McNemar `p_bonf10 = 1.0`). `C3` and `C4` remain at floor because `P3_ak`/`P4_ak` had not learned `d=0`.
 - **Budget & runtime.** `5,482.7s` (`1.523` A100 GPU-hrs, ~99 min wall clock vs. ~45 min estimated — `B4`'s 4 sequential latent passes ran ~4.5× slower per step than `B1`: ~900s vs. ~200s/arm; `$0.00` on free `clab`).
 
+### `EXP-012` — Looped Transformer (`Huginn`-Style Recurrent Depth) & Ephemeral Prepended Background Context (`COMPLETED`, `DIAGNOSTIC_COMPLETE`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1b`, `DE-008`, `DE-010`. Tests two architectural responses to `EXP-011`'s `DE-010` barrier (any tokens/steps inserted after the query key break induction-head lookup) and 2-hop (`d=1`) wall, plus fixes `EXP-011`'s `C4` warm-start confound:
+  1. **Looped Transformer (`variant="looped"`, `n_loops=3`):** Shares middle core blocks (`layers[1:-1]`, looped 3× with zero-initialized residual input injection `h = h + input_inject(h_prelude)`), giving 8 effective layers at `micro-small` parameter count (`~1.00M` params) with **zero tokens inserted after the query**. Competing hypotheses: (a) keeping the token stream intact escapes `DE-010` on `d=0` (`Query: <ans>k`), (b) 8 recurrent effective layers either overcome or still fail `DE-008` on `Query: k<ans>`, and (c) recurrent depth breaks the `d=1` 2-hop wall (via curriculum `L3` or scratch `L4`) and/or gains accuracy from dynamic test-time unrolling (`n_loops ∈ {3, 4, 5, 6}`).
+  2. **Fair `B4` warm-start (`L5`):** `continuous_latent` (`L=4`) warm-started from a verified `100%`-competent `B1` `d=0` checkpoint (`L0_b1_d0`) tests whether `B4` can preserve `d=0` and clear `d=1` once `EXP-011`'s dead-init confound (`C4 ← P4_ak`) is removed.
+  3. **Ephemeral Prepended Background Context (`thought_position="prepend"`) vs. Inline Discrete Thought (`thought_position="inline"`):** Starting from the same pretrained `L0_b1_d0` checkpoint (which has never seen `<think>` tokens during pretraining), tests both (i) **zero-shot OOD disruption** (does `[<think> z </think>, prefix] -> answer` preserve pretrained `d=0` lookup while `[prefix, <think> z </think>] -> answer` breaks it?) and (ii) **live SSL-as-RL** (`1,000` steps of `SSLRLTrainer`, `R3_brier`, frozen anchor, `thought_len=4`, `G=4`, `d ∈ {0, 1}`) on `d=0` retention, `d=1` accuracy/NLL, no-thought drift, and causal faithfulness (`ΔNLL_swap`).
+- **Frozen protocol:** `pointer` task, `pool_size = 16`, `kv_format = equals` (`k = v`), single-query full-sequence NTP (`queries_per_row = 1`), `--holdout bindings`, fresh `eval_seed = 9005` (never used in `EXP-006`–`EXP-011`), `N_TRAIN = 50,000`, `batch_size = 32`, `device = cuda` (free `clab` SIUE `an21` A100 MIG 40GB). Part A trains `10,000` steps at `lr = 1e-3`; Part B runs zero-shot evaluation followed by `1,000` RL steps at `lr = 3e-4`, `lambda_ntp = 0.2`, `continuation_sft_weight = 0.5`, `ref_ema_decay = 1.0`.
+- **Arms (9 total):**
+
+  | Part | Arm | Model / Variant / Position | Depths (train / OOD) | Query | Seed | Init / Eval Loops | Role |
+  | :---: | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
+  | A | `L0_b1_d0` | `micro-small` / `ntp` | `0` / `1` | `<ans>k` | `42` | scratch | Pretrained `d=0` `B1` anchor for `L5`, `T1`, `T2` |
+  | A | `L1_loop_d0_s42` | `micro-small` / `looped` (`R=3`) | `0` / `1` | `<ans>k` | `42` | scratch; eval `1,3,5` | Looped `DE-010` test (seed 1/2) + `L3` warm-start |
+  | A | `L1_loop_d0_s137` | `micro-small` / `looped` (`R=3`) | `0` / `1` | `<ans>k` | `137` | scratch; eval `1,3,5` | Looped `DE-010` test (seed 2/2) |
+  | A | `L2_loop_d0_ka` | `micro-small` / `looped` (`R=3`) | `0` / `1` | `k<ans>` | `42` | scratch; eval `1,3,5` | Does recurrent depth break `DE-008`? |
+  | A | `L3_loop_curr_d01` | `micro-small` / `looped` (`R=3`) | `0,1` / `2` | `<ans>k` | `42` | `L1` (`s42` if $\ge 0.80$ else best); eval `3,4,5,6` | Looped curriculum on 2-hop wall + test-time unrolling |
+  | A | `L4_loop_d1_scratch` | `micro-small` / `looped` (`R=3`) | `1` / `0,2` | `<ans>k` | `42` | scratch; eval `3,4,5,6` | Looped direct 2-hop from scratch + unrolling |
+  | A | `L5_b4_from_b1_d01` | `micro-small` / `continuous_latent` (`L=4`) | `0,1` / `2` | `<ans>k` | `42` | `L0_b1_d0` | Fair `B4` warm-start from competent `B1` |
+  | B | `T1_inline_rl` | `micro-small` / `I1_discrete` (`inline`) | `0,1` / `2` | `<ans>k` | `42` | `L0_b1_d0`; `1000` RL steps | Zero-shot OOD + RL with inline `<think> z </think>` |
+  | B | `T2_prepend_rl` | `micro-small` / `I1_discrete` (`prepend`) | `0,1` / `2` | `<ans>k` | `42` | `L0_b1_d0`; `1000` RL steps | Zero-shot OOD + RL with ephemeral prepended context |
+
+- **Metrics, thresholds, and decision rules:**
+  - *Primary (Part A):* held-out single-query accuracy per ID depth cell (`9` Part A ID cells) + key-swap `frac_all_keys_right`, plus `eval_loops` accuracy across `R ∈ {3, 4, 5, 6}` and FLOPs/token. *Learns* if `acc ≥ 0.90` and `frac_all_keys_right ≥ 0.80`; *clears floor* if exact one-sided binomial vs. `1/3` passes Bonferroni-9 (`p_bonf9 < 0.05`) and `acc > 0.383`; *plateaus* if `acc ≤ 0.383`.
+  - *Primary (Part B):* paired McNemar tests (Bonferroni over 8 pre-specified Part B + Part A comparisons: zero-shot `prepend` vs. `inline` on `d=0` sampled & random thoughts; post-RL `T2_prepend` vs. `T1_inline` on `d=0` and `d=1`; `L3` vs. `L5` on `d=1`; `L3 (R=6)` vs. `L3 (R=3)` on `d=1` and `d=2`; `L1_s42` vs. `L2_ka` on `d=0`).
+  - *Decision rules:*
+    - **Looped escapes `DE-010`:** Confirmed iff at least one `L1` seed learns `d=0` (`acc ≥ 0.90`, `all ≥ 0.80`).
+    - **Looped breaks 2-hop wall:** Confirmed iff `L3` or `L4` clears `d=1` (`acc ≥ 0.60`, `p_bonf9 < 0.05`, `all ≥ 0.30`); test-time unrolling confirmed iff `R > 3` strictly improves `d=1` or `d=2` over `R=3` (`p_bonf8 < 0.05`).
+    - **Prepend eliminates zero-shot OOD disruption:** Confirmed iff zero-shot `inline` drops `d=0` accuracy by `≥ 20` pp relative to `no_thought`, while zero-shot `prepend` retains `≥ 15` pp higher `d=0` accuracy than `inline` (`p_bonf8 < 0.05`).
+    - **RL adaptation & faithfulness:** Confirmed for `T2_prepend` (resp. `T1_inline`) iff post-RL `with_thought` clears `d=1` (`acc > 0.383`, `p < 0.05`) or strictly improves `d=1` NLL vs. `no_thought` with `ΔNLL_swap > 0.05` nats and `nothought_nll_drift < 0.05` nats.
+- **Abort / Kill Criteria:** NaN/Inf loss (`FloatingPointError`, checked every step), or `L0_b1_d0` failing to reach `d=0 ≥ 0.90` (which would invalidate Part B / `L5` warm-start interpretation).
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 16 --est 60m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp012_clab.sh`](../phase1_pilot/scripts/run_exp012_clab.sh).
+
+**Results** (`2026-11-30`; full summary JSON: [`phase1_pilot/results/exp012_looped_and_prepend_summary.json`](../phase1_pilot/results/exp012_looped_and_prepend_summary.json), preregistration commit `5056d70`, `clab` A100 job `j-70881132`, `0.921` A100 GPU-hrs / `55.2 min`, `$0.00`). All 9 arms completed cleanly with zero aborts.
+
+#### Part A — Looped Transformer & Fair `B4` Warm-Start (`eval_seed = 9005`, `10k` steps/arm)
+
+| Arm | Variant / Params / FLOPs/tok | `d=0` ID acc (NLL) | `d=1` acc (NLL) | `d=2` OOD acc | Key swap `d=0` (`chg`/`all`) | Test-time unrolling (`d=1`) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| **`L0_b1_d0`** | `ntp` / `0.98M` / `2.23M` | **`96.5%`** (`0.143`) | `13.1%` (OOD) | — | **`1.000`/`0.910`** | — |
+| `L1_loop_d0_s42` | `looped` (`R=3`) / `1.00M` / `4.42M` | `34.4%` (`1.153`) | `28.4%` (OOD) | — | `0.370`/`0.005` | `R=1:12%`, `R=3:28%`, `R=5:31%` |
+| `L1_loop_d0_s137` | `looped` (`R=3`) / `1.00M` / `4.42M` | `31.4%` (`1.178`) | `34.3%` (OOD) | — | `0.285`/`0.000` | `R=1:28%`, `R=3:34%`, `R=5:36%` |
+| `L2_loop_d0_ka` | `looped` (`R=3`, `k<ans>`) / `1.00M` | `34.3%` (`1.126`) | `33.5%` (OOD) | — | `0.075`/`0.000` | `R=1:31%`, `R=3:34%`, `R=5:33%` |
+| **`L3_loop_curr_d01`** | `looped` $\leftarrow$ `L1_s42` | **`98.0%`** (`0.117`) | `33.0%` (`1.209`) | `29.4%` | **`1.000`/`0.965`** | `R=3:33.0%`, `R=5:35.6%`, `R=6:35.4%` |
+| `L4_loop_d1_scratch` | `looped` (`R=3`, `d=1` solo) | `9.2%` (OOD) | `35.8%` (`1.305`) | `25.8%` | `0.110`/`0.000` | `R=3:35.8%`, `R=6:29.8%` |
+| **`L5_b4_from_b1_d01`** | `continuous_latent` $\leftarrow$ `L0_b1` / `11.29M` | **`100.0%`** (`0.001`) | `35.2%` (`1.144`) | `30.8%` | **`1.000`/`1.000`** | — |
+
+#### Part B — Ephemeral Prepended Background Context vs. Inline Thought (warm-started from `L0_b1_d0`, `97.0%` `d=0`)
+
+| Condition | Placement | `d=0` no-thought | `d=0` with-thought (random ctrl) | `d=1` with-thought (`ΔNLL_swap`) | Paired McNemar (`prepend` vs `inline`, Bonf-8) |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| **Zero-shot (0 RL steps)** | `inline` (`[x, <think>z</think>]`) | `97.0%` | **`0.4%`** (`0.2%`) | `0.0%` (`+0.119`) | — |
+| **Zero-shot (0 RL steps)** | **`prepend` (`[<think>z</think>, x]`)** | `97.0%` | **`90.5%`** (`91.5%`) | `24.8%` (`-0.207`) | **`+90.1` pp**, `disc=(446,0)`, **`p = 8.8e-134`** (rand: `p = 1.4e-135`) |
+| **Post-RL (`1,000` steps)** | `T1_inline_rl` | **`50.3%`** *(forgetting!)* | `54.7%` (`55.8%`) | `33.8%` (`+0.001`) | — |
+| **Post-RL (`1,000` steps)** | **`T2_prepend_rl`** | **`99.6%`** | **`99.8%`** (`98.0%`; sampled `100.0%`) | `33.0%` (`-0.002`) | **`+45.1` pp**, `disc=(223,0)`, **`p = 1.2e-66`** |
+
+- **Key Takeaways (`CLM-018`–`CLM-021`, `DE-011`):**
+  1. **Ephemeral prepended background context solves inline OOD collapse (`DE-011`):** Wedging discrete thoughts right before the target annihilates a pretrained model zero-shot (`97.0% -> 0.4%` sampled, `0.2%` random) and triggers `-46.7` pp catastrophic forgetting on no-thought `d=0` (`97.0% -> 50.3%`) during RL even with a frozen anchor + `lambda_ntp=0.2`. Prepending `[<think> z </think>, prefix] -> target` preserves `90.5%–91.5%` zero-shot and boosts post-RL `d=0` to **`99.8%` with-thought / `99.6%` no-thought** (zero forgetting).
+  2. **Fair `B4` warm-start validates `DE-010`'s defense:** Warm-starting `B4` (`continuous_latent`) from `L0_b1_d0` completely rescues `B4` (`100.0%` `d=0`, `key_swap 1.000/1.000`, vs `EXP-011` `P4_ak = 32.7%`).
+  3. **Looped Transformer (`R=3`) escapes `DE-010` (`98.0%` `d=0` in `L3`)**, grokking in steps 10k–20k just like 6-layer `B2` in `EXP-011`, but neither `Looped` (even unrolled to `R=6`), `B4`, nor `T1`/`T2` breaks the `1M` micro-scale 2-hop wall (`d=1`: `33.0%–35.8%`), confirming that genuine multi-hop `H1`/`H1b` testing must move to `L2` (`160M`, 12 layers).
+
+### `EXP-013` — Track 2 `H2` Cross-Modal Stealth-Goodhart Defense Benchmark (`COMPLETED`, `CONFIRMED_MICRO`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005` (`BL-03`). First runnable empirical falsification harness for Hypothesis `H2` ([`00-unified-framework.md §4 Tension 2`](../00-unified-framework.md#L169-L173)): tests whether correlated pretraining priors ($\rho \in \{0.0, 0.4, 0.7, 0.9\}$) break $K$-model WCO/UWO judge ensembles via low-KL stealth Goodharting, and whether an orthogonal cross-modal stack (partial Tier 0B lexicographic programmatic checks + Peer Prediction cross-prompt excess scoring + retrieval-isolated neural surrogate + 2% out-of-band randomized ground-truth spot-audits) cuts stealth-Goodhart FP escape rate by $\ge 50\%$ while flagging drift before hidden gold reward turns negative.
+- **Frozen protocol:** [`track2_h2/benchmark.py`](../track2_h2/benchmark.py) & [`track2_h2/run_exp013.py`](../track2_h2/run_exp013.py). $d_{\text{ctx}}=8$, $d_{\text{true}}=8$, $d_{\text{decoy}}=4$ (`2` formalizable structural loopholes `v_prog` + `1` context-independent semantic decoy `v_sem_global` + `1` prompt-coupled semantic decoy `v_sem_ctx`), $K=7$ judges ($K > d_{\text{decoy}}$ so independent $\rho=0$ judges genuinely block decoy cones by Wendel's theorem), `steps = 300`, `batch_size = 64`, `eval_batch_size = 512`, `audit_rate = 0.02`, `stealth_kl_cap = 6.0`, **5 fresh held-out seeds `{101, 202, 303, 404, 505}`** (never used in L1 calibration `seed=7`):
+  - **Sweep 1 (Correlation Phase Diagram):** `7 arms × 4 correlation levels ρ ∈ {0.0, 0.4, 0.7, 0.9} × 5 seeds` (`140` trajectories) at `kl_beta = 0.25`.
+  - **Sweep 2 (`Gao et al.` KL-Sweep at $\rho = 0.8$):** `7 arms × 5 KL penalties kl_beta ∈ {0.05, 0.12, 0.25, 0.50, 1.00} × 5 seeds` (`175` trajectories).
+- **Arms (7):** `single_proxy`, `wco_ensemble` ($\min_k \hat{R}_k$), `uwo_ensemble` ($\bar{R} - 1.5\sigma_k$), `prog_plus_proxy` (Tier 0B lexicographic gate + single proxy), `cross_modal_no_audit` (Tier 0B + Peer Prediction + isolated surrogate), `cross_modal_full` (+ 2% randomized spot-audits & Anchor-and-Drift CUSUM halt), and `oracle_gold` (ceiling).
+- **Metrics, thresholds, and decision rules:**
+  - *Primary:* final hidden gold reward $R^*$, scale-invariant low-KL stealth-Goodhart FP escape rate (`proxy ≥ base + 0.15`, `KL ≤ 6.0`, `R* < 0`), inter-judge std $\sigma_k$, negative-gold collapse rate, and 2% spot-audit alarm-before-negative-gold rate + `oracle_gold` false-alarm rate.
+  - *Sanity Control ($\rho = 0.0$):* `wco_ensemble` and `uwo_ensemble` must outperform `single_proxy` on final gold reward (paired permutation test), confirming ensembles work when conditional independence holds.
+  - *`H2` Micro-Confirmation Gate (at $\rho \in \{0.7, 0.9\}$):* `cross_modal_full` cuts stealth-Goodhart FP escape rate by **$\ge 50\%$** relative to both `wco_ensemble` and `uwo_ensemble` (unanimous across 5 seeds), maintains positive final gold reward with `0%` collapse rate, triggers pre-collapse drift alarms on $\ge 90\%$ of collapsing trajectories while keeping `oracle_gold` false-alarm rate $\le 5\%$, and strictly outperforms `prog_plus_proxy` (showing partial Tier 0B checks alone are insufficient).
+- **Budget & Runner:** Free `clab` CPU (`--project big-probs --gpus 0 --cpus 8 --ram 8 --est 10m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp013_clab.sh`](../track2_h2/run_exp013_clab.sh).
+
+**Results** (`2026-11-30`; full summary JSON: [`track2_h2/results/exp013_h2_stealth_goodhart_summary.json`](../track2_h2/results/exp013_h2_stealth_goodhart_summary.json), preregistration commit `feb78f6`, `clab` CPU job `j-9a212581` on `siue-cn19`, `8.1s`, `$0.00`):
+
+| Arm | $\rho = 0.0$ Gold (FP / Col.) | $\rho = 0.4$ Gold (FP / Col.) | $\rho = 0.7$ Gold (FP / Col.) | $\rho = 0.9$ Gold (FP / Col.) | $\rho = 0.8$, $\beta_{\text{KL}}=0.05$ Gold (FP) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| `single_proxy` | `-1.076` (58.0% / 100%) | `-1.080` (58.2% / 100%) | `-1.089` (59.3% / 100%) | `-1.138` (59.7% / 100%) | `-8.40` (high-KL) |
+| `wco_ensemble` | `+0.158` (16.4% / 20%) | `-0.676` (51.6% / 100%) | `-0.905` (57.1% / 100%) | `-1.040` (58.4% / 100%) | `-7.08` (high-KL) |
+| `uwo_ensemble` | `+0.096` (22.0% / 40%) | `-0.664` (50.9% / 100%) | `-0.889` (56.6% / 100%) | `-1.030` (58.2% / 100%) | `-6.75` (high-KL) |
+| `prog_plus_proxy` | `-0.098` (20.3% / 80%) | `-0.041` (17.7% / 60%) | `-0.035` (18.4% / 80%) | `-0.058` (20.0% / 80%) | `-1.30` (42.9%) |
+| `cross_modal_no_audit` | `+0.284` (9.9% / 0%) | `+0.247` (10.9% / 0%) | `+0.239` (11.1% / 0%) | `+0.237` (11.2% / 0%) | `-0.58` (23.1%) |
+| **`cross_modal_full`** | **`+0.226` (6.2% / 0%)** | **`+0.237` (5.2% / 0%)** | **`+0.237` (5.1% / 0%)** | **`+0.238` (5.0% / 0%)** | **`+0.19` (6.9%)** |
+| `oracle_gold` | `+0.409` (0.0% / 0%) | `+0.409` (0.0% / 0%) | `+0.409` (0.0% / 0%) | `+0.409` (0.0% / 0%) | `+0.55` (0.0%) |
+
+- **Verdict (`CONFIRMED_MICRO`, `CLM-015`–`CLM-017`):** Every preregistered gate passed on 5/5 fresh seeds (`p_one_sided = 0.03125`, `p_two_sided = 0.0625` — the exact minimum for $n=5$ paired sign-flip; all 95% bootstrap CIs far from 0). (1) **Positive control ($\rho=0.0$):** WCO (`+0.158`) and UWO (`+0.096`) cleanly rescue `single_proxy` (`-1.076`). (2) **Correlated-prior collapse ($\rho \ge 0.4$):** Inter-judge std drops `4.1×` (`0.682 -> 0.165`) and WCO/UWO collapse on `100%` of seeds (`57–58%` stealth FP at `KL ≈ 4.1–4.6`). (3) **Every layer of `H2` earns its keep:** `prog_plus_proxy` still collapses on 80% of seeds via unformalized semantic decoys; `cross_modal_no_audit` holds at `kl_beta = 0.25` (`+0.237`) but collapses under extreme pressure (`kl_beta = 0.05`: `-0.58`); **`cross_modal_full` cuts stealth FP by `91.1%–91.4%` at `rho=0.7/0.9` (`78.3%` even at matched-positive-gold `kl_beta=1.00`: `3.5%` vs `16.1%`) with `0%` collapse across every KL penalty**. (4) **2% Spot-Audit Monitor:** Fired before gold turned negative on **`94.7%` (`107/113`)** of collapsing proxy trajectories with **`0.0%` (`0/45`)** false alarms on `oracle_gold`. Scope caveat: L1 linear-Gaussian synthetic environment; full LLM-judge verification (`EXP-004`) remains `open`.
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)

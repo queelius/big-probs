@@ -16,13 +16,13 @@
 | ID | Title | Track / Tier | Status | Linked Experiments |
 | :--- | :--- | :--- | :---: | :--- |
 | `RQ-01` | SSL-as-RL & Small-Model Weight-Class Punching | Track 1 / Tier 0A | `micro-validated` | `EXP-001`, `EXP-002`, `EXP-003` |
-| `RQ-02` | Structural Verification Asymmetry & Grounded Inversion | Track 2 / Tier 0B | `open` | `EXP-004` |
+| `RQ-02` | Structural Verification Asymmetry & Grounded Inversion | Track 2 / Tier 0B | `micro-validated` | `EXP-013`, `EXP-004` |
 | `RQ-03` | Compressing Slow Verification & Quarantining Epistemic Remainder | Track 3 / Tiers 1–3 | `open` | `EXP-004`, `EXP-005` |
 | `H1` | Cold-Start Support vs. On-Policy Transfer (`I2-Hybrid` Bridge) | Cross-Track (1 & 3) | `micro-validated` | `EXP-001`, `EXP-002`, `EXP-003` |
 | `H1a` | Strictly Proper Brier (`R3`) vs. Binary Exact-Match (`R1`) Starvation | Track 1 | `micro-validated` | `EXP-001`, `EXP-002` |
 | `H1b` | Parametric De-Congestion (`160M` + Latent CoT vs. `410M` NTP) | Track 1 | `open` | `EXP-001`, `EXP-002` |
 | `H1c` | Teacher-Free Compute-Elastic Filter (`T2-self`) vs. `T2-scale` / `T1` / `T0` | Track 1 | `open` | `EXP-001`, `EXP-002`, `EXP-003` |
-| `H2` | Cross-Modal Stealth-Goodhart Defense Against Correlated Priors | Cross-Track (2 & 3) | `open` | `EXP-004` |
+| `H2` | Cross-Modal Stealth-Goodhart Defense Against Correlated Priors | Cross-Track (2 & 3) | `micro-validated` | `EXP-013`, `EXP-004` |
 | `H3` | Quasi-Experimental Replay + Co-Adaptive Sim Causal Latency Floor | Cross-Track (2 & 3) | `open` | `EXP-005` |
 
 ---
@@ -109,13 +109,14 @@
 - **What We're Missing:** Direct `T0` vs. `T1` vs. `T2-self` vs. `T2-scale` ablation on CPU (`BL-02`) and Stage 2 H100 (`EXP-003`).
 
 ### `H2` — Cross-Modal Structural Decorrelation + Inverse-Scaling Oversight Against Low-KL Stealth Goodharting
-- **Status:** `open`
+- **Status:** `micro-validated` *(L1 synthetic benchmark confirmed in `EXP-013`; full LLM-judge `EXP-004` scale still `open`)*
 - **Claim ([`00-unified-framework.md §4 Tension 2`](../00-unified-framework.md#L169-L173)):** Same-corpus LLM ensembles (WCO/UWO, BTS) share correlated pretraining priors and fail silently against **low-KL stealth Goodharting**. Neutralizing stealth Goodharting requires cross-modal decorrelation: (i) deterministic Tier 0B programmatic committees (`PAJAMA` + metamorphic `IPT`), (ii) pretraining/retrieval-isolated neural surrogates, and (iii) Peer Prediction (inverse scaling against deception, `2601.20299`) paired with 2% out-of-band randomized ground-truth spot-audits.
 - **Falsification Criterion:** On a synthesis benchmark with known hidden ground truth and injected decoy traps (`BL-03` synthetic CPU testbed $\to$ `EXP-004` full scale), run GRPO KL-sweeps (`Gao et al.` protocol) comparing (a) a $K$-model same-corpus LLM WCO/UWO ensemble against (b) the modality-decorrelated stack + 2% randomized spot-audits. **Confirm `H2`** iff (b) cuts stealth-Goodhart FP escape rate by $\ge 50\%$ at matched gold reward and triggers drift alerts before gold reward turns negative. **Falsify `H2`** if (b) matches (a)'s overoptimization collapse curve.
 - **Evidence For:**
   - *Literature:* Shuo Li Liu (2026) showing correlated-prior BTS drops accuracy vs. majority vote (`0.9724` vs. `0.9793`); Qiu, Carroll, & Allen (`2601.20299`) Peer Prediction inverse scaling (`0.135B` supervising `8B`); `PAJAMA` (`2607.22561`); `IPT` (`2604.15149`).
-- **Evidence Against:** No empirical test run in this repo yet.
-- **What We're Missing:** Runnable synthetic correlated-prior Goodhart benchmark (`BL-03`, CPU-runnable!) and full-scale Tier 0B–2 prototype (`EXP-004`).
+  - *Local (`EXP-013`, `CLM-015`–`CLM-017`, `2026-11-30`):* Across 315 trajectories (5 fresh seeds `{101..505}`, `K=7` judges), WCO/UWO worked cleanly at $\rho=0.0$ (`+0.158`/`+0.096` vs. `single_proxy -1.076`) but collapsed 100% of seeds at $\rho=0.7/0.9$ (`-0.905`/`-1.040`, `57%–58%` stealth FP) as inter-judge std fell `4.1×`. `cross_modal_full` cut stealth FP by **`91.1%–91.4%`** (`78.3%` even at matched-positive-gold `kl_beta=1.00`), maintained `0%` collapse across all KL penalties (including `kl_beta=0.05` where `cross_modal_no_audit` collapsed to `-0.58`), and the 2% spot-audit CUSUM fired before negative gold on **`94.7%` (`107/113`)** of collapsing runs with **`0.0%` (`0/45`)** oracle false alarms.
+- **Evidence Against:** No full LLM-judge scale test yet (L1 synthetic linear-Gaussian policy only).
+- **What We're Missing:** Full-scale Tier 0B–2 prototype with real neural/LLM judges (`EXP-004`).
 
 ### `H3` — Quasi-Experimental Replay + Co-Adaptive Simulation Quantifies an Irreducible Causal Latency Floor
 - **Status:** `open`

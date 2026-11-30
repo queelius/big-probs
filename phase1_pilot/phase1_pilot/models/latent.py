@@ -1131,6 +1131,7 @@ class DiscreteThoughtHelper:
         think_start_id: Optional[int] = None,
         think_end_id: Optional[int] = None,
         include_delimiters: bool = True,
+        thought_position: str = "inline",
     ) -> ContinuationLogits:
         """Compute exact target continuation logits `p(x_{t+k} | x_{<t}, z_t, x_{t:t+k-1})`
         for `k = 0 .. m - 1`, BOTH with thought `z_t` and without thought (`no_thought`).
@@ -1144,6 +1145,9 @@ class DiscreteThoughtHelper:
             ref_model: Optional frozen reference model for `without_thought` baseline.
                 When provided, `without_thought` is evaluated under `torch.no_grad()`.
             include_delimiters: Wrap `thought_ids` with `<think>` and `</think>`.
+            thought_position: `"inline"` places `[prefix, <think> z </think>] -> target`;
+                `"prepend"` places ephemeral background context `[<think> z </think>, prefix] -> target`
+                so the natural `prefix -> target` boundary remains contiguous.
 
         Returns:
             `ContinuationLogits(with_thought, without_thought)` where
@@ -1174,26 +1178,37 @@ class DiscreteThoughtHelper:
         prefix_exp = prefix_ids.repeat_interleave(group_size, dim=0)
         thought_flat = thought_3d.reshape(bg, thought_len)
 
-        seq_parts = [prefix_exp]
+        if thought_position not in ("inline", "prepend"):
+            raise ValueError(f"Unknown thought_position {thought_position!r}; expected 'inline' or 'prepend'")
+
+        thought_total = thought_len + (2 if include_delimiters else 0)
+        thought_parts: list[torch.Tensor] = []
         if include_delimiters:
-            seq_parts.append(torch.full((bg, 1), start_id, device=device, dtype=torch.long))
-        seq_parts.append(thought_flat)
+            thought_parts.append(torch.full((bg, 1), start_id, device=device, dtype=torch.long))
+        thought_parts.append(thought_flat)
         if include_delimiters:
-            seq_parts.append(torch.full((bg, 1), end_id, device=device, dtype=torch.long))
+            thought_parts.append(torch.full((bg, 1), end_id, device=device, dtype=torch.long))
+        thought_block = torch.cat(thought_parts, dim=1)  # [B*G, thought_total]
+
+        if thought_position == "inline":
+            seq_parts = [prefix_exp, thought_block]
+        else:
+            # Ephemeral background context prepended at the start so `prefix -> target` stays intact
+            seq_parts = [thought_block, prefix_exp]
         if m > 1:
             seq_parts.append(target_ids[:, :-1].repeat_interleave(group_size, dim=0))
 
         seq_with = torch.cat(seq_parts, dim=1)
-        thought_total = thought_len + (2 if include_delimiters else 0)
         predict_start = t_len + thought_total - 1
 
         if prefix_mask is not None:
             mask_exp = prefix_mask.long().repeat_interleave(group_size, dim=0)
-            extra_len = thought_total + max(m - 1, 0)
-            full_mask: Optional[torch.Tensor] = torch.cat(
-                (mask_exp, torch.ones((bg, extra_len), device=device, dtype=torch.long)),
-                dim=1,
-            )
+            thought_mask = torch.ones((bg, thought_total), device=device, dtype=torch.long)
+            tail_mask = torch.ones((bg, max(m - 1, 0)), device=device, dtype=torch.long)
+            if thought_position == "inline":
+                full_mask: Optional[torch.Tensor] = torch.cat((mask_exp, thought_mask, tail_mask), dim=1)
+            else:
+                full_mask = torch.cat((thought_mask, mask_exp, tail_mask), dim=1)
             pos_ids: Optional[torch.Tensor] = (full_mask.cumsum(dim=1) - 1).clamp(min=0)
         else:
             full_mask = None
@@ -1218,8 +1233,90 @@ class DiscreteThoughtHelper:
         return ContinuationLogits(with_thought=logits_with, without_thought=logits_without)
 
 
+class LoopedLlamaLM(nn.Module):
+    """Huginn-style looped / recurrent-depth Transformer sharing its middle core blocks.
+
+    Splits a `LlamaLM` backbone (`n_layers >= 3`) into:
+      - prelude: `base_lm.layers[0]`
+      - recurrent core: `base_lm.layers[1:-1]` looped `n_loops` times with residual
+        input injection `h = h + input_inject(h_prelude)` (zero-initialized so loop 1
+        starts smoothly at the unlooped residual stream)
+      - coda: `base_lm.layers[-1]`
+
+    Keeps the token stream 100% intact (zero inserted tokens after the query, immune to
+    `DE-010`) and supports dynamic test-time unrolling via `forward(..., n_loops=R)`.
+    """
+
+    def __init__(self, base_lm: LlamaLM, n_loops: int = 3) -> None:
+        super().__init__()
+        if len(base_lm.layers) < 3:
+            raise ValueError(f"LoopedLlamaLM requires n_layers >= 3, got {len(base_lm.layers)}")
+        if n_loops < 1:
+            raise ValueError(f"n_loops must be >= 1, got {n_loops}")
+        self.base_lm = base_lm
+        self.config = base_lm.config
+        self.n_loops = int(n_loops)
+        d = base_lm.config.d_model
+        self.input_inject = nn.Linear(d, d, bias=False)
+        nn.init.zeros_(self.input_inject.weight)
+
+    def forward(
+        self,
+        input_ids: Optional[torch.Tensor] = None,
+        inputs_embeds: Optional[torch.Tensor] = None,
+        attention_mask: Optional[torch.Tensor] = None,
+        position_ids: Optional[torch.Tensor] = None,
+        labels: Optional[torch.Tensor] = None,
+        return_hidden: bool = False,
+        ignore_index: int = -100,
+        n_loops: Optional[int] = None,
+    ) -> LMOutput:
+        if (input_ids is None) == (inputs_embeds is None):
+            raise ValueError("Provide exactly one of input_ids or inputs_embeds.")
+        h = inputs_embeds if inputs_embeds is not None else self.base_lm.tok_embeddings(input_ids)
+        bsz, seq_len, _ = h.shape
+        device = h.device
+        cos, sin = self.base_lm.rope.get_cos_sin(
+            seq_len=seq_len,
+            pos_offset=0,
+            position_ids=position_ids,
+            device=device,
+            dtype=h.dtype,
+        )
+
+        layers = self.base_lm.layers
+        # 1. Prelude layer
+        h, _ = layers[0](h, cos=cos, sin=sin, attention_mask=attention_mask, use_cache=False)
+        h_prelude = h
+        # 2. Recurrent core looped `loops` times with residual input injection
+        loops = self.n_loops if n_loops is None else int(n_loops)
+        for step_idx in range(loops):
+            if step_idx > 0:
+                h = h + self.input_inject(h_prelude)
+            for core_layer in layers[1:-1]:
+                h, _ = core_layer(h, cos=cos, sin=sin, attention_mask=attention_mask, use_cache=False)
+        # 3. Coda layer
+        h, _ = layers[-1](h, cos=cos, sin=sin, attention_mask=attention_mask, use_cache=False)
+        h = self.base_lm.norm(h)
+        logits = self.base_lm.lm_head(h)
+
+        loss = None
+        if labels is not None:
+            shift_logits = logits[:, :-1, :].contiguous()
+            shift_labels = labels[:, 1:].contiguous()
+            if torch.any(shift_labels != ignore_index):
+                loss = F.cross_entropy(
+                    shift_logits.view(-1, shift_logits.size(-1)).float(),
+                    shift_labels.view(-1),
+                    ignore_index=ignore_index,
+                )
+            else:
+                loss = shift_logits.sum() * 0.0
+        return LMOutput(logits=logits, loss=loss, hidden_states=h if return_hidden else None, past_kvs=None)
+
+
 def build_model(config: ModelConfig, pause_token_id: int = 5) -> nn.Module:
-    """Factory constructing the configured LlamaLM or latent/pause wrapper."""
+    """Factory constructing the configured LlamaLM or latent/pause/looped wrapper."""
     base_lm = LlamaLM(config)
     variant = config.variant.strip().lower()
     if variant == "ntp":
@@ -1242,7 +1339,9 @@ def build_model(config: ModelConfig, pause_token_id: int = 5) -> nn.Module:
             n_latent_steps=config.n_latent_steps,
             hybrid_gate=True,
         )
+    if variant == "looped":
+        return LoopedLlamaLM(base_lm=base_lm, n_loops=config.n_loops)
     raise ValueError(
         f"Unsupported model variant {config.variant!r}; expected one of "
-        "('ntp', 'pause', 'continuous_latent', 'hybrid_latent')"
+        "('ntp', 'pause', 'continuous_latent', 'hybrid_latent', 'looped')"
     )

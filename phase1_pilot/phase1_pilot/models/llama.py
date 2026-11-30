@@ -460,6 +460,8 @@ def estimate_parameter_count(config: ModelConfig) -> dict[str, int]:
         extra_wrapper = d + d * d  # latent_norm + latent_proj
     elif config.variant == "hybrid_latent":
         extra_wrapper = d + d * d + (2 * d * d + d)  # + gate_proj (weight + bias)
+    elif config.variant == "looped":
+        extra_wrapper = d * d  # input_inject linear projection (Huginn-style)
 
     non_embedding = transformer_blocks + final_norm + lm_head + extra_wrapper
     total = non_embedding + embedding
@@ -510,7 +512,12 @@ def estimate_inference_flops_per_token(
     d = float(config.d_model)
     d_kv = float(config.n_kv_heads * config.head_dim)
     d_ff = float(config.d_ff)
-    n_layers = float(config.n_layers)
+    if config.variant == "looped":
+        if config.n_layers < 3:
+            raise ValueError(f"looped variant requires n_layers >= 3, got {config.n_layers}")
+        n_layers = float(2 + (config.n_layers - 2) * config.n_loops)
+    else:
+        n_layers = float(config.n_layers)
     vocab = float(config.vocab_size)
     e = float(extra_steps)
 
@@ -519,13 +526,16 @@ def estimate_inference_flops_per_token(
     lm_head_flops = 2.0 * d * vocab
 
     adapter_flops = 0.0
+    loop_inject_flops = 0.0
     if config.variant == "continuous_latent":
         adapter_flops = 2.0 * d * d
     elif config.variant == "hybrid_latent":
         adapter_flops = 2.0 * d * d + 4.0 * d * d  # latent_proj + gate_proj(2d -> d)
+    elif config.variant == "looped":
+        loop_inject_flops = float(config.n_loops) * 2.0 * d * d
 
     n_passes = e + 1.0
-    base_non_attn_per_pass = n_layers * (proj_per_layer + mlp_per_layer) + lm_head_flops
+    base_non_attn_per_pass = n_layers * (proj_per_layer + mlp_per_layer) + lm_head_flops + loop_inject_flops
     sum_ctx = n_passes * (float(seq_len) + 0.5 * e)
     attn_total = n_layers * 4.0 * d * sum_ctx
 
