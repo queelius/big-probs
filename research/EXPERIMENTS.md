@@ -533,6 +533,18 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Abort:** Non-finite loss (`FloatingPointError`, checked every step).
 - **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 24 --est 35m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp014_clab.sh`](../phase1_pilot/scripts/run_exp014_clab.sh).
 
+### `EXP-015` — Track 3 `H3` & `RQ-03`: Quasi-Experimental AIPW Replay, Co-Adaptive Causal Latency Floor, & CCMV Auto-Decay (`PREREGISTERED`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-03`, `H3` (`BL-04`). First runnable empirical falsification harness for Hypothesis `H3` ([`00-unified-framework.md §4 Tension 3`](../00-unified-framework.md#L174-L178)) and `RQ-03` (`CCMV` auto-decay across slow recalibration epochs, [`03-slow-and-unknown-verification.md §3 Mech. 1, 3, 4`](../03-slow-and-unknown-verification.md#L96-L186)):
+  - **Part A (In-Support Confounding & Clinician Ordering Leakage):** Structural causal environment with healthy-user selection bias (`e(X) ∈ [0.08, 0.92]`), nonlinear baseline confounding, and clinician ordering leakage `L`. Compares (a) naive masked observational replay vs. (b) cross-fitted doubly robust AIPW quasi-experimental replay.
+  - **Part B (Out-of-Support Lucas Shift & Causal Latency Floor):** Sweeps distributional + strategic Lucas best-response shift $\delta \in \{0.0, 0.5, 1.0, 1.5, 2.0\}$ × Tier 3 randomized micro-pilot budget $B_{\text{T3}} \in \{0, 25, 75, 200, 500\}$, comparing (a) naive replay, (b) AIPW replay alone, and (c) AIPW + imperfect co-adaptive Tier 2 simulator + budgeted Tier 3 RCT micro-pilots — tracing the shift-vs-Tier-3-budget Pareto curve (`min_t3_budget_for_90pct_oracle`).
+  - **Part C (5-Epoch Slow Recalibration Loop & CCMV Auto-Decay):** Compares naive fixed-milestone top-$K$ promotion (`naive_topk_fixed`) against Causal-Chain Milestone Verification with Prentice-criterion auto-decay and diverse VoI promotion (`ccmv_autodecay_voi`) across 5 slow epochs when milestone $M_3$ is a historically correlated but Goodhartable surrogate endpoint.
+- **Frozen protocol:** [`track3_h3/benchmark.py`](../track3_h3/benchmark.py) & [`track3_h3/run_exp015.py`](../track3_h3/run_exp015.py). **5 fresh held-out seeds `{101, 202, 303, 404, 505}`** (never used in L1 calibration `seed=7`).
+- **Confirmation Gates (`CONFIRMED_MICRO` iff all 3 hold across 5 seeds):**
+  1. **In-support confounding eliminated ($\delta = 0$):** `naive_replay` lift `< 0.0` while `aipw_replay` achieves `≥ 85%` of oracle lift (`5/5` seeds).
+  2. **Out-of-support interventional lift ($\delta = 2.0$):** `aipw_coadaptive_t3` strictly beats `aipw_replay` alone by `> +0.10` lift (one-sided exact paired permutation `p < 0.05`) and traces a smooth shift-vs-Tier-3-budget Pareto curve.
+  3. **5-epoch CCMV auto-decay & real hit-rate:** `ccmv_autodecay_voi` automatically decays the Goodharted milestone weight $w_3$ by `≥ 80%` and beats `naive_topk_fixed` in cumulative real Tier 3 hits per 100 dollar-days by `> 1.5×` (`5/5` seeds).
+- **Budget & Runner:** Free `clab` CPU (`--project big-probs --gpus 0 --cpus 4 --ram 8 --est 5m --priority normal`, `$0.00`). Runner: [`track3_h3/run_exp015_clab.sh`](../track3_h3/run_exp015_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
