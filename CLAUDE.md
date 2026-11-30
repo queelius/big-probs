@@ -107,11 +107,11 @@ Things to know when reading RL runs:
 - `probe_learnability.py` pointer chains draw names from `v0`..`v15` by default: from `v16` on, a name is two `PilotTokenizer` tokens whose first is itself a variable. `modular_varbind` uses the same naming but only `v0`..`v15` at the default depths.
 - The verdict logic lives in `compute_pilot_verdict`. Four thresholds are keyword defaults (ΔNLL_swap > 0.15, ≥ 3 pp over `B3`, ECE within +0.05 of `B1`, drift ≤ 0.15) and the `≤ 1.0× B2` FLOPs cap is hardcoded. Changing any of them changes the verdict logic, which `PROCEDURE.md` Stage 2 requires to be frozen before compute.
 
-**Ledger and publishing.** `scripts/log_experiment.py` reads the `run_micro_pilot.py` metrics schema and appends one row to `research/experiments.jsonl`.
-- It does not validate the schema. A JSON without `arms` or `verdict` (a per-job `metrics.jsonl` line from the launcher, for example) is logged as a completed zero-arm row with verdict `UNKNOWN`.
+**Ledger, evidence graph, and publishing.**
+- `scripts/log_experiment.py` validates incoming JSONs as either `pilot_pareto` (`run_micro_pilot.py` / Stage 1) or `diagnostic_summary` (`exp006..exp010`), auto-captures `git_sha`, supports `--prereg-commit`, `--supersedes`, and `--require-clean-git`, and appends to `research/experiments.jsonl`. `--allow-update` is strictly restricted to promoting `"status": "planned"` rows (completed history is append-only per `PROCEDURE.md` §4.4).
 - `--update-markdown` regenerates the table between the `PARETO_TABLE_START`/`END` markers in `research/EXPERIMENTS.md`, so do not hand-edit inside them.
-- The ledger holds `"date": "planned"` preregistration rows for `EXP-002`–`EXP-005`. Logging one of those IDs is refused as a duplicate unless `--allow-update`, which replaces the row and rewrites the file. `PROCEDURE.md` §4.4 makes history append-only and does not spell out this exception, so never use the flag on a completed row.
-- The script records neither `git_sha` nor `supersedes`, although `PROCEDURE.md` §6.2 lists both.
+- `research/evidence.jsonl` stores typed, append-only claims (`CLM-xxx`) linking each experiment to `rq_ids`, `dead_end_ids`, `polarity` (`supports`/`falsifies`/`inconclusive`/`methodological`/`withdrawn`), `supersedes` edges, Git commits, and exact JSON metric-path checks.
+- `scripts/mine_research.py` provides `audit` (enforced inside `pytest` via `tests/test_research_ledger.py` — live-verifying Git SHAs, artifact files, RQ/DE registries, and exact JSON metric values), `summary` (Hypothesis Evidence Matrix), and `query` (`--rq`, `--exp`, `--polarity`, `--dead-end`, `--search`, `--active-only`, `--format markdown|json|latex`).
 - `scripts/publish_hf.py` takes arm directories directly under `--run-dir`, while `--report` and `--metrics` default to the committed `results/` files. To publish a run from a custom output directory, pass all three (`--run-dir <dir>/micro_runs --report <dir>/micro_pilot_report.md --metrics <dir>/micro_pilot_metrics.json`), or the new checkpoints are paired with `EXP-001` metrics.
 
 ## Invariants enforced by tests
