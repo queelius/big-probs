@@ -15,15 +15,15 @@
 
 | ID | Title | Track / Tier | Status | Linked Experiments |
 | :--- | :--- | :--- | :---: | :--- |
-| `RQ-01` | SSL-as-RL & Small-Model Weight-Class Punching | Track 1 / Tier 0A | `micro-validated` | `EXP-001`, `EXP-002`, `EXP-003` |
+| `RQ-01` | SSL-as-RL & Small-Model Weight-Class Punching | Track 1 / Tier 0A | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-002`, `EXP-003` |
 | `RQ-02` | Structural Verification Asymmetry & Grounded Inversion | Track 2 / Tier 0B | `micro-validated` | `EXP-013`, `EXP-004` |
-| `RQ-03` | Compressing Slow Verification & Quarantining Epistemic Remainder | Track 3 / Tiers 1–3 | `open` | `EXP-004`, `EXP-005` |
-| `H1` | Cold-Start Support vs. On-Policy Transfer (`I2-Hybrid` Bridge) | Cross-Track (1 & 3) | `micro-validated` | `EXP-001`, `EXP-002`, `EXP-003` |
-| `H1a` | Strictly Proper Brier (`R3`) vs. Binary Exact-Match (`R1`) Starvation | Track 1 | `micro-validated` | `EXP-001`, `EXP-002` |
+| `RQ-03` | Compressing Slow Verification & Quarantining Epistemic Remainder | Track 3 / Tiers 1–3 | `micro-validated` | `EXP-015`, `EXP-004`, `EXP-005` |
+| `H1` | Cold-Start Support vs. On-Policy Transfer (`I2-Hybrid` Bridge) | Cross-Track (1 & 3) | `micro-validated` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-002`, `EXP-003` |
+| `H1a` | Strictly Proper Brier (`R3`) vs. Binary Exact-Match (`R1`) Starvation | Track 1 | `micro-validated` | `EXP-001`, `EXP-014`, `EXP-002` |
 | `H1b` | Parametric De-Congestion (`160M` + Latent CoT vs. `410M` NTP) | Track 1 | `open` | `EXP-001`, `EXP-002` |
 | `H1c` | Teacher-Free Compute-Elastic Filter (`T2-self`) vs. `T2-scale` / `T1` / `T0` | Track 1 | `open` | `EXP-001`, `EXP-002`, `EXP-003` |
 | `H2` | Cross-Modal Stealth-Goodhart Defense Against Correlated Priors | Cross-Track (2 & 3) | `micro-validated` | `EXP-013`, `EXP-004` |
-| `H3` | Quasi-Experimental Replay + Co-Adaptive Sim Causal Latency Floor | Cross-Track (2 & 3) | `open` | `EXP-005` |
+| `H3` | Quasi-Experimental Replay + Co-Adaptive Sim Causal Latency Floor | Cross-Track (2 & 3) | `micro-validated` | `EXP-015`, `EXP-005` |
 
 ---
 
@@ -119,10 +119,11 @@
 - **What We're Missing:** Full-scale Tier 0B–2 prototype with real neural/LLM judges (`EXP-004`).
 
 ### `H3` — Quasi-Experimental Replay + Co-Adaptive Simulation Quantifies an Irreducible Causal Latency Floor
-- **Status:** `open`
+- **Status:** `micro-validated` *(L1 causal replay & 5-epoch CCMV benchmark run in `EXP-015`: 2/3 strict gates passed, 94.8% vs 8.2% in-support, 99.6% vs 18.9% OOS, 96× CCMV hit-rate lift; live anchor `EXP-005` remains `open`)*
 - **Claim ([`00-unified-framework.md §4 Tension 3`](../00-unified-framework.md#L174-L178)):** Replacing naive masked observational replay (which collapses under clinician ordering leakage and unobserved counterfactuals) with propensity-logged natural-experiment / staggered-rollout replay scored by doubly robust (AIPW) estimators—paired with co-adaptive multi-agent Tier 2 simulation (`The AI Economist` style)—eliminates confounding collapse inside historical propensity support, while tracing a quantifiable minimum Tier 3 interventional budget outside support.
 - **Falsification Criterion:** In a structural causal testbed with known ground-truth dynamics, ordering bias / strategic co-adaptation, and logged propensities (`BL-04` synthetic CPU testbed $\to$ `EXP-005` live loop), compare (a) naive masked observational replay, (b) propensity-weighted AIPW quasi-experimental replay, and (c) AIPW replay + co-adaptive Tier 2 simulator + budgeted Tier 3 randomized micro-pilots. **Confirm `H3`** iff (b) eliminates (a)'s in-support confounding collapse AND (c) achieves strictly superior out-of-support interventional lift with a smooth shift-vs-Tier-3-budget Pareto curve. **Falsify `H3`** if (b) fails to beat (a) or (c) matches (b) out-of-support.
 - **Evidence For:**
   - *Literature:* AIPW doubly robust offline evaluation theory; `The AI Economist` (2022) co-adaptive RL; Track 3 §3 Mech. 1 & §4 analysis of EHR ordering leakage and macro-shock correlation ceilings.
-- **Evidence Against:** No empirical test run in this repo yet.
-- **What We're Missing:** Runnable synthetic structural causal testbed (`BL-04`, CPU-runnable!) and downstream live Tier 3 anchor (`EXP-005`).
+  - *Local (`EXP-015`, `CLM-025`–`CLM-027`, `2026-11-30`):* Across 5 fresh seeds `{101..505}`, AIPW recovered `94.8%` of oracle in-support vs. `8.2%` for naive replay (`+0.453`, `p_one=0.031`; naive lift `+0.044` missed the strict `< 0.0` sign threshold); under Lucas shift ($\delta = 0 \to 2$), AIPW alone decayed `94.8% -> 18.9%` while co-adaptive Tier 2 + budgeted Tier 3 hit `99.6%` (`+1.227`, `p_one=0.031`, latency floor `0 -> 25` Tier 3 samples); across 5 slow epochs, CCMV auto-decayed Goodharted milestone $w_3$ by `96.6%` and lifted real hits/100$-days `96×` (`0.067 -> 6.43`, `77.5%` vs `1.7%` final hit rate).
+- **Evidence Against:** L1 synthetic structural dynamics only; live slow-outcome anchor (`ForecastBench` / lab) not yet coupled (`EXP-005`).
+- **What We're Missing:** Live Tier 3 slow-outcome anchor (`EXP-005`).

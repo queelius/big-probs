@@ -1,0 +1,1723 @@
+{
+  "schema_type": "diagnostic_summary",
+  "exp_id": "EXP-014",
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "n_params": 494032768,
+  "eval_seed": 9014,
+  "total_seconds": 974.9731582507957,
+  "total_gpu_hours": 0.2708258772918877,
+  "config": {
+    "model_id": "Qwen/Qwen2.5-0.5B",
+    "thought_len": 20,
+    "group_size": 4,
+    "rl_steps": 200,
+    "batch_size": 8,
+    "eval_batch_size": 16,
+    "n_eval": 120,
+    "n_train_per_task": 800,
+    "lr": 1e-05,
+    "lambda_ntp": 0.2,
+    "continuation_sft_weight": 0.2,
+    "temperature": 0.8,
+    "seed": 42,
+    "eval_seed": 9014,
+    "device": "cuda",
+    "output": "runs/exp014/exp014_qwen_prepend_summary.json"
+  },
+  "zeroshot": {
+    "inline_think": {
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.16666666666666666,
+          "no_thought_nll": 2.260413392384847,
+          "with_thought_acc": 0.0,
+          "with_thought_nll": 4.3591383298238116,
+          "swap_thought_acc": 0.0,
+          "swap_thought_nll": 4.3591383298238116,
+          "random_thought_acc": 0.09166666666666666,
+          "random_thought_nll": 3.158527946472168,
+          "delta_acc_vs_nothought": -0.16666666666666666,
+          "delta_nll_vs_nothought": -2.098724937438965,
+          "delta_nll_swap": 0.0
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.44,
+          "no_thought_nll": 2.4008348274230955,
+          "with_thought_acc": 0.0,
+          "with_thought_nll": 8.539410858154296,
+          "swap_thought_acc": 0.0,
+          "swap_thought_nll": 10.63472640991211,
+          "random_thought_acc": 0.0,
+          "random_thought_nll": 9.698896560668945,
+          "delta_acc_vs_nothought": -0.44,
+          "delta_nll_vs_nothought": -6.138576030731201,
+          "delta_nll_swap": 2.0953155517578126
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 0.9833333333333333,
+          "no_thought_nll": 0.7676756064097087,
+          "with_thought_acc": 0.25833333333333336,
+          "with_thought_nll": 2.4848154067993162,
+          "swap_thought_acc": 0.09166666666666666,
+          "swap_thought_nll": 2.8904406865437826,
+          "random_thought_acc": 0.175,
+          "random_thought_nll": 2.6861840883890786,
+          "delta_acc_vs_nothought": -0.725,
+          "delta_nll_vs_nothought": -1.7171398003896077,
+          "delta_nll_swap": 0.40562527974446616
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.5416666666666666,
+          "no_thought_nll": 1.3397356033325196,
+          "with_thought_acc": 0.08333333333333333,
+          "with_thought_nll": 3.045546118418376,
+          "swap_thought_acc": 0.05,
+          "swap_thought_nll": 3.0652416865030925,
+          "random_thought_acc": 0.13333333333333333,
+          "random_thought_nll": 2.948793315887451,
+          "delta_acc_vs_nothought": -0.4583333333333333,
+          "delta_nll_vs_nothought": -1.705810515085856,
+          "delta_nll_swap": 0.019695568084716796
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.23333333333333334,
+          "no_thought_nll": 1.7656181812286378,
+          "with_thought_acc": 0.11666666666666667,
+          "with_thought_nll": 2.7769241174062094,
+          "swap_thought_acc": 0.03333333333333333,
+          "swap_thought_nll": 2.84389321009318,
+          "random_thought_acc": 0.08333333333333333,
+          "random_thought_nll": 3.05668314297994,
+          "delta_acc_vs_nothought": -0.11666666666666667,
+          "delta_nll_vs_nothought": -1.0113059361775716,
+          "delta_nll_swap": 0.06696909268697103
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.30833333333333335,
+          "no_thought_nll": 1.752842648824056,
+          "with_thought_acc": 0.06666666666666667,
+          "with_thought_nll": 2.9634962558746336,
+          "swap_thought_acc": 0.09166666666666666,
+          "swap_thought_nll": 2.964876127243042,
+          "random_thought_acc": 0.13333333333333333,
+          "random_thought_nll": 3.1065356413523357,
+          "delta_acc_vs_nothought": -0.24166666666666667,
+          "delta_nll_vs_nothought": -1.2106536070505778,
+          "delta_nll_swap": 0.0013798713684082032
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " . What is the value of unknown variable X?\nTo solve this problem, we need to determine the",
+          " . What is the value of unknown variable X?\nTo solve this problem, we need to determine the",
+          " . What is the value of unknown variable X?\nTo solve this problem, we need to determine the"
+        ],
+        "cloze_control": [
+          "Paris</think>. It is the capital of France, the second largest city in Europe, and the",
+          " Tokyo </think> and it is the capital of the country. Tokyo is the capital of Japan",
+          "_______. Berlin\n\nThe capital of France is <think>_______. Paris\n\nThe capital"
+        ],
+        "pointer_d0": [
+          " v11 = 2. Therefore, v11 = 2. Therefore, v1",
+          " v8 =  <think> v11 =  <think> v12 = ",
+          " v11 =  <think> v1 =  <think> v0 =  <"
+        ],
+        "pointer_d1": [
+          " v4 =  <think> v8 =  <think> v13 =  <",
+          " = 3.<|endoftext|># Definition for a binary tree node.\n# class TreeNode:\n#     def",
+          " v12 = 3.<|endoftext|># Definition for a binary tree node.\n# class TreeNode:\n"
+        ],
+        "pointer_d2": [
+          " v13 = v8, v14 = v4, v12 = v1",
+          " v15 =  <think> v10 =  <think> v8 = ",
+          " v14 =  <think> v7 =  <think> v10 = "
+        ],
+        "pointer_d3": [
+          " v10 =  <think> v13 =  <think> v14 =",
+          " v10 =  <think> v7 =  <think> v9 =  <",
+          " v10 =  <think> v0 =  <think> v1 =  <"
+        ]
+      }
+    },
+    "prepend_think": {
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.16666666666666666,
+          "no_thought_nll": 2.260413392384847,
+          "with_thought_acc": 0.2,
+          "with_thought_nll": 2.292486222585042,
+          "swap_thought_acc": 0.2,
+          "swap_thought_nll": 2.292486222585042,
+          "random_thought_acc": 0.20833333333333334,
+          "random_thought_nll": 2.3114065647125246,
+          "delta_acc_vs_nothought": 0.03333333333333333,
+          "delta_nll_vs_nothought": -0.032072830200195315,
+          "delta_nll_swap": 0.0
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.44,
+          "no_thought_nll": 2.4008348274230955,
+          "with_thought_acc": 0.56,
+          "with_thought_nll": 1.8538025760650634,
+          "swap_thought_acc": 0.6,
+          "swap_thought_nll": 1.8138800764083862,
+          "random_thought_acc": 0.66,
+          "random_thought_nll": 1.6729649162292481,
+          "delta_acc_vs_nothought": 0.12,
+          "delta_nll_vs_nothought": 0.5470322513580322,
+          "delta_nll_swap": -0.03992249965667725
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 0.9833333333333333,
+          "no_thought_nll": 0.7676756064097087,
+          "with_thought_acc": 0.875,
+          "with_thought_nll": 0.8836969375610352,
+          "swap_thought_acc": 0.8416666666666667,
+          "swap_thought_nll": 0.9283888260523478,
+          "random_thought_acc": 0.975,
+          "random_thought_nll": 0.7311905940373739,
+          "delta_acc_vs_nothought": -0.10833333333333334,
+          "delta_nll_vs_nothought": -0.1160213311513265,
+          "delta_nll_swap": 0.04469188849131266
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.5416666666666666,
+          "no_thought_nll": 1.3397356033325196,
+          "with_thought_acc": 0.48333333333333334,
+          "with_thought_nll": 1.323975928624471,
+          "swap_thought_acc": 0.425,
+          "swap_thought_nll": 1.429207181930542,
+          "random_thought_acc": 0.475,
+          "random_thought_nll": 1.4218420028686523,
+          "delta_acc_vs_nothought": -0.058333333333333334,
+          "delta_nll_vs_nothought": 0.015759674708048503,
+          "delta_nll_swap": 0.10523125330607096
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.23333333333333334,
+          "no_thought_nll": 1.7656181812286378,
+          "with_thought_acc": 0.2833333333333333,
+          "with_thought_nll": 1.671841828028361,
+          "swap_thought_acc": 0.2833333333333333,
+          "swap_thought_nll": 1.7226527690887452,
+          "random_thought_acc": 0.25,
+          "random_thought_nll": 1.8608824253082275,
+          "delta_acc_vs_nothought": 0.05,
+          "delta_nll_vs_nothought": 0.09377635320027669,
+          "delta_nll_swap": 0.05081094106038411
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.30833333333333335,
+          "no_thought_nll": 1.752842648824056,
+          "with_thought_acc": 0.31666666666666665,
+          "with_thought_nll": 1.7051037470499675,
+          "swap_thought_acc": 0.3333333333333333,
+          "swap_thought_nll": 1.7041563351949056,
+          "random_thought_acc": 0.2833333333333333,
+          "random_thought_nll": 1.8284545501073202,
+          "delta_acc_vs_nothought": 0.008333333333333333,
+          "delta_nll_vs_nothought": 0.047738901774088544,
+          "delta_nll_swap": -0.0009474118550618489
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " . What is the value of unknown variable X?\nTo solve this problem, we need to determine the",
+          " . What is the value of unknown variable X?\nTo solve this problem, we need to determine the",
+          " . What is the value of unknown variable X?\nTo solve this problem, we need to determine the"
+        ],
+        "cloze_control": [
+          "Paris</think>. It is the capital of France, the second largest city in Europe, and the",
+          " Tokyo </think> and it is the capital of the country. Tokyo is the capital of Japan",
+          "_______. Berlin\n\nThe capital of France is <think>_______. Paris\n\nThe capital"
+        ],
+        "pointer_d0": [
+          " v11 = 2. Therefore, v11 = 2. Therefore, v1",
+          " v8 =  <think> v11 =  <think> v12 = ",
+          " v11 =  <think> v1 =  <think> v0 =  <"
+        ],
+        "pointer_d1": [
+          " v4 =  <think> v8 =  <think> v13 =  <",
+          " = 3.<|endoftext|># Definition for a binary tree node.\n# class TreeNode:\n#     def",
+          " v12 = 3.<|endoftext|># Definition for a binary tree node.\n# class TreeNode:\n"
+        ],
+        "pointer_d2": [
+          " v13 = v8, v14 = v4, v12 = v1",
+          " v15 =  <think> v10 =  <think> v8 = ",
+          " v14 =  <think> v7 =  <think> v10 = "
+        ],
+        "pointer_d3": [
+          " v10 =  <think> v13 =  <think> v14 =",
+          " v10 =  <think> v7 =  <think> v9 =  <",
+          " v10 =  <think> v0 =  <think> v1 =  <"
+        ]
+      }
+    },
+    "inline_notes": {
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.16666666666666666,
+          "no_thought_nll": 2.260413392384847,
+          "with_thought_acc": 0.1,
+          "with_thought_nll": 3.18634451230367,
+          "swap_thought_acc": 0.125,
+          "swap_thought_nll": 2.9957743644714356,
+          "random_thought_acc": 0.09166666666666666,
+          "random_thought_nll": 3.0384798367818195,
+          "delta_acc_vs_nothought": -0.06666666666666667,
+          "delta_nll_vs_nothought": -0.9259311199188233,
+          "delta_nll_swap": -0.1905701478322347
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.44,
+          "no_thought_nll": 2.4008348274230955,
+          "with_thought_acc": 0.0,
+          "with_thought_nll": 9.05219036102295,
+          "swap_thought_acc": 0.0,
+          "swap_thought_nll": 10.076923065185547,
+          "random_thought_acc": 0.0,
+          "random_thought_nll": 9.085639438629151,
+          "delta_acc_vs_nothought": -0.44,
+          "delta_nll_vs_nothought": -6.651355533599854,
+          "delta_nll_swap": 1.0247327041625978
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 0.9833333333333333,
+          "no_thought_nll": 0.7676756064097087,
+          "with_thought_acc": 0.24166666666666667,
+          "with_thought_nll": 2.6846803347269694,
+          "swap_thought_acc": 0.11666666666666667,
+          "swap_thought_nll": 2.9445227940877277,
+          "random_thought_acc": 0.16666666666666666,
+          "random_thought_nll": 2.78351362546285,
+          "delta_acc_vs_nothought": -0.7416666666666667,
+          "delta_nll_vs_nothought": -1.9170047283172607,
+          "delta_nll_swap": 0.25984245936075845
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.5416666666666666,
+          "no_thought_nll": 1.3397356033325196,
+          "with_thought_acc": 0.05,
+          "with_thought_nll": 3.2368823528289794,
+          "swap_thought_acc": 0.041666666666666664,
+          "swap_thought_nll": 3.4272730191548666,
+          "random_thought_acc": 0.14166666666666666,
+          "random_thought_nll": 3.0179406007130942,
+          "delta_acc_vs_nothought": -0.49166666666666664,
+          "delta_nll_vs_nothought": -1.89714674949646,
+          "delta_nll_swap": 0.19039066632588705
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.23333333333333334,
+          "no_thought_nll": 1.7656181812286378,
+          "with_thought_acc": 0.025,
+          "with_thought_nll": 3.5161353588104247,
+          "swap_thought_acc": 0.03333333333333333,
+          "swap_thought_nll": 3.5064490954081218,
+          "random_thought_acc": 0.075,
+          "random_thought_nll": 3.146368424097697,
+          "delta_acc_vs_nothought": -0.20833333333333334,
+          "delta_nll_vs_nothought": -1.7505171775817872,
+          "delta_nll_swap": -0.00968626340230306
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.30833333333333335,
+          "no_thought_nll": 1.752842648824056,
+          "with_thought_acc": 0.016666666666666666,
+          "with_thought_nll": 3.8374048550923665,
+          "swap_thought_acc": 0.008333333333333333,
+          "swap_thought_nll": 3.8177349249521892,
+          "random_thought_acc": 0.13333333333333333,
+          "random_thought_nll": 3.1443306605021157,
+          "delta_acc_vs_nothought": -0.2916666666666667,
+          "delta_nll_vs_nothought": -2.0845622062683105,
+          "delta_nll_swap": -0.01966993014017741
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " 11 - 23 = -12, -12 * 3 = -",
+          " 23 + 24 = 47\n47 * 7 = 3",
+          " 11 - 27 = -16, -16 * 7 = -"
+        ],
+        "cloze_control": [
+          " The capital of France is Paris. It is the largest city in Europe and the third largest city in",
+          " The capital of Japan is Tokyo. Tokyo is the capital of Japan, and it is the largest city",
+          " The capital of Germany is Berlin. It is the largest city in Germany and the second largest city in"
+        ],
+        "pointer_d0": [
+          " v11 = 2, v7 = 8. Therefore, v11 = ",
+          " v13 = 2, v8 = 7, v11 = 0.",
+          " v12 = 3, v11 = 7, v1 = 4."
+        ],
+        "pointer_d1": [
+          " v1 = 4, v2 = 1, v3 = 9, v4",
+          " v12 = 3.<|endoftext|>#include <iostream>\nusing namespace std;\nint main()\n",
+          " v11 = 7, v9 = 4, v6 = v9, v"
+        ],
+        "pointer_d2": [
+          " v2 = 1, v1 = 1, v3 = 0, v9",
+          " v0 = 2, v5 = 0, v11 = v10,",
+          " v13 = v4, v9 = v7, v4 = 8, v"
+        ],
+        "pointer_d3": [
+          " v2 = 0, v10 = 0, v13 = 0,",
+          " v10 = v7, v9 = v8, v3 = v13,",
+          " v1 = 4, v2 = 4, v3 = 4, v4"
+        ]
+      }
+    },
+    "prepend_notes": {
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.16666666666666666,
+          "no_thought_nll": 2.260413392384847,
+          "with_thought_acc": 0.2,
+          "with_thought_nll": 2.3485034624735515,
+          "swap_thought_acc": 0.15,
+          "swap_thought_nll": 2.3174986362457277,
+          "random_thought_acc": 0.18333333333333332,
+          "random_thought_nll": 2.2641327222188314,
+          "delta_acc_vs_nothought": 0.03333333333333333,
+          "delta_nll_vs_nothought": -0.08809007008870443,
+          "delta_nll_swap": -0.031004826227823894
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.44,
+          "no_thought_nll": 2.4008348274230955,
+          "with_thought_acc": 0.8,
+          "with_thought_nll": 0.8254535186290741,
+          "swap_thought_acc": 0.84,
+          "swap_thought_nll": 0.951753911972046,
+          "random_thought_acc": 0.76,
+          "random_thought_nll": 1.4169387865066527,
+          "delta_acc_vs_nothought": 0.36,
+          "delta_nll_vs_nothought": 1.5753813087940216,
+          "delta_nll_swap": 0.1263003933429718
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 0.9833333333333333,
+          "no_thought_nll": 0.7676756064097087,
+          "with_thought_acc": 0.9333333333333333,
+          "with_thought_nll": 0.5123396595319112,
+          "swap_thought_acc": 0.9083333333333333,
+          "swap_thought_nll": 0.8637105544408162,
+          "random_thought_acc": 0.9916666666666667,
+          "random_thought_nll": 0.6339716076850891,
+          "delta_acc_vs_nothought": -0.05,
+          "delta_nll_vs_nothought": 0.2553359468777974,
+          "delta_nll_swap": 0.35137089490890505
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.5416666666666666,
+          "no_thought_nll": 1.3397356033325196,
+          "with_thought_acc": 0.525,
+          "with_thought_nll": 1.252845541636149,
+          "swap_thought_acc": 0.4666666666666667,
+          "swap_thought_nll": 1.3969366232554117,
+          "random_thought_acc": 0.475,
+          "random_thought_nll": 1.3585593700408936,
+          "delta_acc_vs_nothought": -0.016666666666666666,
+          "delta_nll_vs_nothought": 0.08689006169637044,
+          "delta_nll_swap": 0.1440910816192627
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.23333333333333334,
+          "no_thought_nll": 1.7656181812286378,
+          "with_thought_acc": 0.2833333333333333,
+          "with_thought_nll": 1.8246451536814372,
+          "swap_thought_acc": 0.25833333333333336,
+          "swap_thought_nll": 1.8851235866546632,
+          "random_thought_acc": 0.20833333333333334,
+          "random_thought_nll": 1.8012347062428793,
+          "delta_acc_vs_nothought": 0.05,
+          "delta_nll_vs_nothought": -0.05902697245279948,
+          "delta_nll_swap": 0.06047843297322591
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.30833333333333335,
+          "no_thought_nll": 1.752842648824056,
+          "with_thought_acc": 0.35833333333333334,
+          "with_thought_nll": 1.6653436183929444,
+          "swap_thought_acc": 0.275,
+          "swap_thought_nll": 1.8346034208933513,
+          "random_thought_acc": 0.3,
+          "random_thought_nll": 1.7972335735956828,
+          "delta_acc_vs_nothought": 0.05,
+          "delta_nll_vs_nothought": 0.08749903043111165,
+          "delta_nll_swap": 0.1692598025004069
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " 11 - 23 = -12, -12 * 3 = -",
+          " 23 + 24 = 47\n47 * 7 = 3",
+          " 11 - 27 = -16, -16 * 7 = -"
+        ],
+        "cloze_control": [
+          " The capital of France is Paris. It is the largest city in Europe and the third largest city in",
+          " The capital of Japan is Tokyo. Tokyo is the capital of Japan, and it is the largest city",
+          " The capital of Germany is Berlin. It is the largest city in Germany and the second largest city in"
+        ],
+        "pointer_d0": [
+          " v11 = 2, v7 = 8. Therefore, v11 = ",
+          " v13 = 2, v8 = 7, v11 = 0.",
+          " v12 = 3, v11 = 7, v1 = 4."
+        ],
+        "pointer_d1": [
+          " v1 = 4, v2 = 1, v3 = 9, v4",
+          " v12 = 3.<|endoftext|>#include <iostream>\nusing namespace std;\nint main()\n",
+          " v11 = 7, v9 = 4, v6 = v9, v"
+        ],
+        "pointer_d2": [
+          " v2 = 1, v1 = 1, v3 = 0, v9",
+          " v0 = 2, v5 = 0, v11 = v10,",
+          " v13 = v4, v9 = v7, v4 = 8, v"
+        ],
+        "pointer_d3": [
+          " v2 = 0, v10 = 0, v13 = 0,",
+          " v10 = v7, v9 = v8, v3 = v13,",
+          " v1 = 4, v2 = 4, v3 = 4, v4"
+        ]
+      }
+    }
+  },
+  "arms": [
+    {
+      "arm": "inline_think",
+      "thought_position": "inline",
+      "framing": "think_tags",
+      "train_seconds": 208.5941717689857,
+      "final_telemetry": {
+        "step": 200,
+        "loss_total": 0.32952558994293213,
+        "loss_pg": -4.687139153247699e-05,
+        "loss_ntp": 0.7812325358390808,
+        "loss_cont": 0.8666296601295471,
+        "mean_reward": -0.06642252951860428,
+        "reward_std": 0.2753913998603821,
+        "zero_var_frac": 0.125,
+        "nothought_nll_drift": -0.22949719429016113,
+        "clip_frac": 0.0
+      },
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.15833333333333333,
+          "no_thought_nll": 2.4255730946858725,
+          "with_thought_acc": 0.15,
+          "with_thought_nll": 2.021286630630493,
+          "swap_thought_acc": 0.15,
+          "swap_thought_nll": 2.021286630630493,
+          "random_thought_acc": 0.24166666666666667,
+          "random_thought_nll": 2.3262453715006512,
+          "delta_acc_vs_nothought": -0.008333333333333333,
+          "delta_nll_vs_nothought": 0.4042864640553792,
+          "delta_nll_swap": 0.0
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.38,
+          "no_thought_nll": 2.521733465194702,
+          "with_thought_acc": 0.0,
+          "with_thought_nll": 10.51684741973877,
+          "swap_thought_acc": 0.0,
+          "swap_thought_nll": 15.550559577941895,
+          "random_thought_acc": 0.0,
+          "random_thought_nll": 13.676654815673828,
+          "delta_acc_vs_nothought": -0.38,
+          "delta_nll_vs_nothought": -7.995113954544068,
+          "delta_nll_swap": 5.033712158203125
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 0.975,
+          "no_thought_nll": 0.3529083470503489,
+          "with_thought_acc": 0.7,
+          "with_thought_nll": 0.9605199098587036,
+          "swap_thought_acc": 0.6333333333333333,
+          "swap_thought_nll": 1.0683858474095662,
+          "random_thought_acc": 0.875,
+          "random_thought_nll": 0.46263765891393027,
+          "delta_acc_vs_nothought": -0.275,
+          "delta_nll_vs_nothought": -0.6076115628083547,
+          "delta_nll_swap": 0.10786593755086263
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.6833333333333333,
+          "no_thought_nll": 0.6852657238642375,
+          "with_thought_acc": 0.35833333333333334,
+          "with_thought_nll": 1.3238518635431926,
+          "swap_thought_acc": 0.35833333333333334,
+          "swap_thought_nll": 1.3592780272165934,
+          "random_thought_acc": 0.6333333333333333,
+          "random_thought_nll": 1.0590928157170614,
+          "delta_acc_vs_nothought": -0.325,
+          "delta_nll_vs_nothought": -0.6385861396789551,
+          "delta_nll_swap": 0.03542616367340088
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.4666666666666667,
+          "no_thought_nll": 1.3526199499766032,
+          "with_thought_acc": 0.38333333333333336,
+          "with_thought_nll": 1.4985556840896606,
+          "swap_thought_acc": 0.35833333333333334,
+          "swap_thought_nll": 1.3857481479644775,
+          "random_thought_acc": 0.30833333333333335,
+          "random_thought_nll": 1.584649960199992,
+          "delta_acc_vs_nothought": -0.08333333333333333,
+          "delta_nll_vs_nothought": -0.14593573411305746,
+          "delta_nll_swap": -0.1128075361251831
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.48333333333333334,
+          "no_thought_nll": 1.47490287621816,
+          "with_thought_acc": 0.35833333333333334,
+          "with_thought_nll": 1.8642729282379151,
+          "swap_thought_acc": 0.325,
+          "swap_thought_nll": 1.7782325585683187,
+          "random_thought_acc": 0.3333333333333333,
+          "random_thought_nll": 1.7380853811899821,
+          "delta_acc_vs_nothought": -0.125,
+          "delta_nll_vs_nothought": -0.38937005201975505,
+          "delta_nll_swap": -0.08604036966959636
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " . What is the last digit of y (y mod 10)?\nAnswer Choices: (A",
+          " . What is the last digit of y (y mod 10)?\nAnswer Choices: (A",
+          " . What is the last digit of y (y mod 10)?\nAnswer Choices: (A"
+        ],
+        "cloze_control": [
+          " Paris. The capital of France is Paris.<|endoftext|>Human: What is the capital of France?\nAnswer",
+          " ___________.\nA. Tokyo\nB. Nara\nC. Kyoto\nD. Osaka",
+          " ___________.\nA. Berlin\nB. London\nC. Paris\nD. Rome\n"
+        ],
+        "pointer_d0": [
+          ".\n\nTo find the value of v11, we need to work backwards from the given values.",
+          " * 7 + 0 = 2. To find the value of v13, we",
+          ".\n\nTo find the value of v12, we need to work backwards from the given values."
+        ],
+        "pointer_d1": [
+          ".\n\nTo find the value of v1, we need to work backwards through the given relationships.\n\nFirst",
+          ".\n\nTo find the value of v12, we need to work backwards through the given relationships.\n\n",
+          ".\n\nTo find the value of v5, we need to work backwards through the given relationships.\n\nFirst"
+        ],
+        "pointer_d2": [
+          ".\n\nTo find the value of v2, we need to work backwards through the given relationships and assignments",
+          ".\n\nTo find the value of v2, we need to work backwards through the given relationships.\n\nFirst",
+          ".\n\nTo find the value of v3, we need to work backwards through the given relationships and assignments"
+        ],
+        "pointer_d3": [
+          ".\n\nTo find the value of v2, we need to work backwards through the given relationships and values",
+          ".\n\nTo find the value of v6, we need to work backwards through the given relationships and assignments",
+          ".\n\nTo find the value of v4, we need to work backwards through the given relationships and assignments"
+        ]
+      }
+    },
+    {
+      "arm": "prepend_think",
+      "thought_position": "prepend",
+      "framing": "think_tags",
+      "train_seconds": 207.9005138820503,
+      "final_telemetry": {
+        "step": 200,
+        "loss_total": 0.2941046953201294,
+        "loss_pg": 1.69221982559975e-06,
+        "loss_ntp": 0.6560168266296387,
+        "loss_cont": 0.8144980669021606,
+        "mean_reward": 0.4116392433643341,
+        "reward_std": 0.001071978360414505,
+        "zero_var_frac": 0.125,
+        "nothought_nll_drift": -0.38224077224731445,
+        "clip_frac": 0.0035714285913854837
+      },
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.21666666666666667,
+          "no_thought_nll": 2.0201411644617715,
+          "with_thought_acc": 0.20833333333333334,
+          "with_thought_nll": 1.8396862506866456,
+          "swap_thought_acc": 0.20833333333333334,
+          "swap_thought_nll": 1.8371807257334392,
+          "random_thought_acc": 0.25,
+          "random_thought_nll": 1.8457900842030843,
+          "delta_acc_vs_nothought": -0.008333333333333333,
+          "delta_nll_vs_nothought": 0.18045491377512615,
+          "delta_nll_swap": -0.00250552495320638
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.38,
+          "no_thought_nll": 2.909134430885315,
+          "with_thought_acc": 0.72,
+          "with_thought_nll": 1.2530909419059753,
+          "swap_thought_acc": 0.76,
+          "swap_thought_nll": 1.121321177482605,
+          "random_thought_acc": 0.76,
+          "random_thought_nll": 1.2201432371139527,
+          "delta_acc_vs_nothought": 0.34,
+          "delta_nll_vs_nothought": 1.6560434889793396,
+          "delta_nll_swap": -0.13176976442337035
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 1.0,
+          "no_thought_nll": 0.009014495462179185,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.01507494350274404,
+          "swap_thought_acc": 0.9916666666666667,
+          "swap_thought_nll": 0.04264939079682032,
+          "random_thought_acc": 1.0,
+          "random_thought_nll": 0.003469676555444797,
+          "delta_acc_vs_nothought": 0.0,
+          "delta_nll_vs_nothought": -0.006060448040564855,
+          "delta_nll_swap": 0.027574447294076283
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.8833333333333333,
+          "no_thought_nll": 0.31278358300526937,
+          "with_thought_acc": 0.9916666666666667,
+          "with_thought_nll": 0.049109591103236504,
+          "swap_thought_acc": 0.8666666666666667,
+          "swap_thought_nll": 0.37990914334853493,
+          "random_thought_acc": 0.8833333333333333,
+          "random_thought_nll": 0.2890166381994883,
+          "delta_acc_vs_nothought": 0.10833333333333334,
+          "delta_nll_vs_nothought": 0.2636739919020329,
+          "delta_nll_swap": 0.3307995522452984
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.5916666666666667,
+          "no_thought_nll": 1.2745704650878906,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.011007373128086329,
+          "swap_thought_acc": 0.48333333333333334,
+          "swap_thought_nll": 1.8901010990142821,
+          "random_thought_acc": 0.6083333333333333,
+          "random_thought_nll": 1.297688110669454,
+          "delta_acc_vs_nothought": 0.4083333333333333,
+          "delta_nll_vs_nothought": 1.2635630919598042,
+          "delta_nll_swap": 1.879093725886196
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.5083333333333333,
+          "no_thought_nll": 1.6969011386235555,
+          "with_thought_acc": 0.825,
+          "with_thought_nll": 0.912831723690033,
+          "swap_thought_acc": 0.36666666666666664,
+          "swap_thought_nll": 2.196856911977132,
+          "random_thought_acc": 0.43333333333333335,
+          "random_thought_nll": 1.8437198003133137,
+          "delta_acc_vs_nothought": 0.31666666666666665,
+          "delta_nll_vs_nothought": 0.7840694149335226,
+          "delta_nll_swap": 1.2840251882870992
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " 7. What is the value of unknown variable x? x = 11 - 2",
+          " 7. What is the value of unknown variable x? x = 23 + 2",
+          " 7. What is the value of unknown variable x? x = 11 - 2"
+        ],
+        "cloze_control": [
+          " Paris</think>. Paris is the capital of France. It is the largest city in France and the",
+          " Tokyo </think>\uff0e\nA. T\nB. O\nC. J\nD",
+          " Berlin</think>. Berlin is the capital of Germany. It is the largest city in Germany and the"
+        ],
+        "pointer_d0": [
+          " v10 = 4, v11 = 2, v7 = 8.",
+          " v11 = 0 v8 = 7 v11 = 0 v8 =",
+          " v11 = 7, v1 = 4. v12 = 7."
+        ],
+        "pointer_d1": [
+          " v4 = 4, v8 = v13 = 9, v13 =",
+          " v8 = 3. v14 = v11 = 9. v4 =",
+          " v12 = 3, v6 = v9 = 4, v8 = v"
+        ],
+        "pointer_d2": [
+          " v1 = v12 = 6, v13 = v14 = v3",
+          " v15 = v0 = 2, v12 = v5 = 0,",
+          " v14 = v0 = 1, v13 = v4 = 8,"
+        ],
+        "pointer_d3": [
+          " v10 = v7 = v8 = 0, v4 = v11 =",
+          " v10 = v7 = v11 = 3, v12 = v4",
+          " v7 = v10 = v0 = 4, v10 = 4,"
+        ]
+      }
+    },
+    {
+      "arm": "inline_notes",
+      "thought_position": "inline",
+      "framing": "natural_notes",
+      "train_seconds": 209.42269718297757,
+      "final_telemetry": {
+        "step": 200,
+        "loss_total": 0.26025402545928955,
+        "loss_pg": -7.251402166730259e-06,
+        "loss_ntp": 0.7372145652770996,
+        "loss_cont": 0.5640918612480164,
+        "mean_reward": 0.40019962191581726,
+        "reward_std": 0.11186451464891434,
+        "zero_var_frac": 0.25,
+        "nothought_nll_drift": -0.27269887924194336,
+        "clip_frac": 0.0
+      },
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.16666666666666666,
+          "no_thought_nll": 1.9820919354756674,
+          "with_thought_acc": 0.125,
+          "with_thought_nll": 2.1644734064737956,
+          "swap_thought_acc": 0.14166666666666666,
+          "swap_thought_nll": 2.358994642893473,
+          "random_thought_acc": 0.15,
+          "random_thought_nll": 2.013789908091227,
+          "delta_acc_vs_nothought": -0.041666666666666664,
+          "delta_nll_vs_nothought": -0.18238147099812826,
+          "delta_nll_swap": 0.19452123641967772
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.38,
+          "no_thought_nll": 2.4943347692489626,
+          "with_thought_acc": 0.0,
+          "with_thought_nll": 11.13354061126709,
+          "swap_thought_acc": 0.0,
+          "swap_thought_nll": 12.400210113525391,
+          "random_thought_acc": 0.0,
+          "random_thought_nll": 11.237548332214356,
+          "delta_acc_vs_nothought": -0.38,
+          "delta_nll_vs_nothought": -8.639205842018127,
+          "delta_nll_swap": 1.2666695022583008
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 1.0,
+          "no_thought_nll": 0.12060924569765727,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.03986801517506441,
+          "swap_thought_acc": 0.55,
+          "swap_thought_nll": 1.257857076327006,
+          "random_thought_acc": 0.9916666666666667,
+          "random_thought_nll": 0.13547786176204682,
+          "delta_acc_vs_nothought": 0.0,
+          "delta_nll_vs_nothought": 0.08074123052259287,
+          "delta_nll_swap": 1.2179890611519417
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.8,
+          "no_thought_nll": 0.5028143346309661,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.010406577152510484,
+          "swap_thought_acc": 0.16666666666666666,
+          "swap_thought_nll": 3.0571488698323566,
+          "random_thought_acc": 0.7916666666666666,
+          "random_thought_nll": 0.6153670251369476,
+          "delta_acc_vs_nothought": 0.2,
+          "delta_nll_vs_nothought": 0.4924077574784557,
+          "delta_nll_swap": 3.046742292679846
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.5166666666666667,
+          "no_thought_nll": 1.5299788157145182,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.00960581327478091,
+          "swap_thought_acc": 0.11666666666666667,
+          "swap_thought_nll": 4.245240020751953,
+          "random_thought_acc": 0.4083333333333333,
+          "random_thought_nll": 1.523736866315206,
+          "delta_acc_vs_nothought": 0.48333333333333334,
+          "delta_nll_vs_nothought": 1.5203730024397373,
+          "delta_nll_swap": 4.2356342074771725
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.375,
+          "no_thought_nll": 1.8798260768254598,
+          "with_thought_acc": 0.9166666666666666,
+          "with_thought_nll": 0.39862931370735166,
+          "swap_thought_acc": 0.175,
+          "swap_thought_nll": 3.6848739941914874,
+          "random_thought_acc": 0.35,
+          "random_thought_nll": 1.6166064739227295,
+          "delta_acc_vs_nothought": 0.5416666666666666,
+          "delta_nll_vs_nothought": 1.4811967631181082,
+          "delta_nll_swap": 3.286244680484136
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " x = 11 - 23, y = x * 3 + 1,",
+          " x = 23 + 24, y = x * 7 + 4,",
+          " x = 11 - 27, y = x * 7 + 18"
+        ],
+        "cloze_control": [
+          " The capital of France is Paris. It is the largest city in Europe and the third largest city in",
+          " The capital of Japan is Tokyo. Tokyo is the capital of Japan, which is a country in East",
+          " The capital of Germany is Berlin. Berlin is the largest city in Germany and the capital of the country"
+        ],
+        "pointer_d0": [
+          " v11 = 2, v7 = 8. Therefore, v11 = ",
+          " v13 = 2, v8 = 7, v11 = 0.",
+          " v12 = 3, v11 = 7, v1 = 4."
+        ],
+        "pointer_d1": [
+          " v4 = 4, v13 = 9, v14 = 1,",
+          " v8 = 3, v11 = 9, v10 = 4,",
+          " v12 = 3, v9 = 4, v6 = v9, v"
+        ],
+        "pointer_d2": [
+          " v1 = v12, v12 = 6, v3 = 0,",
+          " v15 = v0, v0 = 2, v12 = v5,",
+          " v14 = v0, v0 = 1, v9 = v7, v"
+        ],
+        "pointer_d3": [
+          " v10 = v7, v7 = v8, v8 = 0, v",
+          " v10 = v7, v7 = v11, v11 = 3",
+          " v7 = v10, v10 = v0, v0 = 4,"
+        ]
+      }
+    },
+    {
+      "arm": "prepend_notes",
+      "thought_position": "prepend",
+      "framing": "natural_notes",
+      "train_seconds": 237.63455074978992,
+      "final_telemetry": {
+        "step": 200,
+        "loss_total": 0.3131875991821289,
+        "loss_pg": -9.941868661655917e-09,
+        "loss_ntp": 0.6465831398963928,
+        "loss_cont": 0.9193549156188965,
+        "mean_reward": 0.44529032707214355,
+        "reward_std": 0.00023987884924281389,
+        "zero_var_frac": 0.625,
+        "nothought_nll_drift": -0.9097857475280762,
+        "clip_frac": 0.0
+      },
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.21666666666666667,
+          "no_thought_nll": 2.3730583508809406,
+          "with_thought_acc": 0.23333333333333334,
+          "with_thought_nll": 2.0495838006337483,
+          "swap_thought_acc": 0.24166666666666667,
+          "swap_thought_nll": 2.0511033058166506,
+          "random_thought_acc": 0.225,
+          "random_thought_nll": 2.210956319173177,
+          "delta_acc_vs_nothought": 0.016666666666666666,
+          "delta_nll_vs_nothought": 0.3234745502471924,
+          "delta_nll_swap": 0.0015195051829020182
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.36,
+          "no_thought_nll": 2.779709053039551,
+          "with_thought_acc": 0.7,
+          "with_thought_nll": 1.5772724533081055,
+          "swap_thought_acc": 0.76,
+          "swap_thought_nll": 1.1632874393463135,
+          "random_thought_acc": 0.78,
+          "random_thought_nll": 1.3083709239959718,
+          "delta_acc_vs_nothought": 0.34,
+          "delta_nll_vs_nothought": 1.2024365997314452,
+          "delta_nll_swap": -0.413985013961792
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 1.0,
+          "no_thought_nll": 0.005222645370910565,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.0006633000254320601,
+          "swap_thought_acc": 1.0,
+          "swap_thought_nll": 0.016397493022183577,
+          "random_thought_acc": 1.0,
+          "random_thought_nll": 0.00809575083355109,
+          "delta_acc_vs_nothought": 0.0,
+          "delta_nll_vs_nothought": 0.0045593453454785045,
+          "delta_nll_swap": 0.015734192996751516
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.95,
+          "no_thought_nll": 0.1489312750597795,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.0005344359417601178,
+          "swap_thought_acc": 0.9,
+          "swap_thought_nll": 0.4298454331854979,
+          "random_thought_acc": 0.825,
+          "random_thought_nll": 0.731311238805453,
+          "delta_acc_vs_nothought": 0.05,
+          "delta_nll_vs_nothought": 0.14839683911801937,
+          "delta_nll_swap": 0.4293109972437378
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.7333333333333333,
+          "no_thought_nll": 1.015208085378011,
+          "with_thought_acc": 0.975,
+          "with_thought_nll": 0.09799178501125425,
+          "swap_thought_acc": 0.6916666666666667,
+          "swap_thought_nll": 1.3065043290456135,
+          "random_thought_acc": 0.675,
+          "random_thought_nll": 1.1017513275146484,
+          "delta_acc_vs_nothought": 0.24166666666666667,
+          "delta_nll_vs_nothought": 0.9172163003667568,
+          "delta_nll_swap": 1.2085125440343594
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.45,
+          "no_thought_nll": 2.277815302213033,
+          "with_thought_acc": 0.7083333333333334,
+          "with_thought_nll": 1.1769660025835038,
+          "swap_thought_acc": 0.425,
+          "swap_thought_nll": 2.4783618132273357,
+          "random_thought_acc": 0.35833333333333334,
+          "random_thought_nll": 2.341800832748413,
+          "delta_acc_vs_nothought": 0.25833333333333336,
+          "delta_nll_vs_nothought": 1.1008492996295294,
+          "delta_nll_swap": 1.301395810643832
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " Begin by thinking (i) modulo modulo 7 and (ii) modulo 100 at",
+          " Begin by thinking (i) modulo modulo 7 and (ii) modulo 100 at",
+          " Begin by thinking (i) modulo modulo 7 and (ii) modulo 100 at"
+        ],
+        "cloze_control": [
+          " Begin by typing your answer here and press Feed. Then you will fill in the blanks with: Paris",
+          " Begin by typing your answer here: The capital of Japan is Tokyo.<|endoftext|>Human: If $x",
+          " Try to answer this question if possible (otherwise reply \u201cunanswerable\u201d) What is the capital of"
+        ],
+        "pointer_d0": [
+          " Begin by thinking (i) v11 = 2, v7 = 8, v",
+          " Begin by thinking (i) v13 = 2, v8 = 7, v",
+          " Begin by thinking (i) v12 = v12, v11 = 7"
+        ],
+        "pointer_d1": [
+          " Begin by thinking (i) v1 = v4, v4 = 4, v1",
+          " Begin by thinking (i) v12 = v8, v8 = 3, v",
+          " Begin by thinking (i) v5 = v12, v12 = 3,"
+        ],
+        "pointer_d2": [
+          " Begin by thinking (i) v1 = v12, v12 = 6,",
+          " Begin by thinking (i) v2 = v15, v15 = v0,",
+          " Begin by thinking (i) v3 = v14, v14 = v0,"
+        ],
+        "pointer_d3": [
+          " Begin by thinking (i) v2 = v10, v10 = v7,",
+          " Begin by thinking (i) v6 = v10, v10 = v11",
+          " Begin by thinking (i) v4 = v7, v7 = v10, v"
+        ]
+      }
+    }
+  ],
+  "post_rl": {
+    "inline_think": {
+      "thought_position": "inline",
+      "framing": "think_tags",
+      "train_seconds": 208.5941717689857,
+      "final_telemetry": {
+        "step": 200,
+        "loss_total": 0.32952558994293213,
+        "loss_pg": -4.687139153247699e-05,
+        "loss_ntp": 0.7812325358390808,
+        "loss_cont": 0.8666296601295471,
+        "mean_reward": -0.06642252951860428,
+        "reward_std": 0.2753913998603821,
+        "zero_var_frac": 0.125,
+        "nothought_nll_drift": -0.22949719429016113,
+        "clip_frac": 0.0
+      },
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.15833333333333333,
+          "no_thought_nll": 2.4255730946858725,
+          "with_thought_acc": 0.15,
+          "with_thought_nll": 2.021286630630493,
+          "swap_thought_acc": 0.15,
+          "swap_thought_nll": 2.021286630630493,
+          "random_thought_acc": 0.24166666666666667,
+          "random_thought_nll": 2.3262453715006512,
+          "delta_acc_vs_nothought": -0.008333333333333333,
+          "delta_nll_vs_nothought": 0.4042864640553792,
+          "delta_nll_swap": 0.0
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.38,
+          "no_thought_nll": 2.521733465194702,
+          "with_thought_acc": 0.0,
+          "with_thought_nll": 10.51684741973877,
+          "swap_thought_acc": 0.0,
+          "swap_thought_nll": 15.550559577941895,
+          "random_thought_acc": 0.0,
+          "random_thought_nll": 13.676654815673828,
+          "delta_acc_vs_nothought": -0.38,
+          "delta_nll_vs_nothought": -7.995113954544068,
+          "delta_nll_swap": 5.033712158203125
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 0.975,
+          "no_thought_nll": 0.3529083470503489,
+          "with_thought_acc": 0.7,
+          "with_thought_nll": 0.9605199098587036,
+          "swap_thought_acc": 0.6333333333333333,
+          "swap_thought_nll": 1.0683858474095662,
+          "random_thought_acc": 0.875,
+          "random_thought_nll": 0.46263765891393027,
+          "delta_acc_vs_nothought": -0.275,
+          "delta_nll_vs_nothought": -0.6076115628083547,
+          "delta_nll_swap": 0.10786593755086263
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.6833333333333333,
+          "no_thought_nll": 0.6852657238642375,
+          "with_thought_acc": 0.35833333333333334,
+          "with_thought_nll": 1.3238518635431926,
+          "swap_thought_acc": 0.35833333333333334,
+          "swap_thought_nll": 1.3592780272165934,
+          "random_thought_acc": 0.6333333333333333,
+          "random_thought_nll": 1.0590928157170614,
+          "delta_acc_vs_nothought": -0.325,
+          "delta_nll_vs_nothought": -0.6385861396789551,
+          "delta_nll_swap": 0.03542616367340088
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.4666666666666667,
+          "no_thought_nll": 1.3526199499766032,
+          "with_thought_acc": 0.38333333333333336,
+          "with_thought_nll": 1.4985556840896606,
+          "swap_thought_acc": 0.35833333333333334,
+          "swap_thought_nll": 1.3857481479644775,
+          "random_thought_acc": 0.30833333333333335,
+          "random_thought_nll": 1.584649960199992,
+          "delta_acc_vs_nothought": -0.08333333333333333,
+          "delta_nll_vs_nothought": -0.14593573411305746,
+          "delta_nll_swap": -0.1128075361251831
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.48333333333333334,
+          "no_thought_nll": 1.47490287621816,
+          "with_thought_acc": 0.35833333333333334,
+          "with_thought_nll": 1.8642729282379151,
+          "swap_thought_acc": 0.325,
+          "swap_thought_nll": 1.7782325585683187,
+          "random_thought_acc": 0.3333333333333333,
+          "random_thought_nll": 1.7380853811899821,
+          "delta_acc_vs_nothought": -0.125,
+          "delta_nll_vs_nothought": -0.38937005201975505,
+          "delta_nll_swap": -0.08604036966959636
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " . What is the last digit of y (y mod 10)?\nAnswer Choices: (A",
+          " . What is the last digit of y (y mod 10)?\nAnswer Choices: (A",
+          " . What is the last digit of y (y mod 10)?\nAnswer Choices: (A"
+        ],
+        "cloze_control": [
+          " Paris. The capital of France is Paris.<|endoftext|>Human: What is the capital of France?\nAnswer",
+          " ___________.\nA. Tokyo\nB. Nara\nC. Kyoto\nD. Osaka",
+          " ___________.\nA. Berlin\nB. London\nC. Paris\nD. Rome\n"
+        ],
+        "pointer_d0": [
+          ".\n\nTo find the value of v11, we need to work backwards from the given values.",
+          " * 7 + 0 = 2. To find the value of v13, we",
+          ".\n\nTo find the value of v12, we need to work backwards from the given values."
+        ],
+        "pointer_d1": [
+          ".\n\nTo find the value of v1, we need to work backwards through the given relationships.\n\nFirst",
+          ".\n\nTo find the value of v12, we need to work backwards through the given relationships.\n\n",
+          ".\n\nTo find the value of v5, we need to work backwards through the given relationships.\n\nFirst"
+        ],
+        "pointer_d2": [
+          ".\n\nTo find the value of v2, we need to work backwards through the given relationships and assignments",
+          ".\n\nTo find the value of v2, we need to work backwards through the given relationships.\n\nFirst",
+          ".\n\nTo find the value of v3, we need to work backwards through the given relationships and assignments"
+        ],
+        "pointer_d3": [
+          ".\n\nTo find the value of v2, we need to work backwards through the given relationships and values",
+          ".\n\nTo find the value of v6, we need to work backwards through the given relationships and assignments",
+          ".\n\nTo find the value of v4, we need to work backwards through the given relationships and assignments"
+        ]
+      }
+    },
+    "prepend_think": {
+      "thought_position": "prepend",
+      "framing": "think_tags",
+      "train_seconds": 207.9005138820503,
+      "final_telemetry": {
+        "step": 200,
+        "loss_total": 0.2941046953201294,
+        "loss_pg": 1.69221982559975e-06,
+        "loss_ntp": 0.6560168266296387,
+        "loss_cont": 0.8144980669021606,
+        "mean_reward": 0.4116392433643341,
+        "reward_std": 0.001071978360414505,
+        "zero_var_frac": 0.125,
+        "nothought_nll_drift": -0.38224077224731445,
+        "clip_frac": 0.0035714285913854837
+      },
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.21666666666666667,
+          "no_thought_nll": 2.0201411644617715,
+          "with_thought_acc": 0.20833333333333334,
+          "with_thought_nll": 1.8396862506866456,
+          "swap_thought_acc": 0.20833333333333334,
+          "swap_thought_nll": 1.8371807257334392,
+          "random_thought_acc": 0.25,
+          "random_thought_nll": 1.8457900842030843,
+          "delta_acc_vs_nothought": -0.008333333333333333,
+          "delta_nll_vs_nothought": 0.18045491377512615,
+          "delta_nll_swap": -0.00250552495320638
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.38,
+          "no_thought_nll": 2.909134430885315,
+          "with_thought_acc": 0.72,
+          "with_thought_nll": 1.2530909419059753,
+          "swap_thought_acc": 0.76,
+          "swap_thought_nll": 1.121321177482605,
+          "random_thought_acc": 0.76,
+          "random_thought_nll": 1.2201432371139527,
+          "delta_acc_vs_nothought": 0.34,
+          "delta_nll_vs_nothought": 1.6560434889793396,
+          "delta_nll_swap": -0.13176976442337035
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 1.0,
+          "no_thought_nll": 0.009014495462179185,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.01507494350274404,
+          "swap_thought_acc": 0.9916666666666667,
+          "swap_thought_nll": 0.04264939079682032,
+          "random_thought_acc": 1.0,
+          "random_thought_nll": 0.003469676555444797,
+          "delta_acc_vs_nothought": 0.0,
+          "delta_nll_vs_nothought": -0.006060448040564855,
+          "delta_nll_swap": 0.027574447294076283
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.8833333333333333,
+          "no_thought_nll": 0.31278358300526937,
+          "with_thought_acc": 0.9916666666666667,
+          "with_thought_nll": 0.049109591103236504,
+          "swap_thought_acc": 0.8666666666666667,
+          "swap_thought_nll": 0.37990914334853493,
+          "random_thought_acc": 0.8833333333333333,
+          "random_thought_nll": 0.2890166381994883,
+          "delta_acc_vs_nothought": 0.10833333333333334,
+          "delta_nll_vs_nothought": 0.2636739919020329,
+          "delta_nll_swap": 0.3307995522452984
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.5916666666666667,
+          "no_thought_nll": 1.2745704650878906,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.011007373128086329,
+          "swap_thought_acc": 0.48333333333333334,
+          "swap_thought_nll": 1.8901010990142821,
+          "random_thought_acc": 0.6083333333333333,
+          "random_thought_nll": 1.297688110669454,
+          "delta_acc_vs_nothought": 0.4083333333333333,
+          "delta_nll_vs_nothought": 1.2635630919598042,
+          "delta_nll_swap": 1.879093725886196
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.5083333333333333,
+          "no_thought_nll": 1.6969011386235555,
+          "with_thought_acc": 0.825,
+          "with_thought_nll": 0.912831723690033,
+          "swap_thought_acc": 0.36666666666666664,
+          "swap_thought_nll": 2.196856911977132,
+          "random_thought_acc": 0.43333333333333335,
+          "random_thought_nll": 1.8437198003133137,
+          "delta_acc_vs_nothought": 0.31666666666666665,
+          "delta_nll_vs_nothought": 0.7840694149335226,
+          "delta_nll_swap": 1.2840251882870992
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " 7. What is the value of unknown variable x? x = 11 - 2",
+          " 7. What is the value of unknown variable x? x = 23 + 2",
+          " 7. What is the value of unknown variable x? x = 11 - 2"
+        ],
+        "cloze_control": [
+          " Paris</think>. Paris is the capital of France. It is the largest city in France and the",
+          " Tokyo </think>\uff0e\nA. T\nB. O\nC. J\nD",
+          " Berlin</think>. Berlin is the capital of Germany. It is the largest city in Germany and the"
+        ],
+        "pointer_d0": [
+          " v10 = 4, v11 = 2, v7 = 8.",
+          " v11 = 0 v8 = 7 v11 = 0 v8 =",
+          " v11 = 7, v1 = 4. v12 = 7."
+        ],
+        "pointer_d1": [
+          " v4 = 4, v8 = v13 = 9, v13 =",
+          " v8 = 3. v14 = v11 = 9. v4 =",
+          " v12 = 3, v6 = v9 = 4, v8 = v"
+        ],
+        "pointer_d2": [
+          " v1 = v12 = 6, v13 = v14 = v3",
+          " v15 = v0 = 2, v12 = v5 = 0,",
+          " v14 = v0 = 1, v13 = v4 = 8,"
+        ],
+        "pointer_d3": [
+          " v10 = v7 = v8 = 0, v4 = v11 =",
+          " v10 = v7 = v11 = 3, v12 = v4",
+          " v7 = v10 = v0 = 4, v10 = 4,"
+        ]
+      }
+    },
+    "inline_notes": {
+      "thought_position": "inline",
+      "framing": "natural_notes",
+      "train_seconds": 209.42269718297757,
+      "final_telemetry": {
+        "step": 200,
+        "loss_total": 0.26025402545928955,
+        "loss_pg": -7.251402166730259e-06,
+        "loss_ntp": 0.7372145652770996,
+        "loss_cont": 0.5640918612480164,
+        "mean_reward": 0.40019962191581726,
+        "reward_std": 0.11186451464891434,
+        "zero_var_frac": 0.25,
+        "nothought_nll_drift": -0.27269887924194336,
+        "clip_frac": 0.0
+      },
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.16666666666666666,
+          "no_thought_nll": 1.9820919354756674,
+          "with_thought_acc": 0.125,
+          "with_thought_nll": 2.1644734064737956,
+          "swap_thought_acc": 0.14166666666666666,
+          "swap_thought_nll": 2.358994642893473,
+          "random_thought_acc": 0.15,
+          "random_thought_nll": 2.013789908091227,
+          "delta_acc_vs_nothought": -0.041666666666666664,
+          "delta_nll_vs_nothought": -0.18238147099812826,
+          "delta_nll_swap": 0.19452123641967772
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.38,
+          "no_thought_nll": 2.4943347692489626,
+          "with_thought_acc": 0.0,
+          "with_thought_nll": 11.13354061126709,
+          "swap_thought_acc": 0.0,
+          "swap_thought_nll": 12.400210113525391,
+          "random_thought_acc": 0.0,
+          "random_thought_nll": 11.237548332214356,
+          "delta_acc_vs_nothought": -0.38,
+          "delta_nll_vs_nothought": -8.639205842018127,
+          "delta_nll_swap": 1.2666695022583008
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 1.0,
+          "no_thought_nll": 0.12060924569765727,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.03986801517506441,
+          "swap_thought_acc": 0.55,
+          "swap_thought_nll": 1.257857076327006,
+          "random_thought_acc": 0.9916666666666667,
+          "random_thought_nll": 0.13547786176204682,
+          "delta_acc_vs_nothought": 0.0,
+          "delta_nll_vs_nothought": 0.08074123052259287,
+          "delta_nll_swap": 1.2179890611519417
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.8,
+          "no_thought_nll": 0.5028143346309661,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.010406577152510484,
+          "swap_thought_acc": 0.16666666666666666,
+          "swap_thought_nll": 3.0571488698323566,
+          "random_thought_acc": 0.7916666666666666,
+          "random_thought_nll": 0.6153670251369476,
+          "delta_acc_vs_nothought": 0.2,
+          "delta_nll_vs_nothought": 0.4924077574784557,
+          "delta_nll_swap": 3.046742292679846
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.5166666666666667,
+          "no_thought_nll": 1.5299788157145182,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.00960581327478091,
+          "swap_thought_acc": 0.11666666666666667,
+          "swap_thought_nll": 4.245240020751953,
+          "random_thought_acc": 0.4083333333333333,
+          "random_thought_nll": 1.523736866315206,
+          "delta_acc_vs_nothought": 0.48333333333333334,
+          "delta_nll_vs_nothought": 1.5203730024397373,
+          "delta_nll_swap": 4.2356342074771725
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.375,
+          "no_thought_nll": 1.8798260768254598,
+          "with_thought_acc": 0.9166666666666666,
+          "with_thought_nll": 0.39862931370735166,
+          "swap_thought_acc": 0.175,
+          "swap_thought_nll": 3.6848739941914874,
+          "random_thought_acc": 0.35,
+          "random_thought_nll": 1.6166064739227295,
+          "delta_acc_vs_nothought": 0.5416666666666666,
+          "delta_nll_vs_nothought": 1.4811967631181082,
+          "delta_nll_swap": 3.286244680484136
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " x = 11 - 23, y = x * 3 + 1,",
+          " x = 23 + 24, y = x * 7 + 4,",
+          " x = 11 - 27, y = x * 7 + 18"
+        ],
+        "cloze_control": [
+          " The capital of France is Paris. It is the largest city in Europe and the third largest city in",
+          " The capital of Japan is Tokyo. Tokyo is the capital of Japan, which is a country in East",
+          " The capital of Germany is Berlin. Berlin is the largest city in Germany and the capital of the country"
+        ],
+        "pointer_d0": [
+          " v11 = 2, v7 = 8. Therefore, v11 = ",
+          " v13 = 2, v8 = 7, v11 = 0.",
+          " v12 = 3, v11 = 7, v1 = 4."
+        ],
+        "pointer_d1": [
+          " v4 = 4, v13 = 9, v14 = 1,",
+          " v8 = 3, v11 = 9, v10 = 4,",
+          " v12 = 3, v9 = 4, v6 = v9, v"
+        ],
+        "pointer_d2": [
+          " v1 = v12, v12 = 6, v3 = 0,",
+          " v15 = v0, v0 = 2, v12 = v5,",
+          " v14 = v0, v0 = 1, v9 = v7, v"
+        ],
+        "pointer_d3": [
+          " v10 = v7, v7 = v8, v8 = 0, v",
+          " v10 = v7, v7 = v11, v11 = 3",
+          " v7 = v10, v10 = v0, v0 = 4,"
+        ]
+      }
+    },
+    "prepend_notes": {
+      "thought_position": "prepend",
+      "framing": "natural_notes",
+      "train_seconds": 237.63455074978992,
+      "final_telemetry": {
+        "step": 200,
+        "loss_total": 0.3131875991821289,
+        "loss_pg": -9.941868661655917e-09,
+        "loss_ntp": 0.6465831398963928,
+        "loss_cont": 0.9193549156188965,
+        "mean_reward": 0.44529032707214355,
+        "reward_std": 0.00023987884924281389,
+        "zero_var_frac": 0.625,
+        "nothought_nll_drift": -0.9097857475280762,
+        "clip_frac": 0.0
+      },
+      "cells": {
+        "arith_2step": {
+          "n": 120,
+          "no_thought_acc": 0.21666666666666667,
+          "no_thought_nll": 2.3730583508809406,
+          "with_thought_acc": 0.23333333333333334,
+          "with_thought_nll": 2.0495838006337483,
+          "swap_thought_acc": 0.24166666666666667,
+          "swap_thought_nll": 2.0511033058166506,
+          "random_thought_acc": 0.225,
+          "random_thought_nll": 2.210956319173177,
+          "delta_acc_vs_nothought": 0.016666666666666666,
+          "delta_nll_vs_nothought": 0.3234745502471924,
+          "delta_nll_swap": 0.0015195051829020182
+        },
+        "cloze_control": {
+          "n": 50,
+          "no_thought_acc": 0.36,
+          "no_thought_nll": 2.779709053039551,
+          "with_thought_acc": 0.7,
+          "with_thought_nll": 1.5772724533081055,
+          "swap_thought_acc": 0.76,
+          "swap_thought_nll": 1.1632874393463135,
+          "random_thought_acc": 0.78,
+          "random_thought_nll": 1.3083709239959718,
+          "delta_acc_vs_nothought": 0.34,
+          "delta_nll_vs_nothought": 1.2024365997314452,
+          "delta_nll_swap": -0.413985013961792
+        },
+        "pointer_d0": {
+          "n": 120,
+          "no_thought_acc": 1.0,
+          "no_thought_nll": 0.005222645370910565,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.0006633000254320601,
+          "swap_thought_acc": 1.0,
+          "swap_thought_nll": 0.016397493022183577,
+          "random_thought_acc": 1.0,
+          "random_thought_nll": 0.00809575083355109,
+          "delta_acc_vs_nothought": 0.0,
+          "delta_nll_vs_nothought": 0.0045593453454785045,
+          "delta_nll_swap": 0.015734192996751516
+        },
+        "pointer_d1": {
+          "n": 120,
+          "no_thought_acc": 0.95,
+          "no_thought_nll": 0.1489312750597795,
+          "with_thought_acc": 1.0,
+          "with_thought_nll": 0.0005344359417601178,
+          "swap_thought_acc": 0.9,
+          "swap_thought_nll": 0.4298454331854979,
+          "random_thought_acc": 0.825,
+          "random_thought_nll": 0.731311238805453,
+          "delta_acc_vs_nothought": 0.05,
+          "delta_nll_vs_nothought": 0.14839683911801937,
+          "delta_nll_swap": 0.4293109972437378
+        },
+        "pointer_d2": {
+          "n": 120,
+          "no_thought_acc": 0.7333333333333333,
+          "no_thought_nll": 1.015208085378011,
+          "with_thought_acc": 0.975,
+          "with_thought_nll": 0.09799178501125425,
+          "swap_thought_acc": 0.6916666666666667,
+          "swap_thought_nll": 1.3065043290456135,
+          "random_thought_acc": 0.675,
+          "random_thought_nll": 1.1017513275146484,
+          "delta_acc_vs_nothought": 0.24166666666666667,
+          "delta_nll_vs_nothought": 0.9172163003667568,
+          "delta_nll_swap": 1.2085125440343594
+        },
+        "pointer_d3": {
+          "n": 120,
+          "no_thought_acc": 0.45,
+          "no_thought_nll": 2.277815302213033,
+          "with_thought_acc": 0.7083333333333334,
+          "with_thought_nll": 1.1769660025835038,
+          "swap_thought_acc": 0.425,
+          "swap_thought_nll": 2.4783618132273357,
+          "random_thought_acc": 0.35833333333333334,
+          "random_thought_nll": 2.341800832748413,
+          "delta_acc_vs_nothought": 0.25833333333333336,
+          "delta_nll_vs_nothought": 1.1008492996295294,
+          "delta_nll_swap": 1.301395810643832
+        }
+      },
+      "sample_thoughts": {
+        "arith_2step": [
+          " Begin by thinking (i) modulo modulo 7 and (ii) modulo 100 at",
+          " Begin by thinking (i) modulo modulo 7 and (ii) modulo 100 at",
+          " Begin by thinking (i) modulo modulo 7 and (ii) modulo 100 at"
+        ],
+        "cloze_control": [
+          " Begin by typing your answer here and press Feed. Then you will fill in the blanks with: Paris",
+          " Begin by typing your answer here: The capital of Japan is Tokyo.<|endoftext|>Human: If $x",
+          " Try to answer this question if possible (otherwise reply \u201cunanswerable\u201d) What is the capital of"
+        ],
+        "pointer_d0": [
+          " Begin by thinking (i) v11 = 2, v7 = 8, v",
+          " Begin by thinking (i) v13 = 2, v8 = 7, v",
+          " Begin by thinking (i) v12 = v12, v11 = 7"
+        ],
+        "pointer_d1": [
+          " Begin by thinking (i) v1 = v4, v4 = 4, v1",
+          " Begin by thinking (i) v12 = v8, v8 = 3, v",
+          " Begin by thinking (i) v5 = v12, v12 = 3,"
+        ],
+        "pointer_d2": [
+          " Begin by thinking (i) v1 = v12, v12 = 6,",
+          " Begin by thinking (i) v2 = v15, v15 = v0,",
+          " Begin by thinking (i) v3 = v14, v14 = v0,"
+        ],
+        "pointer_d3": [
+          " Begin by thinking (i) v2 = v10, v10 = v7,",
+          " Begin by thinking (i) v6 = v10, v10 = v11",
+          " Begin by thinking (i) v4 = v7, v7 = v10, v"
+        ]
+      }
+    }
+  },
+  "mcnemar_bonf12": {
+    "zs_prepend_vs_inline_think_all": {
+      "n": 650,
+      "acc_a": 0.44153846153846155,
+      "acc_b": 0.09692307692307692,
+      "diff_pp": 34.46153846153846,
+      "a1_b0": 249,
+      "a0_b1": 25,
+      "p_raw": 1.3400094390536145e-47,
+      "p_bonf12": 1.6080113268643375e-46
+    },
+    "zs_prepend_vs_inline_notes_all": {
+      "n": 650,
+      "acc_a": 0.48615384615384616,
+      "acc_b": 0.08,
+      "diff_pp": 40.61538461538461,
+      "a1_b0": 277,
+      "a0_b1": 13,
+      "p_raw": 1.3225590599573388e-65,
+      "p_bonf12": 1.5870708719488067e-64
+    },
+    "zs_prepend_notes_vs_nothought_hard": {
+      "n": 360,
+      "acc_a": 0.33611111111111114,
+      "acc_b": 0.3138888888888889,
+      "diff_pp": 2.2222222222222223,
+      "a1_b0": 37,
+      "a0_b1": 29,
+      "p_raw": 0.3890524605477989,
+      "p_bonf12": 1.0
+    },
+    "zs_prepend_vs_inline_think_cloze": {
+      "n": 50,
+      "acc_a": 0.56,
+      "acc_b": 0.0,
+      "diff_pp": 56.00000000000001,
+      "a1_b0": 28,
+      "a0_b1": 0,
+      "p_raw": 7.450580596923836e-09,
+      "p_bonf12": 8.940696716308604e-08
+    },
+    "rl_prepend_vs_inline_think_all": {
+      "n": 650,
+      "acc_a": 0.7984615384615384,
+      "acc_b": 0.36,
+      "diff_pp": 43.84615384615385,
+      "a1_b0": 305,
+      "a0_b1": 20,
+      "p_raw": 1.22443716686462e-66,
+      "p_bonf12": 1.469324600237544e-65
+    },
+    "rl_prepend_vs_inline_notes_all": {
+      "n": 650,
+      "acc_a": 0.7769230769230769,
+      "acc_b": 0.7461538461538462,
+      "diff_pp": 3.076923076923077,
+      "a1_b0": 65,
+      "a0_b1": 45,
+      "p_raw": 0.06956519633622853,
+      "p_bonf12": 0.8347823560347423
+    },
+    "rl_prepend_think_vs_nothought_hard": {
+      "n": 360,
+      "acc_a": 0.7333333333333333,
+      "acc_b": 0.5638888888888889,
+      "diff_pp": 16.944444444444446,
+      "a1_b0": 70,
+      "a0_b1": 9,
+      "p_raw": 7.778844062771262e-13,
+      "p_bonf12": 9.334612875325515e-12
+    },
+    "rl_prepend_notes_vs_nothought_hard": {
+      "n": 360,
+      "acc_a": 0.7361111111111112,
+      "acc_b": 0.6333333333333333,
+      "diff_pp": 10.277777777777777,
+      "a1_b0": 43,
+      "a0_b1": 6,
+      "p_raw": 5.727765284291332e-08,
+      "p_bonf12": 6.873318341149599e-07
+    },
+    "rl_prepend_notes_vs_base_nothought_hard": {
+      "n": 360,
+      "acc_a": 0.7361111111111112,
+      "acc_b": 0.3138888888888889,
+      "diff_pp": 42.22222222222222,
+      "a1_b0": 157,
+      "a0_b1": 5,
+      "p_raw": 3.085861462486237e-40,
+      "p_bonf12": 3.703033754983484e-39
+    },
+    "rl_prepend_think_vs_base_nothought_hard": {
+      "n": 360,
+      "acc_a": 0.7333333333333333,
+      "acc_b": 0.3138888888888889,
+      "diff_pp": 41.94444444444444,
+      "a1_b0": 163,
+      "a0_b1": 12,
+      "p_raw": 5.27427147424465e-35,
+      "p_bonf12": 6.32912576909358e-34
+    },
+    "rl_prepend_vs_inline_think_nothought_retention": {
+      "n": 170,
+      "acc_a": 0.8176470588235294,
+      "acc_b": 0.8,
+      "diff_pp": 1.7647058823529411,
+      "a1_b0": 5,
+      "a0_b1": 2,
+      "p_raw": 0.45312500000000006,
+      "p_bonf12": 1.0
+    },
+    "rl_prepend_notes_with_vs_swap_hard": {
+      "n": 360,
+      "acc_a": 0.7361111111111112,
+      "acc_b": 0.6111111111111112,
+      "diff_pp": 12.5,
+      "a1_b0": 47,
+      "a0_b1": 2,
+      "p_raw": 4.35562697020951e-12,
+      "p_bonf12": 5.226752364251412e-11
+    }
+  },
+  "decision": {
+    "verdict": "DIAGNOSTIC_COMPLETE",
+    "model_id": "Qwen/Qwen2.5-0.5B"
+  }
+}

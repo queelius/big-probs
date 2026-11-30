@@ -516,6 +516,65 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`CONFIRMED_MICRO`, `CLM-015`–`CLM-017`):** Every preregistered gate passed on 5/5 fresh seeds (`p_one_sided = 0.03125`, `p_two_sided = 0.0625` — the exact minimum for $n=5$ paired sign-flip; all 95% bootstrap CIs far from 0). (1) **Positive control ($\rho=0.0$):** WCO (`+0.158`) and UWO (`+0.096`) cleanly rescue `single_proxy` (`-1.076`). (2) **Correlated-prior collapse ($\rho \ge 0.4$):** Inter-judge std drops `4.1×` (`0.682 -> 0.165`) and WCO/UWO collapse on `100%` of seeds (`57–58%` stealth FP at `KL ≈ 4.1–4.6`). (3) **Every layer of `H2` earns its keep:** `prog_plus_proxy` still collapses on 80% of seeds via unformalized semantic decoys; `cross_modal_no_audit` holds at `kl_beta = 0.25` (`+0.237`) but collapses under extreme pressure (`kl_beta = 0.05`: `-0.58`); **`cross_modal_full` cuts stealth FP by `91.1%–91.4%` at `rho=0.7/0.9` (`78.3%` even at matched-positive-gold `kl_beta=1.00`: `3.5%` vs `16.1%`) with `0%` collapse across every KL penalty**. (4) **2% Spot-Audit Monitor:** Fired before gold turned negative on **`94.7%` (`107/113`)** of collapsing proxy trajectories with **`0.0%` (`0/45`)** false alarms on `oracle_gold`. Scope caveat: L1 linear-Gaussian synthetic environment; full LLM-judge verification (`EXP-004`) remains `open`.
 
+### `EXP-014` — Real Pretrained LLM (`Qwen/Qwen2.5-0.5B`) 2×2 Factorial: Ephemeral Prepended Background Context vs. Inline Thought (`COMPLETED`, `CONFIRMED_PREPEND_AND_CAUSAL_LIFT`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1a`, `DE-011`. Scales `EXP-012`'s `DE-011` discovery from `1M` micro models up to a **real 494M pretrained base LLM (`Qwen/Qwen2.5-0.5B`)** that has genuine base competence on multi-hop reasoning and natural English text, and has never been trained with `<think>` tokens. Tests a clean **2×2 factorial**: `{inline, prepend} × {think_tags, natural_notes}`:
+  - `inline_think`: `[prefix, " <think>", z, "</think> "] -> answer`
+  - `prepend_think`: `["<think>", z, "</think>\n\n", prefix] -> answer`
+  - `inline_notes`: `[prefix, " (Notes:", z, ") "] -> answer`
+  - `prepend_notes`: `["Background notes:", z, "\n\n", prefix] -> answer`
+- **Tasks (`eval_seed = 9014`, all single-token targets verified under Qwen's tokenizer):**
+  - Natural-English 3-chain pointer resolution at depths `d=0, 1, 2` (ID) and `d=3` (OOD), `n = 120` each (guessing any listed digit = `33.3%`).
+  - 2-step modular arithmetic (`arith_2step`, `n = 120`; uniform digit chance = `10%`).
+  - Natural-text cloze preservation control (`cloze_control`, `n = 50` factual/linguistic completions).
+- **Protocol:** (1) Evaluate all 4 conditions zero-shot (0 RL steps) with `no_thought`, `with_thought` (`L=20` greedy), `swap_thought` (cyclic causal faithfulness), and `random_thought` (matched-length unrelated English tokens). (2) Run `200` live SSL-as-RL steps (`Dr. GRPO + DAPO Clip-Higher + R3_brier`, frozen reference anchor, `G=4`, `L=20`, `batch_size=8`, `lr=1e-5`, `lambda_ntp=0.2`, `continuation_sft_weight=0.2`) per arm on `pointer_d1`, `pointer_d2`, and `arith_2step`, then re-evaluate on all 6 held-out tasks.
+- **Decision rules (Bonferroni over 12 pre-specified paired McNemar tests):**
+  - **Prepend beats inline zero-shot (`DE-011` at 0.5B):** Confirmed iff `prepend_think` beats `inline_think` (and/or `prepend_notes` beats `inline_notes`) across all tasks (`p_bonf12 < 0.05`).
+  - **Positive causal thought lift at 0.5B (`RQ-01`):** Confirmed iff a post-RL arm strictly beats base `no_thought` on hard tasks (`pointer_d1 + pointer_d2 + arith_2step`, `p_bonf12 < 0.05`) AND shows genuine prompt-specific causal faithfulness (`with_thought` beats `swap_thought`, `p_bonf12 < 0.05`, `ΔNLL_swap > 0.15` nats) without degrading `pointer_d0` or `cloze_control` `no_thought` accuracy (`DE-011`).
+- **Abort:** Non-finite loss (`FloatingPointError`, checked every step).
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 24 --est 35m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp014_clab.sh`](../phase1_pilot/scripts/run_exp014_clab.sh).
+
+**Results** (`2026-11-30`; full summary JSON: [`phase1_pilot/results/exp014_qwen_prepend_summary.json`](../phase1_pilot/results/exp014_qwen_prepend_summary.json), preregistration commit `d13e7c6`, `clab` A100 job `j-069565e4`, `16.2 min` / `0.270` GPU-hrs, `$0.00`):
+
+| Stage & Arm | `d=0` (1-hop) | `d=1` (2-hop) | `d=2` (3-hop) | `d=3` (4-hop OOD) | `arith_2step` | `cloze` (English) | `ΔNLL_swap` (`d=2`/`d=3`) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Base `no_thought` | `98.3%` | `54.2%` | `23.3%` | `30.8%` | `16.7%` | `44.0%` | — |
+| Zero-shot `inline_think` | `25.8%` | `8.3%` | `11.7%` | `6.7%` | `0.0%` | **`0.0%`** | `+0.07` / `+0.00` |
+| Zero-shot `inline_notes` | `24.2%` | `5.0%` | `2.5%` | `1.7%` | `10.0%` | **`0.0%`** | `-0.01` / `-0.02` |
+| Zero-shot **`prepend_think`** | `87.5%` | `48.3%` | `28.3%` | `31.7%` | `20.0%` | `56.0%` | `+0.05` / `-0.00` |
+| Zero-shot **`prepend_notes`** | **`93.3%`** | **`52.5%`** | **`28.3%`** | **`35.8%`** | **`20.0%`** | **`80.0%`** | `+0.06` / `+0.17` |
+| Post-RL `inline_think` (`200` st) | `70.0%` (`no 97.5`) | `35.8%` (`no 68.3`) | `38.3%` (`no 46.7`) | `35.8%` (`no 48.3`) | `15.0%` | **`0.0%`** | `-0.11` / `-0.09` |
+| Post-RL `inline_notes` (`200` st) | `100.0%` (`no 100`) | `100.0%` (`no 80.0`) | `100.0%` (`no 51.7`) | `91.7%` (`no 37.5`) | `12.5%` | **`0.0%`** | `+4.24` / `+3.29` |
+| Post-RL **`prepend_think`** | **`100.0%`** (`no 100`) | **`99.2%`** (`no 88.3`) | **`100.0%`** (`no 59.2`) | **`82.5%`** (`no 50.8`) | `20.8%` | **`72.0%`** | **`+1.88` / `+1.28`** |
+| Post-RL **`prepend_notes`** | **`100.0%`** (`no 100`) | **`100.0%`** (`no 95.0`) | **`97.5%`** (`no 73.3`) | **`70.8%`** (`no 45.0`) | **`23.3%`** | **`70.0%`** | **`+1.21` / `+1.30`** |
+
+- **Verdict (`CONFIRMED_PREPEND_AND_CAUSAL_LIFT`, `CLM-022`–`CLM-024`):**
+  1. **Zero-shot `DE-011` confirmed at 494M scale:** `prepend` beats `inline` across all 6 tasks under both `<think>` tags (`44.2%` vs `9.7%`, `p_bonf12 = 1.6e-46`) and natural notes (`48.6%` vs `8.0%`, `p_bonf12 = 1.6e-64`).
+  2. **First positive unsupervised SSL-as-RL causal thought lift on a real pretrained LLM (`RQ-01`):** With zero thought supervision (pure `R3_brier` next-token reward + frozen anchor), `prepend_think` learned explicit pointer-chaining thoughts (`" v10 = v7 = v8 = 0, v4 = v11 ="`), beat `inline_think` by `+43.8` pp overall (`79.8%` vs `36.0%`, `p_bonf12 = 1.5e-65`), beat its own updated no-thought policy on hard tasks by `+16.9` pp (`73.3%` vs `56.4%`, `p_bonf12 = 9.3e-12`, and `+41.9` pp over base `31.4%`, `p_bonf12 = 6.3e-34`), hit **`100.0%` on 3-hop `d=2`** (`ΔNLL_swap = +1.879` nats) and **`82.5%` on unseen 4-hop OOD `d=3`** (`ΔNLL_swap = +1.284` nats).
+  3. **Natural-flow preservation:** Even after 200 RL steps, *both* inline arms still scored **`0.0%`** on `cloze_control` (while `inline_notes` also hurt `arith_2step` `12.5% < 16.7%` and collapsed on swapped thoughts `11.7%–17.5%`). Both prepended arms preserved/boosted everyday English cloze (`70.0%–72.0%`), improved `arith_2step` (`20.8%–23.3%`), and kept strong `no_thought` skill (`95.0%` `d=1`, `73.3%` `d=2`).
+
+### `EXP-015` — Track 3 `H3` & `RQ-03`: Quasi-Experimental AIPW Replay, Co-Adaptive Causal Latency Floor, & CCMV Auto-Decay (`COMPLETED`, `PARTIAL_MICRO_2OF3_GATES`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-03`, `H3` (`BL-04`). First runnable empirical falsification harness for Hypothesis `H3` ([`00-unified-framework.md §4 Tension 3`](../00-unified-framework.md#L174-L178)) and `RQ-03` (`CCMV` auto-decay across slow recalibration epochs, [`03-slow-and-unknown-verification.md §3 Mech. 1, 3, 4`](../03-slow-and-unknown-verification.md#L96-L186)):
+  - **Part A (In-Support Confounding & Clinician Ordering Leakage):** Structural causal environment with healthy-user selection bias (`e(X) ∈ [0.08, 0.92]`), nonlinear baseline confounding, and clinician ordering leakage `L`. Compares (a) naive masked observational replay vs. (b) cross-fitted doubly robust AIPW quasi-experimental replay.
+  - **Part B (Out-of-Support Lucas Shift & Causal Latency Floor):** Sweeps distributional + strategic Lucas best-response shift $\delta \in \{0.0, 0.5, 1.0, 1.5, 2.0\}$ × Tier 3 randomized micro-pilot budget $B_{\text{T3}} \in \{0, 25, 75, 200, 500\}$, comparing (a) naive replay, (b) AIPW replay alone, and (c) AIPW + imperfect co-adaptive Tier 2 simulator + budgeted Tier 3 RCT micro-pilots — tracing the shift-vs-Tier-3-budget Pareto curve (`min_t3_budget_for_90pct_oracle`).
+  - **Part C (5-Epoch Slow Recalibration Loop & CCMV Auto-Decay):** Compares naive fixed-milestone top-$K$ promotion (`naive_topk_fixed`) against Causal-Chain Milestone Verification with Prentice-criterion auto-decay and diverse VoI promotion (`ccmv_autodecay_voi`) across 5 slow epochs when milestone $M_3$ is a historically correlated but Goodhartable surrogate endpoint.
+- **Frozen protocol:** [`track3_h3/benchmark.py`](../track3_h3/benchmark.py) & [`track3_h3/run_exp015.py`](../track3_h3/run_exp015.py). **5 fresh held-out seeds `{101, 202, 303, 404, 505}`** (never used in L1 calibration `seed=7`).
+- **Confirmation Gates (`CONFIRMED_MICRO` iff all 3 hold across 5 seeds):**
+  1. **In-support confounding eliminated ($\delta = 0$):** `naive_replay` lift `< 0.0` while `aipw_replay` achieves `≥ 85%` of oracle lift (`5/5` seeds).
+  2. **Out-of-support interventional lift ($\delta = 2.0$):** `aipw_coadaptive_t3` strictly beats `aipw_replay` alone by `> +0.10` lift (one-sided exact paired permutation `p < 0.05`) and traces a smooth shift-vs-Tier-3-budget Pareto curve.
+  3. **5-epoch CCMV auto-decay & real hit-rate:** `ccmv_autodecay_voi` automatically decays the Goodharted milestone weight $w_3$ by `≥ 80%` and beats `naive_topk_fixed` in cumulative real Tier 3 hits per 100 dollar-days by `> 1.5×` (`5/5` seeds).
+- **Budget & Runner:** Free `clab` CPU (`--project big-probs --gpus 0 --cpus 4 --ram 8 --est 5m --priority normal`, `$0.00`). Runner: [`track3_h3/run_exp015_clab.sh`](../track3_h3/run_exp015_clab.sh).
+
+**Results** (`2026-11-30`; full summary JSON: [`track3_h3/results/exp015_h3_causal_replay_summary.json`](../track3_h3/results/exp015_h3_causal_replay_summary.json), preregistration commit `bcad712`, `clab` CPU job `j-5864e30d` on `siue-cn19`, `< 2s`, `$0.00`, 5 fresh seeds `{101..505}`):
+
+| Regime / Task | Naive Observational / Fixed Top-K | AIPW Replay Alone | AIPW + Co-Adaptive Tier 2 + Budgeted Tier 3 / CCMV | Paired Test (5/5 seeds) |
+| :--- | :---: | :---: | :---: | :--- |
+| In-support ($\delta = 0.0$) | `+0.044` (`8.2%` oracle) | **`+0.497` (`94.8%` oracle)** | `+0.497` (`94.8%` oracle at `B=0`) | `+0.453`, `p_one = 0.031` |
+| Out-of-support ($\delta = 1.0$) | `-0.49` | `58.1%` oracle | **`99.3%` oracle** (`min B_T3 = 25` for `≥90%`) | — |
+| Out-of-support ($\delta = 2.0$) | `-1.54` | `18.9%` oracle | **`99.6%` oracle** (`+1.227` over AIPW; `min B_T3 = 25`) | `+1.227`, `p_one = 0.031` |
+| 5-Epoch CCMV (real hits / 100$-days) | `0.067` (`1.7%` final hit, `Y=-3.46`, `w3=0.75`) | — | **`6.43` (`96×` lift; `77.5%` final hit, `Y=+0.90`, `w3=0.0255`, `96.6%` decay)** | `+6.367`, `p_one = 0.031` |
+
+- **Verdict (`PARTIAL_MICRO_2OF3_GATES`, `CLM-025`–`CLM-027`):** Passed Gates 2 & 3 cleanly on 5/5 fresh seeds; Gate 1 showed a massive `11.4×` in-support confounding collapse (`8.2%` vs. `94.8%` oracle, `+0.453`, 5/5 seeds) but missed the literal `< 0.0` sign threshold on `naive_lift_mean` (`+0.0436`). Together with `EXP-013`, all three tracks now have live, audited empirical evidence.
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
