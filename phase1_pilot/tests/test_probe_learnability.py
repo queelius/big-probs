@@ -415,3 +415,68 @@ def test_seed_flag_and_multihop_ans_key_encoding(tmp_path, monkeypatch):
         "eval_id|pointer_chain|d0", "eval_id|pointer_chain|d1",
         "eval_id|pointer_chain|d2", "eval_ood|pointer_chain|d3",
     }
+
+
+@pytest.mark.parametrize("variant", ["ntp", "pause", "continuous_latent"])
+def test_probe_eval_logits_match_training_forward_parity_under_1e4(variant):
+    """DE-003 invariant: `_forward_prompt_last_logits` matches training forward at `prompt_len - 1`."""
+    from phase1_pilot.config import ModelConfig
+    from phase1_pilot.models import build_model
+
+    torch.manual_seed(7)
+    tok = PilotTokenizer()
+    model = build_model(
+        ModelConfig.preset("micro-small", vocab_size=tok.vocab_size, max_seq_len=probe.MAX_SEQ_LEN,
+                           variant=variant, n_pause_tokens=4, n_latent_steps=4),
+        pause_token_id=tok.pause_id,
+    )
+    model.eval()
+    rows = probe.pointer_binding_rows(5, (0, 1), seed=19)
+    samples = probe._single_query(rows, tok, kv_format="equals", query_format="ans_key")
+    with torch.no_grad():
+        for s in samples:
+            full = torch.tensor([s.input_ids], dtype=torch.long)
+            if variant == "ntp":
+                train_logits = model(full).logits[0, s.prompt_len - 1].float()
+            else:
+                train_logits = model(full, prompt_lens=[s.prompt_len]).logits[0, s.prompt_len - 1].float()
+            eval_logits = probe._forward_prompt_last_logits(model, s.input_ids[: s.prompt_len], torch.device("cpu"))
+            max_diff = float((train_logits - eval_logits).abs().max())
+            assert max_diff < 1e-4, f"{variant} train/eval logit skew: {max_diff}"
+
+
+def test_init_checkpoint_transfers_ntp_backbone_strictly_into_wrappers_and_end_to_end(tmp_path, monkeypatch):
+    from phase1_pilot.config import ModelConfig
+    from phase1_pilot.models import build_model
+
+    monkeypatch.setattr(probe, "N_TRAIN", 64)
+    b1_out = tmp_path / "b1.json"
+    probe.main([
+        "--tasks", "pointer", "--train-depths", "0", "--ood-depths", "1",
+        "--queries-per-row", "1", "--query-format", "ans_key", "--holdout", "bindings",
+        "--eval-seed", "9004", "--lr", "0.001", "--steps", "2", "--threads", "1",
+        "--output", str(b1_out),
+    ])
+    ckpt = str(b1_out) + ".d/checkpoint.pt"
+    b1_state = torch.load(ckpt, map_location="cpu", weights_only=True)["model_state_dict"]
+
+    tok = PilotTokenizer()
+    for variant in ("pause", "continuous_latent"):
+        w = build_model(
+            ModelConfig.preset("micro-small", vocab_size=tok.vocab_size, max_seq_len=probe.MAX_SEQ_LEN, variant=variant),
+            pause_token_id=tok.pause_id,
+        )
+        probe._load_init_checkpoint(w, ckpt)
+        for k, v in b1_state.items():
+            assert torch.equal(w.base_lm.state_dict()[k], v)
+
+    # End-to-end warm-start run of pause variant on d=0,1
+    b3_out = tmp_path / "b3.json"
+    rep = probe.main([
+        "--tasks", "pointer", "--variant", "pause", "--train-depths", "0,1", "--ood-depths", "2",
+        "--queries-per-row", "1", "--query-format", "ans_key", "--holdout", "bindings",
+        "--eval-seed", "9004", "--init-checkpoint", ckpt, "--lr", "0.001", "--steps", "2",
+        "--threads", "1", "--output", str(b3_out),
+    ])
+    assert rep["config"]["variant"] == "pause" and rep["multiquery"] == {}
+    assert set(rep["cells"]) == {"eval_id|pointer_chain|d0", "eval_id|pointer_chain|d1", "eval_ood|pointer_chain|d2"}

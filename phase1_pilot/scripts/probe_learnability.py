@@ -25,6 +25,7 @@ Pointer runs also report `key_swap`: each chain head of fixed bindings is querie
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 import math
 import random
@@ -278,6 +279,27 @@ def _pointer_prompt(eqs: list[str], query: str) -> str:
     return f"Ptr: {'; '.join(eqs)}; Query: {query}<ans>"
 
 
+def _forward_prompt_last_logits(model: torch.nn.Module, prompt_ids: list[int], device: torch.device) -> torch.Tensor:
+    """Next-token logits at the end of a prompt, matching training pause/latent insertion (`DE-003`)."""
+    inp = torch.tensor([prompt_ids], dtype=torch.long, device=device)
+    unwrapped = model.module if hasattr(model, "module") else model
+    params = inspect.signature(unwrapped.forward).parameters
+    kwargs: dict[str, Any] = {}
+    if "prompt_lens" in params:
+        kwargs["prompt_lens"] = [len(prompt_ids)]
+    return model(inp, **kwargs).logits[0, -1].float().cpu()
+
+
+def _load_init_checkpoint(model: torch.nn.Module, checkpoint_path: str) -> None:
+    """Strictly load weights from a checkpoint (supporting `ntp` -> wrapper `base_lm` warm-start)."""
+    state = torch.load(checkpoint_path, map_location="cpu", weights_only=True)["model_state_dict"]
+    has_base_prefix = any(k.startswith("base_lm.") for k in state)
+    if hasattr(model, "base_lm") and not has_base_prefix:
+        model.base_lm.load_state_dict(state, strict=True)
+    else:
+        model.load_state_dict(state, strict=True)
+
+
 @torch.no_grad()
 def key_swap_probe(
     model: torch.nn.Module, tok: PilotTokenizer, depth: int, n: int = 200, seed: int = 777,
@@ -304,7 +326,7 @@ def key_swap_probe(
         preds = []
         for head, target in zip(heads, cand):
             ids = [tok.bos_id] + _encode_pointer_prompt(eqs, head, tok, kv_format, query_format)
-            probs = torch.softmax(model(torch.tensor([ids], device=device)).logits[0, -1].float(), -1).cpu()
+            probs = torch.softmax(_forward_prompt_last_logits(model, ids, device), -1)
             mass += float(probs[cand].sum())
             p_right += float(probs[target])
             preds.append(int(probs.argmax()))
@@ -327,7 +349,7 @@ def score_cell_hits(model: torch.nn.Module, samples: list[TokenizedSample]) -> t
     hits: list[int] = []
     nll = 0.0
     for s in samples:
-        logits = model(torch.tensor([s.input_ids[: s.prompt_len]], device=device)).logits[0, -1].float().cpu()
+        logits = _forward_prompt_last_logits(model, s.input_ids[: s.prompt_len], device)
         hits.append(int(int(logits.argmax()) == s.target_ids[0]))
         nll -= float(torch.log_softmax(logits, -1)[s.target_ids[0]])
     return hits, nll
@@ -459,16 +481,20 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         collate = partial(answer_only_collate if args.answer_only else collate_batch, pad_id=tok.pad_id)
         train_loader = DataLoader(TokenizedDataset(train), batch_size=32, shuffle=True, collate_fn=collate)
         val_loader = DataLoader(TokenizedDataset(val), batch_size=64, collate_fn=collate)
-    model = build_model(ModelConfig.preset(args.preset, vocab_size=tok.vocab_size, max_seq_len=MAX_SEQ_LEN, variant="ntp"))
+    model = build_model(ModelConfig.preset(
+        args.preset, vocab_size=tok.vocab_size, max_seq_len=MAX_SEQ_LEN, variant=args.variant,
+        n_pause_tokens=args.n_pause_tokens, n_latent_steps=args.n_latent_steps,
+    ), pause_token_id=tok.pause_id)
 
     lr = LR[args.preset] if args.lr is None else args.lr
     t0 = time.perf_counter()
     if args.eval_checkpoint:
-        state = torch.load(args.eval_checkpoint, map_location="cpu", weights_only=True)["model_state_dict"]
-        model.load_state_dict(state)  # strict: a preset mismatch raises
+        _load_init_checkpoint(model, args.eval_checkpoint)
         model.to(resolve_device(args.device))
         res = {"final_train_loss": None, "final_val_loss": None, "history": []}
     else:
+        if args.init_checkpoint:
+            _load_init_checkpoint(model, args.init_checkpoint)
         def abort_on_non_finite(step: int, record: dict[str, Any]) -> None:
             if not math.isfinite(record["train_loss"]):
                 raise FloatingPointError(f"non-finite train loss {record['train_loss']} at step {step}")
@@ -502,10 +528,13 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
              for d in (*args.train_depths, *args.ood_depths)}
             if args.tasks == "pointer" else {}
         )
-        multiquery = {
-            key: {"n": len(rows), **multiquery_accuracy(model, rows, pad_id=tok.pad_id)}
-            for key, rows in sorted(extra.get("multiquery_rows", {}).items())
-        }
+        multiquery = (
+            {
+                key: {"n": len(rows), **multiquery_accuracy(model, rows, pad_id=tok.pad_id)}
+                for key, rows in sorted(extra.get("multiquery_rows", {}).items())
+            }
+            if args.variant == "ntp" else {}
+        )
     return {
         "config": {**vars(args), "n_train": N_TRAIN, "lr": lr, "batch_size": 32},
         "train_seconds": train_seconds,
@@ -524,6 +553,12 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--tasks", choices=("stratified", "pointer"), default="stratified")
     p.add_argument("--preset", choices=tuple(LR), default="micro-small")
+    p.add_argument("--variant", choices=("ntp", "pause", "continuous_latent"), default="ntp",
+                   help="model architecture variant (ntp=B1/B2, pause=B3, continuous_latent=B4)")
+    p.add_argument("--n-pause-tokens", type=int, default=4, help="number of pause tokens when --variant pause")
+    p.add_argument("--n-latent-steps", type=int, default=4, help="number of continuous latent steps when --variant continuous_latent")
+    p.add_argument("--init-checkpoint", default=None,
+                   help="warm-start weights from a saved checkpoint (strict load; supports ntp -> wrapper base_lm)")
     p.add_argument("--train-depths", type=lambda s: tuple(int(x) for x in s.split(",")), default=(2, 4))
     p.add_argument("--ood-depths", type=lambda s: tuple(int(x) for x in s.split(",")), default=(6, 8))
     p.add_argument("--answer-only", action="store_true")
@@ -567,6 +602,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         p.error("--kv-format and --query-format non-defaults require --tasks pointer --holdout bindings")
     if args.answer_history != "gold" and (args.tasks != "pointer" or args.queries_per_row <= 1):
         p.error("--answer-history masked requires --tasks pointer --queries-per-row > 1")
+    if args.variant != "ntp" and args.queries_per_row > 1:
+        p.error("--variant pause/continuous_latent inserts one latent/pause block per row and requires --queries-per-row 1")
     return args
 
 

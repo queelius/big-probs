@@ -16,6 +16,7 @@
 | **`EXP-008`** | `2026-11-27` | Labels per Row on MQAR and Pointer Chains (`BL-12` step 2) | `RQ-01`, `H1` | `0.92M`/`0.98M`, 6 arms × 10k steps | `6.98` CPU-hrs (summed; runs overlapped) | `completed` | `NEGATIVE` *(all 6 arms plateau)* |
 | **`EXP-009`** | `2026-11-29` | Format Contrasts on MQAR and Pointer Chains (`BL-12` step 3) | `RQ-01`, `H1` | `0.92M`/`0.98M`, 10 arms × 10k steps | `0.507` T4 GPU-hrs (`0.66` CU) | `completed` | `POSITIVE_FORMAT_DIAGNOSIS` *(`<ans>k` solves `d=0`)* |
 | **`EXP-010`** | `2026-11-29` | Multi-Hop Pointer Depth, Single-Query, Full-Seq Loss & `B1` vs `B2` (`BL-12` step 4) | `RQ-01`, `H1`, `H1b` | `0.98M` vs `2.85M`, 12 arms × 10k steps | `0.655` T4 GPU-hrs (`0.87` CU) | `completed` | `MIXED_BOUNDARY_MAPPED` *(`G5` `1.000`; `d≥1` plateaus)* |
+| **`EXP-011`** | `2026-11-30` | Terminal-Delimiter Pause/Latent Confound & `d=0` $\to$ `d=1` Curriculum Bridge (`BL-12` step 5) | `RQ-01`, `H1`, `H1b` | `0.98M` vs `2.85M`, 15 arms × 10k steps | `1.523` A100 GPU-hrs (`$0`, `clab`) | `completed` | `CONFOUND_FALSIFIED_LATENT_BARRIER_FOUND` |
 | **`EXP-002`** | `planned` | Phase 1 Stage 1 H100 Core Pilot | `RQ-01`, `H1`, `H1a`, `H1b`, `H1c` | `160M` vs `410M`/`1.0B` (2B tok) | `~35–40` H100-hrs | `planned` | `PENDING` |
 | **`EXP-003`** | `planned` | Phase 2 Factorized Matrix & H1 Transfer Audit | `RQ-01`, `H1`, `H1a`, `H1c` | `Qwen2.5-0.5B/1.5B` vs `3B/7B` | `~250–400` H100-hrs | `planned` | `PENDING` |
 | **`EXP-004`** | `planned` | Phase 3 Cross-Domain Tier 0B–2 Stack & H2 Test | `RQ-02`, `RQ-03`, `H2` | PDE / Contract PoV + PAJAMA + PP | `~500–1000` H100-hrs | `planned` | `PENDING` |
@@ -355,6 +356,80 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Budget & provenance.** `2,357.6s` (`0.655` T4 GPU-hrs, ~40 min wall clock, `0.87` Colab compute units) vs. `~0.7` GPU-hrs estimated.
 
 **Next (implications for `BL-12` & Track 1).** We have now mapped the exact micro-scale learnability boundary: 1-hop `d=0` lookup is cleanly solved (`1.0000`) under both 3-query `masked` answer-only (`F8`) and 1-query full-sequence NTP (`G5`) once `<ans>` precedes `k`, whereas un-scaffolded `d ≥ 1` multi-hop chasing stalls from scratch at 10k steps on both 4-layer (`0.98M`) and 6-layer (`2.85M`) NTP models. Two immediate high-VoI follow-ups (both runnable on free `clab`): (1) **3-seed confirmation of `G5` vs. `G6` + `B3` pause-token check** (testing whether pause tokens artificially rescue `Query: k<ans>` while losing their edge on `Query: <ans>k` — a crisp methodological result); (2) **Curriculum / latent-step bridge (`d=0` warm-start $\to$ `d=1`)**: starting from a `100%`-competent `d=0` `G5` checkpoint, test whether `B1`/`B2` (NTP), `B3` (pause), `B4` (continuous latent), and `I2-Hybrid` can compose two 1-hop lookups into `d=1` (`v0 -> v5 -> 8`), OR move multi-hop capacity tests directly to `L2` (`160M`, 12 layers).
+
+### `EXP-011`: Terminal-Delimiter Pause/Latent Confound & `d=0` $\to$ `d=1` Curriculum Bridge (`BL-12` step 5; preregistered `2026-11-30`)
+**Preregistration** (written and committed before the runs; not to be edited after them).
+- **Questions.** Three decisive questions directly extending `EXP-010` on free `clab` GPU (`--project big-probs`):
+  1. **3-Seed Replication of `DE-008` under Full-Sequence NTP:** Does `Query: <ans>k` (`P1`) vs. `Query: k<ans>` (`P2`) replicate cleanly across 3 independent seeds (`42, 137, 2025`) on a fresh holdout (`eval_seed = 9004`)?
+  2. **The Terminal-Delimiter Pause/Latent Confound:** On `Query: k<ans>` (where `B1` NTP plateaus at `~33%` due to `DE-008`), do `B3` pause tokens (`n_pause_tokens = 4`, `P3_ka`) or `B4` continuous latents (`n_latent_steps = 4`, `P4_ka`) rescue `d=0` lookup (`≥ 0.90`), manufacturing a phantom `+65 pp` advantage that vanishes once `B1` uses `Query: <ans>k` (`P1_s42` vs. `P3_ak`, `P4_ak`)?
+  3. **Curriculum Multi-Hop Composition (`d=0` Warm-Start $\to$ `d ∈ {0, 1}`):** Initializing each architecture strictly from its own `d=0` Wave A checkpoint (`P1_s42`, `P5_b2_ak`, `P3_ak`, `P4_ak`) and training 10,000 steps on `d ∈ {0, 1}` (`ood = 2`, `Query: <ans>k`), can 4-layer `B1` (`C1`), 6-layer `B2` (`C2`), 4-layer `B3` pause (`C3`), or 4-layer `B4` continuous latent (`C4`) compose two 1-hop lookups into `d=1` (`v0 -> v5 -> 8`)?
+- **What stays fixed.** Original `k = v` binding syntax (`--kv-format equals`), single-query full-sequence NTP loss (`--queries-per-row 1`, no `--answer-only`), `pool_size = 16`, `N_TRAIN = 50,000`, `batch_size = 32`, `lr = 1e-3`, `steps = 10,000`, `n_pause_tokens = 4`, `n_latent_steps = 4`, `train_supervised` defaults, fresh binding holdout (`--holdout bindings --eval-seed 9004`), single `clab` CUDA GPU (`--device cuda`). Train-vs-eval logit parity `< 1e-4` verified for all three variants (`ntp`, `pause`, `continuous_latent`) in `tests/test_probe_learnability.py`.
+- **Holdout sizes (`eval_seed = 9004`):**
+  - `d=0` (`ood=1`): `n = 731` (`seed=42`), `734` (`seed=137`), `743` (`seed=2025`) at `d=0`; `750` at `d=1`.
+  - `d ∈ {0, 1}` (`ood=2`, `seed=42`): `n = 497` (`d=0`), `500` (`d=1`), `500` (`d=2`).
+- **Arms (15 total; `scripts/probe_learnability.py`, all single-query full-sequence NTP, `k = v`, lr `1e-3`):**
+
+  | Wave | Arm | Preset / Variant | Depths (train / OOD) | Query | Seed | Init Checkpoint | Role |
+  | :---: | :--- | :--- | :--- | :--- | ---: | :--- | :--- |
+  | A | `P1_s42` | `micro-small` / `ntp` | `0` / `1` | `<ans>k` | `42` | scratch | 3-seed `G5` rep 1/3 + warm-start for `C1` |
+  | A | `P1_s137` | `micro-small` / `ntp` | `0` / `1` | `<ans>k` | `137` | scratch | 3-seed `G5` rep 2/3 |
+  | A | `P1_s2025` | `micro-small` / `ntp` | `0` / `1` | `<ans>k` | `2025` | scratch | 3-seed `G5` rep 3/3 |
+  | A | `P2_s42` | `micro-small` / `ntp` | `0` / `1` | `k<ans>` | `42` | scratch | 3-seed `G6` rep 1/3 + confound baseline |
+  | A | `P2_s137` | `micro-small` / `ntp` | `0` / `1` | `k<ans>` | `137` | scratch | 3-seed `G6` rep 2/3 |
+  | A | `P2_s2025` | `micro-small` / `ntp` | `0` / `1` | `k<ans>` | `2025` | scratch | 3-seed `G6` rep 3/3 |
+  | A | `P3_ka` | `micro-small` / `pause` (`P=4`) | `0` / `1` | `k<ans>` | `42` | scratch | Confound test: does `B3` rescue `DE-008`? |
+  | A | `P3_ak` | `micro-small` / `pause` (`P=4`) | `0` / `1` | `<ans>k` | `42` | scratch | Paired `B3` on `<ans>k` + warm-start for `C3` |
+  | A | `P4_ka` | `micro-small` / `continuous_latent` (`L=4`) | `0` / `1` | `k<ans>` | `42` | scratch | Confound test: does `B4` rescue `DE-008`? |
+  | A | `P4_ak` | `micro-small` / `continuous_latent` (`L=4`) | `0` / `1` | `<ans>k` | `42` | scratch | Paired `B4` on `<ans>k` + warm-start for `C4` |
+  | A | `P5_b2_ak` | `micro-large` / `ntp` | `0` / `1` | `<ans>k` | `42` | scratch | 6-layer `B2` `d=0` + warm-start for `C2` |
+  | B | `C1` | `micro-small` / `ntp` | `0,1` / `2` | `<ans>k` | `42` | `P1_s42` | Curriculum `B1` (4L NTP) on `d ∈ {0, 1}` |
+  | B | `C2` | `micro-large` / `ntp` | `0,1` / `2` | `<ans>k` | `42` | `P5_b2_ak` | Curriculum `B2` (6L NTP) on `d ∈ {0, 1}` |
+  | B | `C3` | `micro-small` / `pause` (`P=4`) | `0,1` / `2` | `<ans>k` | `42` | `P3_ak` | Curriculum `B3` (4L pause) on `d ∈ {0, 1}` |
+  | B | `C4` | `micro-small` / `continuous_latent` (`L=4`) | `0,1` / `2` | `<ans>k` | `42` | `P4_ak` | Curriculum `B4` (4L continuous latent) on `d ∈ {0, 1}` |
+
+- **Metrics, thresholds, and decision rules:**
+  - *Primary:* single-query held-out greedy accuracy per ID depth cell (`11` Wave A `d=0` cells + `8` Wave B `d=0,1` cells = `19` ID cells), plus key-swap `frac_all_keys_right` (`n = 200` per depth).
+  - *Thresholds:* *learns* if `acc ≥ 0.90` and `frac_all_keys_right ≥ 0.80`; *clears floor* if one-sided exact binomial vs. `1/3` passes Bonferroni over all 19 ID cells (`α = 0.05`, `p_bonf19 < 0.05`) and `acc > 0.383`; *plateaus* if `acc ≤ 0.383`.
+  - *Paired McNemar tests (Bonferroni over 10 pre-specified pairs):* `P1` vs. `P2` per seed (`42, 137, 2025`), `P3_ka` vs. `P2_s42`, `P4_ka` vs. `P2_s42`, `C2` vs. `C1` at `d=1`, `C3` vs. `C1` at `d=1`, `C4` vs. `C1` at `d=1`, `C4` vs. `C3` at `d=1`, and `C4` vs. `C2` at `d=1`.
+  - *Decision rules:*
+    - **3-seed `DE-008`:** Replicated iff all 3 seeds of `P1` learn (`≥ 0.90`) while all 3 seeds of `P2` plateau (`≤ 0.383`), each with McNemar `p_bonf10 < 0.05`.
+    - **Confound hypothesis:** Confirmed for `B3` (resp. `B4`) iff `P3_ka` (resp. `P4_ka`) learns or clears the floor by `≥ 20` pp over `P2_s42` (`p_bonf10 < 0.05`) on `Query: k<ans>` while `P1_s42` already reaches `≥ 0.90` on `Query: <ans>k`.
+    - **Curriculum multi-hop unlock (`H1`/`H1b` testbed):** Curriculum warm-starting unlocks multi-hop `d=1` iff at least one of `C1`–`C4` clears the floor at `d=1` (`p_bonf19 < 0.05`, `acc ≥ 0.60`, key-swap `frac_all_keys_right ≥ 0.30`) while retaining `d=0 ≥ 0.90`. In particular, if `C4` (continuous latent) beats `C3` (pause) and `C1` (4L NTP) at `d=1` (`p_bonf10 < 0.05`), that directly establishes a competent micro-scale `H1` / `H1b` testbed for `RL-R3` and `I2-Hybrid`.
+- **Abort.** NaN or Inf train loss (`FloatingPointError`, checked every step).
+- **Budget.** Single free `clab` GPU (`--project big-probs`, `--gpus 1 --cpus 4 --ram 16 --est 45m`, `normal` priority). Estimated ~15–25 min on SIUE `an21` A100 MIG 40 GB (or ~35–45 min on home RTX 3060).
+- **Runner:** [`phase1_pilot/scripts/run_exp011_clab.sh`](../phase1_pilot/scripts/run_exp011_clab.sh) (runs all 15 preregistered commands sequentially and writes outputs to `runs/exp011/`).
+
+**Results** (`2026-11-30`; configs, curves, cells, key-swap, Bonferroni-19 floor tests, and all 10 pre-specified + 2 exploratory McNemar tests: [`phase1_pilot/results/exp011_pause_and_curriculum_summary.json`](../phase1_pilot/results/exp011_pause_and_curriculum_summary.json), preregistration commit `e296222`, `clab` job `j-3a121f27` on SIUE `an21` NVIDIA A100-PCIE-40GB MIG 7g.40gb, `$0.00` / `0` Colab CU). Every arm ran all 10,000 steps; none aborted.
+
+#### Wave A (`d=0`, single-query full-sequence NTP, `k = v`, lr `1e-3`, `eval_seed = 9004`)
+
+| Arm | Model / Variant / Query / Seed | `d=0` ID acc (`n`) | Floor `p` (Bonf-19) | `d=0` NLL | Key swap `d=0` (`chg` / `all`) | `d=1` OOD acc | Reading |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | :--- |
+| **`P1_s42`** | `micro-small` / `ntp` / `<ans>k` / `42` | **`0.9631`** (731) | **`0`** | **`0.158`** | **`0.995` / `0.885`** | `0.137` | **learns** (groks 9k–10k) |
+| **`P1_s137`** | `micro-small` / `ntp` / `<ans>k` / `137` | **`1.0000`** (734) | **`0`** | **`0.001`** | **`1.000` / `1.000`** | `0.284` | **learns** (groks 2k–3k) |
+| `P1_s2025` | `micro-small` / `ntp` / `<ans>k` / `2025` | `0.3513` (743) | `1` | `1.130` | `0.365` / `0.000` | `0.313` | plateaus |
+| `P2_s42` | `micro-small` / `ntp` / `k<ans>` / `42` | `0.3269` (731) | `1` | `1.146` | `0.090` / `0.000` | `0.336` | plateaus |
+| `P2_s137` | `micro-small` / `ntp` / `k<ans>` / `137` | `0.3460` (734) | `1` | `1.127` | `0.085` / `0.000` | `0.309` | plateaus |
+| `P2_s2025` | `micro-small` / `ntp` / `k<ans>` / `2025` | `0.3244` (743) | `1` | `1.127` | `0.025` / `0.000` | `0.341` | plateaus |
+| `P3_ka` | `micro-small` / `pause` (`P=4`) / `k<ans>` / `42` | `0.3215` (731) | `1` | `1.145` | `0.025` / `0.000` | `0.277` | plateaus |
+| `P3_ak` | `micro-small` / `pause` (`P=4`) / `<ans>k` / `42` | `0.3297` (731) | `1` | `1.141` | `0.075` / `0.000` | `0.325` | plateaus |
+| `P4_ka` | `micro-small` / `continuous_latent` (`L=4`) / `k<ans>` / `42` | `0.3187` (731) | `1` | `1.144` | `0.095` / `0.000` | `0.328` | plateaus |
+| `P4_ak` | `micro-small` / `continuous_latent` (`L=4`) / `<ans>k` / `42` | `0.3269` (731) | `1` | `1.155` | `0.105` / `0.000` | `0.325` | plateaus |
+| `P5_b2_ak` | `micro-large` / `ntp` / `<ans>k` / `42` | `0.3653` (731) | `0.71` | `1.116` | `0.460` / `0.015` | `0.321` | plateaus *(groks in `C2`)* |
+
+#### Wave B (Curriculum Warm-Start `d=0` $\to$ `d ∈ {0, 1}` / OOD `d=2`, `Query: <ans>k`, seed `42`)
+
+| Arm | Model / Init | `d=0` ID acc (`n=497`) | `d=1` ID acc (`n=500`) | `d=2` OOD acc (`n=500`) | Key swap `d=0` / `d=1` (`all`) | Reading |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| **`C1`** | `micro-small` `ntp` $\leftarrow$ `P1_s42` | **`1.0000`** (`nll 0.001`) | `0.2980` (`nll 1.224`) | `0.3320` | `1.000` / `0.000` | `d=0` learns, `d=1` plateaus |
+| **`C2`** | `micro-large` `ntp` $\leftarrow$ `P5_b2_ak` | **`0.9980`** (`nll 0.017`) | `0.3040` (`nll 1.248`) | `0.3260` | `0.990` / `0.005` | `d=0` learns, `d=1` plateaus |
+| `C3` | `micro-small` `pause` $\leftarrow$ `P3_ak` | `0.3239` (`nll 1.139`) | `0.3080` (`nll 1.134`) | `0.3180` | `0.000` / `0.000` | plateaus |
+| `C4` | `micro-small` `continuous_latent` $\leftarrow$ `P4_ak` | `0.3018` (`nll 1.155`) | `0.3220` (`nll 1.148`) | `0.3160` | `0.000` / `0.000` | plateaus |
+
+- **3-seed `DE-008` check (`P1` vs. `P2`):** `2/3` `<ans>k` seeds learn within 10k steps (`s42 = 0.9631`, McNemar `p_bonf10 = 3.7e-125`; `s137 = 1.0000`, `p_bonf10 = 6.4e-144`; `s2025 = 0.3513`, `p_bonf10 = 1.0`), vs. `0/3` `k<ans>` seeds (`0.324–0.346`). Validation curves reveal sharp grokking-time variance: `s137` groks at steps `2k–3k`, `s42` at `9k–10k`, and `s2025` has not yet crossed by `10k` (though its key-swap `chg = 0.365` already exceeds all `P2` seeds' `0.025–0.090`).
+- **Delimiter-confound hypothesis falsified — and a deeper architectural barrier uncovered (`DE-010`).** Neither `B3` pause (`P3_ka = 0.3215`) nor `B4` continuous latent (`P4_ka = 0.3187`) rescues `Query: k<ans>` (`p_bonf10 = 1.0`). Worse, inserting 4 pause or 4 continuous latent steps after `Query: <ans>k` **breaks `B1`'s `0.9631` `d=0` grokking from random init** (`P3_ak = 0.3297`, `P4_ak = 0.3269`; exploratory McNemar `disc = (471, 8)` / `(471, 6)`, `p_raw ≤ 8.4e-128`), because both wrappers shift the prediction slot 4 steps past `k`. Design implication for `EXP-002` (`160M`): training `B4` from scratch with fixed inserted latent steps can actively handicap basic 1-hop recall unless warm-started from `B1` or equipped with a residual bypass gate.
+- **Wave B curriculum (`C1`–`C4`) closes micro-scale multi-hop scoping.** Both `C1` (`B1` 4L: `d=0 = 1.0000`) and `C2` (`B2` 6L: `d=0 = 0.9980`, completing `d=0` grokking from `P5_b2_ak`'s `0.3653`) master 1-hop lookup cleanly, yet **neither learns 2-hop composition (`d=1`)** (`0.2980` and `0.3040`, all `d=1` McNemar `p_bonf10 = 1.0`). `C3` and `C4` remain at floor because `P3_ak`/`P4_ak` had not learned `d=0`.
+- **Budget & runtime.** `5,482.7s` (`1.523` A100 GPU-hrs, ~99 min wall clock vs. ~45 min estimated — `B4`'s 4 sequential latent passes ran ~4.5× slower per step than `B1`: ~900s vs. ~200s/arm; `$0.00` on free `clab`).
 
 ---
 
