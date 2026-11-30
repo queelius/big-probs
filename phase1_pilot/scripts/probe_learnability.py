@@ -44,7 +44,12 @@ from phase1_pilot.data import PilotTokenizer, TokenizedDataset, build_stratified
 from phase1_pilot.data.generators import tokenize_sample
 from phase1_pilot.data.records import Sample, TokenizedSample
 from phase1_pilot.eval.reference import prompt_blind_reference
-from phase1_pilot.models import build_model, count_parameters, estimate_inference_flops_per_token
+from phase1_pilot.models import (
+    build_model,
+    count_parameters,
+    default_extra_steps_for_config,
+    estimate_inference_flops_per_token,
+)
 from phase1_pilot.train import model_device, resolve_device, set_seed, train_supervised
 
 SEED = 42
@@ -575,7 +580,9 @@ def run_probe(args: argparse.Namespace) -> dict[str, Any]:
         "config": {**vars(args), "n_train": N_TRAIN, "lr": lr, "batch_size": 32},
         "model_stats": {
             "n_params": count_parameters(model),
-            "flops_per_token": estimate_inference_flops_per_token(model_cfg, seq_len=MAX_SEQ_LEN),
+            "flops_per_token": estimate_inference_flops_per_token(
+                model_cfg, seq_len=MAX_SEQ_LEN, extra_steps=default_extra_steps_for_config(model_cfg)
+            ),
         },
         "train_seconds": train_seconds,
         "final_train_loss": res["final_train_loss"],

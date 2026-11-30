@@ -431,7 +431,7 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Wave B curriculum (`C1`–`C4`) closes micro-scale multi-hop scoping.** Both `C1` (`B1` 4L: `d=0 = 1.0000`) and `C2` (`B2` 6L: `d=0 = 0.9980`, completing `d=0` grokking from `P5_b2_ak`'s `0.3653`) master 1-hop lookup cleanly, yet **neither learns 2-hop composition (`d=1`)** (`0.2980` and `0.3040`, all `d=1` McNemar `p_bonf10 = 1.0`). `C3` and `C4` remain at floor because `P3_ak`/`P4_ak` had not learned `d=0`.
 - **Budget & runtime.** `5,482.7s` (`1.523` A100 GPU-hrs, ~99 min wall clock vs. ~45 min estimated — `B4`'s 4 sequential latent passes ran ~4.5× slower per step than `B1`: ~900s vs. ~200s/arm; `$0.00` on free `clab`).
 
-### `EXP-012` — Looped Transformer (`Huginn`-Style Recurrent Depth) & Ephemeral Prepended Background Context (`PREREGISTERED`, `2026-11-30`)
+### `EXP-012` — Looped Transformer (`Huginn`-Style Recurrent Depth) & Ephemeral Prepended Background Context (`COMPLETED`, `DIAGNOSTIC_COMPLETE`, `2026-11-30`)
 - **Hypotheses & Questions:** `RQ-01`, `H1`, `H1b`, `DE-008`, `DE-010`. Tests two architectural responses to `EXP-011`'s `DE-010` barrier (any tokens/steps inserted after the query key break induction-head lookup) and 2-hop (`d=1`) wall, plus fixes `EXP-011`'s `C4` warm-start confound:
   1. **Looped Transformer (`variant="looped"`, `n_loops=3`):** Shares middle core blocks (`layers[1:-1]`, looped 3× with zero-initialized residual input injection `h = h + input_inject(h_prelude)`), giving 8 effective layers at `micro-small` parameter count (`~1.00M` params) with **zero tokens inserted after the query**. Competing hypotheses: (a) keeping the token stream intact escapes `DE-010` on `d=0` (`Query: <ans>k`), (b) 8 recurrent effective layers either overcome or still fail `DE-008` on `Query: k<ans>`, and (c) recurrent depth breaks the `d=1` 2-hop wall (via curriculum `L3` or scratch `L4`) and/or gains accuracy from dynamic test-time unrolling (`n_loops ∈ {3, 4, 5, 6}`).
   2. **Fair `B4` warm-start (`L5`):** `continuous_latent` (`L=4`) warm-started from a verified `100%`-competent `B1` `d=0` checkpoint (`L0_b1_d0`) tests whether `B4` can preserve `d=0` and clear `d=1` once `EXP-011`'s dead-init confound (`C4 ← P4_ak`) is removed.
@@ -460,7 +460,35 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
     - **Prepend eliminates zero-shot OOD disruption:** Confirmed iff zero-shot `inline` drops `d=0` accuracy by `≥ 20` pp relative to `no_thought`, while zero-shot `prepend` retains `≥ 15` pp higher `d=0` accuracy than `inline` (`p_bonf8 < 0.05`).
     - **RL adaptation & faithfulness:** Confirmed for `T2_prepend` (resp. `T1_inline`) iff post-RL `with_thought` clears `d=1` (`acc > 0.383`, `p < 0.05`) or strictly improves `d=1` NLL vs. `no_thought` with `ΔNLL_swap > 0.05` nats and `nothought_nll_drift < 0.05` nats.
 - **Abort / Kill Criteria:** NaN/Inf loss (`FloatingPointError`, checked every step), or `L0_b1_d0` failing to reach `d=0 ≥ 0.90` (which would invalidate Part B / `L5` warm-start interpretation).
-- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 16 --est 45m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp012_clab.sh`](../phase1_pilot/scripts/run_exp012_clab.sh).
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 16 --est 60m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp012_clab.sh`](../phase1_pilot/scripts/run_exp012_clab.sh).
+
+**Results** (`2026-11-30`; full summary JSON: [`phase1_pilot/results/exp012_looped_and_prepend_summary.json`](../phase1_pilot/results/exp012_looped_and_prepend_summary.json), preregistration commit `5056d70`, `clab` A100 job `j-70881132`, `0.921` A100 GPU-hrs / `55.2 min`, `$0.00`). All 9 arms completed cleanly with zero aborts.
+
+#### Part A — Looped Transformer & Fair `B4` Warm-Start (`eval_seed = 9005`, `10k` steps/arm)
+
+| Arm | Variant / Params / FLOPs/tok | `d=0` ID acc (NLL) | `d=1` acc (NLL) | `d=2` OOD acc | Key swap `d=0` (`chg`/`all`) | Test-time unrolling (`d=1`) |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| **`L0_b1_d0`** | `ntp` / `0.98M` / `2.23M` | **`96.5%`** (`0.143`) | `13.1%` (OOD) | — | **`1.000`/`0.910`** | — |
+| `L1_loop_d0_s42` | `looped` (`R=3`) / `1.00M` / `4.42M` | `34.4%` (`1.153`) | `28.4%` (OOD) | — | `0.370`/`0.005` | `R=1:12%`, `R=3:28%`, `R=5:31%` |
+| `L1_loop_d0_s137` | `looped` (`R=3`) / `1.00M` / `4.42M` | `31.4%` (`1.178`) | `34.3%` (OOD) | — | `0.285`/`0.000` | `R=1:28%`, `R=3:34%`, `R=5:36%` |
+| `L2_loop_d0_ka` | `looped` (`R=3`, `k<ans>`) / `1.00M` | `34.3%` (`1.126`) | `33.5%` (OOD) | — | `0.075`/`0.000` | `R=1:31%`, `R=3:34%`, `R=5:33%` |
+| **`L3_loop_curr_d01`** | `looped` $\leftarrow$ `L1_s42` | **`98.0%`** (`0.117`) | `33.0%` (`1.209`) | `29.4%` | **`1.000`/`0.965`** | `R=3:33.0%`, `R=5:35.6%`, `R=6:35.4%` |
+| `L4_loop_d1_scratch` | `looped` (`R=3`, `d=1` solo) | `9.2%` (OOD) | `35.8%` (`1.305`) | `25.8%` | `0.110`/`0.000` | `R=3:35.8%`, `R=6:29.8%` |
+| **`L5_b4_from_b1_d01`** | `continuous_latent` $\leftarrow$ `L0_b1` / `11.29M` | **`100.0%`** (`0.001`) | `35.2%` (`1.144`) | `30.8%` | **`1.000`/`1.000`** | — |
+
+#### Part B — Ephemeral Prepended Background Context vs. Inline Thought (warm-started from `L0_b1_d0`, `97.0%` `d=0`)
+
+| Condition | Placement | `d=0` no-thought | `d=0` with-thought (random ctrl) | `d=1` with-thought (`ΔNLL_swap`) | Paired McNemar (`prepend` vs `inline`, Bonf-8) |
+| :--- | :--- | ---: | ---: | ---: | :--- |
+| **Zero-shot (0 RL steps)** | `inline` (`[x, <think>z</think>]`) | `97.0%` | **`0.4%`** (`0.2%`) | `0.0%` (`+0.119`) | — |
+| **Zero-shot (0 RL steps)** | **`prepend` (`[<think>z</think>, x]`)** | `97.0%` | **`90.5%`** (`91.5%`) | `24.8%` (`-0.207`) | **`+90.1` pp**, `disc=(446,0)`, **`p = 8.8e-134`** (rand: `p = 1.4e-135`) |
+| **Post-RL (`1,000` steps)** | `T1_inline_rl` | **`50.3%`** *(forgetting!)* | `54.7%` (`55.8%`) | `33.8%` (`+0.001`) | — |
+| **Post-RL (`1,000` steps)** | **`T2_prepend_rl`** | **`99.6%`** | **`99.8%`** (`98.0%`; sampled `100.0%`) | `33.0%` (`-0.002`) | **`+45.1` pp**, `disc=(223,0)`, **`p = 1.2e-66`** |
+
+- **Key Takeaways (`CLM-018`–`CLM-021`, `DE-011`):**
+  1. **Ephemeral prepended background context solves inline OOD collapse (`DE-011`):** Wedging discrete thoughts right before the target annihilates a pretrained model zero-shot (`97.0% -> 0.4%` sampled, `0.2%` random) and triggers `-46.7` pp catastrophic forgetting on no-thought `d=0` (`97.0% -> 50.3%`) during RL even with a frozen anchor + `lambda_ntp=0.2`. Prepending `[<think> z </think>, prefix] -> target` preserves `90.5%–91.5%` zero-shot and boosts post-RL `d=0` to **`99.8%` with-thought / `99.6%` no-thought** (zero forgetting).
+  2. **Fair `B4` warm-start validates `DE-010`'s defense:** Warm-starting `B4` (`continuous_latent`) from `L0_b1_d0` completely rescues `B4` (`100.0%` `d=0`, `key_swap 1.000/1.000`, vs `EXP-011` `P4_ak = 32.7%`).
+  3. **Looped Transformer (`R=3`) escapes `DE-010` (`98.0%` `d=0` in `L3`)**, grokking in steps 10k–20k just like 6-layer `B2` in `EXP-011`, but neither `Looped` (even unrolled to `R=6`), `B4`, nor `T1`/`T2` breaks the `1M` micro-scale 2-hop wall (`d=1`: `33.0%–35.8%`), confirming that genuine multi-hop `H1`/`H1b` testing must move to `L2` (`160M`, 12 layers).
 
 ### `EXP-013` — Track 2 `H2` Cross-Modal Stealth-Goodhart Defense Benchmark (`COMPLETED`, `CONFIRMED_MICRO`, `2026-11-30`)
 - **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005` (`BL-03`). First runnable empirical falsification harness for Hypothesis `H2` ([`00-unified-framework.md §4 Tension 2`](../00-unified-framework.md#L169-L173)): tests whether correlated pretraining priors ($\rho \in \{0.0, 0.4, 0.7, 0.9\}$) break $K$-model WCO/UWO judge ensembles via low-KL stealth Goodharting, and whether an orthogonal cross-modal stack (partial Tier 0B lexicographic programmatic checks + Peer Prediction cross-prompt excess scoring + retrieval-isolated neural surrogate + 2% out-of-band randomized ground-truth spot-audits) cuts stealth-Goodhart FP escape rate by $\ge 50\%$ while flagging drift before hidden gold reward turns negative.
