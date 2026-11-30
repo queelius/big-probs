@@ -31,6 +31,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -44,6 +45,58 @@ PARETO_END = "<!-- PARETO_TABLE_END -->"
 DEFAULT_GITHUB_REPO = "https://github.com/queelius/big-probs"
 DEFAULT_HF_MODELS = "https://huggingface.co/queelius/big-probs-phase1-models"
 DEFAULT_HF_DATASETS = "https://huggingface.co/datasets/queelius/big-probs-phase1-data"
+
+
+def _git_head_sha(repo_root: Path = REPO_ROOT) -> str | None:
+    try:
+        out = subprocess.check_output(
+            ["git", "rev-parse", "--short", "HEAD"], cwd=repo_root, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        return out or None
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return None
+
+
+def _git_is_dirty(repo_root: Path = REPO_ROOT) -> bool:
+    try:
+        out = subprocess.check_output(
+            ["git", "status", "--porcelain"], cwd=repo_root, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+        return bool(out)
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return False
+
+
+def _git_commit_exists(sha: str, repo_root: Path = REPO_ROOT) -> bool:
+    try:
+        subprocess.check_call(
+            ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+            cwd=repo_root, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        )
+        return True
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        return False
+
+
+def detect_metrics_schema(metrics: dict[str, Any]) -> str:
+    """Validate and classify a metrics JSON as `pilot_pareto` or `diagnostic_summary`."""
+    if not isinstance(metrics, dict):
+        raise ValueError(f"Metrics payload must be a JSON object, got {type(metrics).__name__}")
+    if isinstance(metrics.get("arms"), dict) and isinstance(metrics.get("verdict"), dict):
+        if "status" not in metrics["verdict"]:
+            raise ValueError("pilot_pareto metrics JSON is missing verdict.status")
+        return "pilot_pareto"
+    if (
+        isinstance(metrics.get("exp_id"), str)
+        and isinstance(metrics.get("arms"), list)
+        and isinstance(metrics.get("decision"), dict)
+    ):
+        return "diagnostic_summary"
+    raise ValueError(
+        "Unrecognized metrics JSON schema: expected either a pilot_pareto JSON "
+        "(dict 'arms' + dict 'verdict' with 'status') or a diagnostic_summary JSON "
+        "(str 'exp_id' + list 'arms' + dict 'decision'). Refusing to log an UNKNOWN row."
+    )
 
 
 def _round_opt(value: Any, digits: int = 4) -> float | None:
@@ -124,22 +177,33 @@ def _extract_arms(metrics: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def build_experiment_record(args: argparse.Namespace, metrics: dict[str, Any]) -> dict[str, Any]:
-    """Construct an experiments.jsonl record from parsed metrics JSON and CLI metadata."""
+    """Construct an experiments.jsonl record from validated metrics JSON and CLI metadata."""
+    schema = detect_metrics_schema(metrics)
     cfg = metrics.get("config", {})
-    verdict_block = metrics.get("verdict", {})
+    verdict_block = metrics.get("verdict", {}) if schema == "pilot_pareto" else {}
 
     elapsed_s = metrics.get("elapsed_seconds")
     compute_hours = args.compute_hours
-    if compute_hours is None and elapsed_s is not None:
-        compute_hours = round(float(elapsed_s) / 3600.0, 4)
+    if compute_hours is None:
+        if schema == "diagnostic_summary" and metrics.get("compute_hours") is not None:
+            compute_hours = float(metrics["compute_hours"])
+        elif elapsed_s is not None:
+            compute_hours = round(float(elapsed_s) / 3600.0, 4)
 
     scale = args.scale
     if not scale:
-        scope = metrics.get("scope", "phase1_pilot run")
-        sup = cfg.get("sup_steps")
-        rl = cfg.get("rl_steps")
-        seed = cfg.get("seed")
-        scale = f"{scope} (sup={sup}, rl={rl}, seed={seed})"
+        if schema == "diagnostic_summary":
+            scale = f"{metrics.get('scope', 'diagnostic summary')} ({len(metrics['arms'])} arms)"
+        else:
+            scope = metrics.get("scope", "phase1_pilot run")
+            sup = cfg.get("sup_steps")
+            rl = cfg.get("rl_steps")
+            seed = cfg.get("seed")
+            scale = f"{scope} (sup={sup}, rl={rl}, seed={seed})"
+
+    hardware = args.hardware
+    if hardware == "CPU / unspecified" and schema == "diagnostic_summary" and metrics.get("hardware"):
+        hardware = str(metrics["hardware"])
 
     rq_ids = [item.strip() for item in args.rq_ids.split(",") if item.strip()]
 
@@ -149,12 +213,27 @@ def build_experiment_record(args: argparse.Namespace, metrics: dict[str, Any]) -
         "hf_models": args.hf_models,
         "hf_datasets": args.hf_datasets,
     }
+    git_sha = args.git_sha or _git_head_sha()
+    if git_sha:
+        artifacts["git_sha"] = git_sha
+    prereg_commit = args.prereg_commit or (
+        metrics.get("preregistration_commit") if schema == "diagnostic_summary" else None
+    )
+    if prereg_commit:
+        artifacts["preregistration_commit"] = str(prereg_commit)
     if args.local_report:
         artifacts["local_report"] = _rel_repo_path(args.local_report) or args.local_report
-    if cfg.get("output_dir"):
+    if isinstance(cfg, dict) and cfg.get("output_dir"):
         rel_out = _rel_repo_path(cfg["output_dir"])
         if rel_out:
             artifacts["local_output_dir"] = rel_out
+
+    if schema == "pilot_pareto":
+        verdict = args.verdict or str(verdict_block["status"])
+        extracted_arms = _extract_arms(metrics)
+    else:
+        verdict = args.verdict or str(metrics.get("verdict") or "DIAGNOSTIC_LOGGED")
+        extracted_arms = []
 
     record: dict[str, Any] = {
         "exp_id": args.exp_id,
@@ -162,20 +241,23 @@ def build_experiment_record(args: argparse.Namespace, metrics: dict[str, Any]) -
         "title": args.title,
         "rq_ids": rq_ids,
         "scale": scale,
-        "hardware": args.hardware,
+        "hardware": hardware,
         "compute_hours": compute_hours,
         "status": args.status,
-        "verdict": verdict_block.get("status", "UNKNOWN"),
+        "verdict": verdict,
+        "schema_type": schema,
         "pareto_axes": {
             "cost": "flops_ratio_vs_b2 (lower is better)",
             "quality": ["exact_acc (higher)", "hard_bpb (lower)", "ood_pass_at_k (higher)"],
             "calibration": "reg3_ece (lower)",
         },
-        "arms": _extract_arms(metrics),
+        "arms": extracted_arms,
         "artifacts": artifacts,
         "bugs_caught": list(args.bugs_caught or []),
         "lessons": list(args.lessons or []),
     }
+    if args.supersedes:
+        record["supersedes"] = args.supersedes
     if verdict_block.get("rationale") and not record["lessons"]:
         record["lessons"].append(verdict_block["rationale"])
     return record
@@ -305,6 +387,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         help="Compute hours (defaults to elapsed_seconds / 3600 from metrics JSON)",
     )
     parser.add_argument("--status", type=str, default="completed", help="Experiment status (default: completed)")
+    parser.add_argument("--verdict", type=str, default=None, help="Explicit verdict override (required/recommended for diagnostic summaries)")
+    parser.add_argument("--git-sha", type=str, default=None, help="Override recorded Git commit SHA (default: HEAD)")
+    parser.add_argument("--prereg-commit", type=str, default=None, help="Git commit SHA of the pre-compute preregistration")
+    parser.add_argument("--supersedes", type=str, default=None, help="Earlier EXP-XXX ID superseded by this append-only record")
+    parser.add_argument("--require-clean-git", action="store_true", help="Refuse logging when the Git working tree has uncommitted changes")
     parser.add_argument(
         "--date",
         type=str,
@@ -372,17 +459,42 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Error: metrics file not found: {args.metrics}", file=sys.stderr)
         return 2
 
-    metrics = json.loads(args.metrics.read_text(encoding="utf-8"))
-    record = build_experiment_record(args, metrics)
-
-    existing_ids = [r.get("exp_id") for r in existing]
-    if args.exp_id in existing_ids and not args.allow_update:
-        print(
-            f"Error: exp_id '{args.exp_id}' already exists in {args.ledger}. "
-            "Pass --allow-update to replace it or choose a new EXP-XXX ID.",
-            file=sys.stderr,
-        )
+    if args.require_clean_git and _git_is_dirty():
+        print("Error: --require-clean-git set and Git working tree is dirty.", file=sys.stderr)
         return 1
+
+    metrics = json.loads(args.metrics.read_text(encoding="utf-8"))
+    try:
+        record = build_experiment_record(args, metrics)
+    except ValueError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
+
+    if args.prereg_commit and not _git_commit_exists(args.prereg_commit):
+        print(f"Error: --prereg-commit {args.prereg_commit!r} not found in Git history.", file=sys.stderr)
+        return 2
+
+    existing_by_id = {r.get("exp_id"): r for r in existing}
+    if args.supersedes and args.supersedes not in existing_by_id:
+        print(f"Error: --supersedes {args.supersedes!r} does not exist in {args.ledger}.", file=sys.stderr)
+        return 2
+
+    if args.exp_id in existing_by_id:
+        if not args.allow_update:
+            print(
+                f"Error: exp_id '{args.exp_id}' already exists in {args.ledger}. "
+                "Pass --allow-update only to promote a 'planned' row, or use a new EXP-XXX ID with --supersedes.",
+                file=sys.stderr,
+            )
+            return 1
+        prior_status = existing_by_id[args.exp_id].get("status")
+        if prior_status != "planned":
+            print(
+                f"Error: refusing to overwrite non-planned row '{args.exp_id}' (status={prior_status!r}). "
+                "Per PROCEDURE.md §4.4, completed history is append-only; use a new ID with --supersedes.",
+                file=sys.stderr,
+            )
+            return 1
 
     updated_records = [r for r in existing if r.get("exp_id") != args.exp_id]
     updated_records.append(record)
@@ -396,7 +508,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     args.ledger.parent.mkdir(parents=True, exist_ok=True)
-    if args.allow_update and args.exp_id in existing_ids:
+    if args.allow_update and args.exp_id in existing_by_id:
         args.ledger.write_text(
             "\n".join(json.dumps(r, ensure_ascii=False) for r in updated_records) + "\n",
             encoding="utf-8",
