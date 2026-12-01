@@ -15,14 +15,14 @@
 
 | ID | Title | Track / Tier | Status | Linked Experiments |
 | :--- | :--- | :--- | :---: | :--- |
-| `RQ-01` | SSL-as-RL & Small-Model Weight-Class Punching | Track 1 / Tier 0A | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-002`, `EXP-003` |
-| `RQ-02` | Structural Verification Asymmetry & Grounded Inversion | Track 2 / Tier 0B | `partially-confirmed` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-004` |
+| `RQ-01` | SSL-as-RL & Small-Model Weight-Class Punching | Track 1 / Tier 0A | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-002`, `EXP-003` |
+| `RQ-02` | Structural Verification Asymmetry & Grounded Inversion | Track 2 / Tier 0B | `partially-confirmed` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-021`, `EXP-004` |
 | `RQ-03` | Compressing Slow Verification & Quarantining Epistemic Remainder | Track 3 / Tiers 1–3 | `micro-validated` | `EXP-015`, `EXP-004`, `EXP-005` |
-| `H1` | Cold-Start Support vs. On-Policy Transfer (`I2-Hybrid` Bridge) | Cross-Track (1 & 3) | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-002`, `EXP-003` |
-| `H1a` | Strictly Proper Brier (`R3`) vs. Binary Exact-Match (`R1`) Starvation | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-002` |
-| `H1b` | Parametric De-Congestion (`160M` + Latent CoT vs. `410M` NTP) | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-016`, `EXP-018`, `EXP-002` |
+| `H1` | Cold-Start Support vs. On-Policy Transfer (`I2-Hybrid` Bridge) | Cross-Track (1 & 3) | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-002`, `EXP-003` |
+| `H1a` | Strictly Proper Brier (`R3`) vs. Binary Exact-Match (`R1`) Starvation | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-002` |
+| `H1b` | Parametric De-Congestion (`160M` + Latent CoT vs. `410M` NTP) | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-002` |
 | `H1c` | Teacher-Free Compute-Elastic Filter (`T2-self`) vs. `T2-scale` / `T1` / `T0` | Track 1 | `open` | `EXP-001`, `EXP-002`, `EXP-003` |
-| `H2` | Cross-Modal Stealth-Goodhart Defense Against Correlated Priors | Cross-Track (2 & 3) | `partially-confirmed` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-004` |
+| `H2` | Cross-Modal Stealth-Goodhart Defense Against Correlated Priors | Cross-Track (2 & 3) | `partially-confirmed` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-021`, `EXP-004` |
 | `H3` | Quasi-Experimental Replay + Co-Adaptive Sim Causal Latency Floor | Cross-Track (2 & 3) | `micro-validated` | `EXP-015`, `EXP-005` |
 
 ---
