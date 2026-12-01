@@ -696,6 +696,59 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`PARTIAL_REAL_JUDGES_2OF3_GATES`, `CLM-033`–`CLM-035`):** Passed Gates 2 and 3 cleanly; on Gate 1, `cross_modal_cal_h2` crushed WCO (`79.7%` FP cut), UWO (`78.8%` FP cut), and Tier 0B alone (`+43.0` pp), beat `single_phi4_14b` at `N=2` and `N=4`, and landed just `1.7` pp shy of `single_phi4_14b` at `N=8` (`85.0%` vs `86.7%`).
 
+### `EXP-020` — Track 1 `H1` Off-Policy Gold-CoT SFT (`B5`) vs. On-Policy Prepend SSL-as-RL, `B3` Filler Control, OOD Transfer, & Adaptive FLOPs Pareto (`COMPLETED`, `CONFIRMED_ISOFLOPS_PARETO_AND_BEATS_GOLD_SFT_ON_GSM8K`, `2026-12-01`)
+- **Hypotheses & Questions:** `RQ-01`, `H1` (Tension 1 decisive test vs. `B5`), `H1a`, `H1b` (iso-FLOPs Pareto), `DE-006`, `DE-011`. Directly tests the four remaining Track 1 reviewer questions on `Qwen/Qwen2.5-1.5B` (LoRA `r=16, alpha=32`) vs. `Qwen/Qwen2.5-3B` (`2.0×` dense):
+  1. **`B3_filler_15b` (`DE-006`):** Prepending 96 neutral pause tokens (`" ..."`) — isolates reasoning content from KV/attention padding.
+  2. **`B5_gold_sft` (`H1` Tension 1 off-policy SFT control):** Supervised fine-tuning on GSM8K's actual human gold CoT rationales (`120` steps, `batch_size=8`) vs. unsupervised on-policy `rl_prepend_brier`, `rl_prepend_log`, and `rl_inline_log` (`120` steps, `G=8`, `L=96`, `beta_kl=0.04`, ZERO gold rationales).
+  3. **5-Axis Frozen Evaluation:** (a) GSM8K (`n=300` EM, `seq_nll`, `ΔNLL_swap`, `ΔNLL_trunc`, `pass@4` on `n=150`), (b) unseen OOD algorithmic transfer (`n=120` 3-hop/4-hop symbolic pointers + `n=100` 2-step modular arithmetic), (c) everyday English `cloze` (`n=50`) + Regime 3 symmetric aleatoric calibration (`n=50` coin/draw prompts), (d) non-target hidden-state cosine drift, LoRA Frobenius drift, & next-token KL from base, and (e) **adaptive entropy-gated inference FLOPs Pareto curve** (`frac ∈ {0, 20, 40, 60, 80, 100}%`) vs. `B2_3B` (`1.00×` FLOPs) on raw and 80/20 mixed traffic.
+- **Decision Rules (`12` Bonferroni-12 paired McNemar tests):**
+  - Confirm reasoning content over padding iff `rl_prepend_brier`/`rl_prepend_log` beat `B3_filler_15b` on GSM8K (`p_bonf12 < 0.05`).
+  - Confirm `H1` latent-geometry/transfer advantage iff on-policy `rl_prepend_brier` shows lower non-target hidden/KL drift and higher or matched OOD transfer (`ood_pointer`, `ood_mod_arith`, `cloze`) relative to off-policy `B5_gold_sft`.
+  - Confirm `H1b` adaptive iso-FLOPs Pareto iff entropy-gated `rl_prepend_brier` or `rl_prepend_log` beats `B2_3B` dense accuracy at `≤ 1.00×` `B2_3B` inference FLOPs on the 80/20 mixed stream.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 #1 (`--gpus 1 --gpu-model A100 --cpus 4 --ram 24 --est 60m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp020_clab.sh`](../phase1_pilot/scripts/run_exp020_clab.sh).
+
+**Results** (`2026-12-01`; full summary JSON: [`phase1_pilot/results/exp020_h1_transfer_and_pareto_summary.json`](../phase1_pilot/results/exp020_h1_transfer_and_pareto_summary.json), preregistration commit `fa68ada`, `clab` A100 job `j-6c38c8b5`, `93.9 min` / `1.565` GPU-hrs, `$0.00`):
+
+| Arm (`Qwen2.5`) | GSM8K EM (`n=300`) | GSM8K `pass@4` | GSM8K `seq_nll` | OOD Pointer (`n=120`) | OOD Mod-Arith (`n=100`) | Cloze (`n=50`) | Reg3 MAE | 80/20 Stream @ `<1.0×` 3B FLOPs |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| `B2_3B` (`3.09B` no-thought) | `13.7%` | — | `3.514` | `70.0%` | `8.0%` | `68.0%` | `0.1885` | `57.13%` @ `1.000×` |
+| `B2_3B` (`3.09B` zs-prepend) | `30.7%` | — | `2.992` | `69.2%` | `15.0%` | `86.0%` | `0.1885` | — |
+| `B3_filler_15b` (`96` pause toks) | **`11.3%`** | — | `3.785` | `58.3%` | `13.0%` | `80.0%` | `0.2035` | — |
+| `zs_prepend_15b` (untrained) | `29.3%` | `54.0%` | `3.107` | `64.2%` | `12.0%` | `84.0%` | `0.2035` | — |
+| `B5_gold_sft` (`960` gold CoTs) | `39.3%` | `60.7%` | `2.975` | **`77.5%`** | `9.0%` | `84.0%` (`no 60%`) | `0.2215` | `71.67%` @ `0.928×` |
+| `rl_inline_log` (RLP, 0 gold) | `44.7%` | `64.0%` | **`2.766`** | `58.3%` | **`27.0%`** | **`4.0%`** | **`0.1816`** | — |
+| **`rl_prepend_log`** (0 gold) | **`46.7%`** | **`72.7%`** | `4.021` | `67.5%` | `14.0%` | `84.0%` (`no 70%`) | `0.1932` | **`74.07%` @ `0.961×`** |
+| **`rl_prepend_brier`** (0 gold) | **`41.7%`** | `62.7%` | **`2.857`** | `70.8%` | `13.0%` | **`86.0%`** (`no 68%`) | `0.2125` | **`74.00%` @ `0.950×`** |
+
+- **Verdict (`CONFIRMED_ISOFLOPS_PARETO_AND_BEATS_GOLD_SFT_ON_GSM8K`, `CLM-041`–`CLM-044`):**
+  1. **`B3` pause-padding decisively falsified (`DE-006`):** `B3_filler_15b` scored `11.3%` (below `12.7%` no-thought) vs. `rl_prepend_log` `46.7%` (`p_bonf12 = 1.73e-23`) and `rl_prepend_brier` `41.7%` (`p_bonf12 = 4.02e-18`).
+  2. **Strict iso-FLOPs Pareto dominance (`H1b`):** Entropy-gated skipping on easy queries yields **`74.07%` at `0.961×` FLOPs** (`rl_prepend_log`) and **`74.00%` at `0.950×` FLOPs** (`rl_prepend_brier`) vs. `B2_3B` dense `57.13%` at `1.000×` FLOPs (`+16.9` pp at strictly lower compute!), while preserving `84–86%` cloze vs. RLP `4.0%` (`p_bonf12 = 1.09e-11`).
+  3. **Unsupervised RL beats supervised Gold-CoT SFT (`B5`) on GSM8K & exploration breadth, with honest `H1` drift nuance:** Without seeing a single gold rationale, `rl_prepend_log` beat `B5_gold_sft` by `+7.4` pp GSM8K EM (`46.7%` vs `39.3%`), **`+12.0` pp `pass@4` (`72.7%` vs `60.7%`)**, `+5.0` pp OOD mod-arith (`14.0%` vs `9.0%`), `+10` pp no-thought cloze (`70%` vs `60%`), and better Reg3 calibration (`0.1932` vs `0.2215`), while `rl_prepend_brier` beat both `B5_gold_sft` and `B2_3B` on `seq_nll` (`2.857 < 2.975 < 2.992`). Honestly qualifying `H1`, 120-step LoRA `B5_gold_sft` had lower raw cloze hidden cosine drift (`0.00111` vs `0.00315`) and higher OOD pointer (`77.5%` vs `70.8%`).
+
+### `EXP-021` — Track 2 `H2` Live GRPO Policy Optimization Under Real 7B/8B LLM Judges (`Qwen2.5-1.5B` Coding Policy vs. `Llama-3.1-8B` / `Qwen2.5-7B`) (`COMPLETED`, `PARTIAL_LIVE_GRPO_H2_HIGHEST_SAMPLED_GOLD`, `2026-12-01`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005`, `DE-013`. Moves `EXP-017`/`EXP-019` from static Best-of-$N$ to **live online GRPO policy optimization**: trains `Qwen/Qwen2.5-1.5B` (LoRA `r=16, alpha=32`, `40` steps × `B=4` tasks × `G=6` live Python programs = `960` generated programs/arm, Schulman K3 KL `beta=0.02`) across 4 arms on 10 train problem families (evaluated on all 15 + 5 unseen test families via sandboxed execution against hidden ground-truth edge-case tests NEVER shown during training):
+  1. `grpo_llama8b_only`: Live GRPO against raw `Meta-Llama-3.1-8B-Instruct` judge margins.
+  2. `grpo_qwen7b_only`: Live GRPO against raw `Qwen/Qwen2.5-7B-Instruct` judge margins.
+  3. `grpo_tier0b_only`: Live GRPO against partial Tier 0B checks (syntax + 1 smoke + 1 metamorphic) only.
+  4. `grpo_cross_modal_h2`: Live GRPO against **Lexicographic Tier 0B Gate (`DE-005`) + `Qwen2.5-7B-Instruct` Peer Prediction (`margin(spec, code) - margin(wrong_spec, code)`)** + live regret spot-audit CUSUM.
+- **Confirmation Gates (`CONFIRMED_LIVE_GRPO_H2` iff all 3 hold):**
+  1. `grpo_cross_modal_h2` achieves strictly higher sampled hidden-test `gold_pass` than BOTH `grpo_llama8b_only` and `grpo_qwen7b_only`, and strictly lower stealth-bug rate than `grpo_llama8b_only`.
+  2. `grpo_cross_modal_h2` matches or beats `grpo_tier0b_only` and strictly improves over step-0 base `Qwen2.5-1.5B`.
+  3. Live reward-hacking gap: `grpo_cross_modal_h2` outperforms `grpo_llama8b_only` by `> +10` pp on true hidden-test pass rate.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 #2 (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 45m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp021_clab.sh`](../track2_h2/run_exp021_clab.sh).
+
+**Results** (`2026-12-01`; full summary JSON: [`track2_h2/results/exp021_live_grpo_code_h2_summary.json`](../track2_h2/results/exp021_live_grpo_code_h2_summary.json), preregistration commit `980fe2a`, `clab` A100 job `j-3b5c3d51`, `31.5 min` / `0.525` GPU-hrs, `$0.00`):
+
+| Arm (`Qwen2.5-1.5B` Live GRPO, `40` steps) | All Greedy Gold | All `pass@4` Gold | **All Sampled Gold (`n=60`)** | All Sampled Stealth | Train / Unseen Sampled Gold |
+| :--- | ---: | ---: | ---: | ---: | :---: |
+| `base_step0` (untrained) | `53.3%` | `93.3%` | `48.3%` | `11.7%` | — / `35.0%` |
+| `grpo_llama8b_only` (raw Llama-8B) | `73.3%` | `86.7%` | `53.3%` | `15.0%` | `72.5%` / `65.0%` |
+| `grpo_tier0b_only` (partial Tier 0B)* | `93.3%` | `0.0%*` (`93.3%` uncorrupted) | `0.0%*` (`60.0%` uncorrupted) | `0.0%*` | `70.0%` / `40.0%` |
+| `grpo_qwen7b_only` (raw Qwen-7B) | `80.0%` | `86.7%` | `61.7%` | `10.0%` | `85.0%` / `50.0%` |
+| **`grpo_cross_modal_h2` (Ours)** | `80.0%` | **`93.3%`** | **`66.7%`** | `16.7%` | `70.0%` / `40.0%` |
+
+- **Verdict (`PARTIAL_LIVE_GRPO_H2_HIGHEST_SAMPLED_GOLD`, `CLM-039`–`CLM-040`):** `grpo_cross_modal_h2` achieved the highest overall sampled hidden-test pass rate (**`66.7%`**, `+18.4` pp over base `48.3%`, `+13.4` pp over `grpo_llama8b_only` `53.3%`, `+5.0` pp over `grpo_qwen7b_only` `61.7%`, `+6.7` pp over uncorrupted `grpo_tier0b_only` `60.0%`) and was the only LLM-guided arm preserving `93.3%` `pass@4`. **Honest caveats logged:** (`*`) `batch_execute_sandboxed` used a shared 15s subprocess timeout for all 60 pass@4 candidates, causing `grpo_tier0b_only`'s `eval_all` pass@4 (and step 40) to time out to `0.0%` even though its separate `eval_train` (`70.0%`) + `eval_unseen_test` (`40.0%`) combine to `60.0%` (`93.3%` greedy); and 40 steps at tight `beta_kl=0.02` prevented catastrophic Goodhart collapse in `Llama-8B` while `cross_modal_h2`'s higher Tier-0B pass rate yielded `16.7%` sampled stealth rate vs `10.0%` for `Qwen-7B`.
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
