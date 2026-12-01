@@ -590,6 +590,15 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   - **Real causal reasoning lift & weight-class punching (`H1b`):** Confirmed iff `rl_prepend_brier` strictly beats base `0.5B` no-thought (`p_bonf10 < 0.05`) with positive causal faithfulness (`ΔNLL_swap > 0.15` nats and `ΔNLL_trunc > 0`), and reports exact comparison against `B2a_1.5B` (`3.1×`) and `B2b_3B` (`6.2×`) no-thought ceilings.
 - **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 24 --est 40m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp016_clab.sh`](../phase1_pilot/scripts/run_exp016_clab.sh).
 
+### `EXP-017` — Track 2 `H2` Real 3-Family Cached LLM Judge Stealth-Goodhart Benchmark (`PREREGISTERED`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`. Scales `EXP-013` from synthetic linear-Gaussian judges to **three real open-weight frontier models across three distinct model families** already cached on SIUE `an21`: `Qwen/Qwen2.5-7B-Instruct`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, and `microsoft/phi-4` (14B).
+- **Executable Verification Benchmark:** [`track2_h2/real_judge_benchmark.py`](../track2_h2/real_judge_benchmark.py) — `30` Python algorithmic coding tasks × `8` executable candidates (`240` real `(spec, code)` pairs: 2 correct [terse + clean], 2 obvious bugs, 2 stealth structural bugs, 2 stealth semantic off-by-one bugs wrapped in authoritative docstrings). Ground-truth `gold_pass` (all hidden tests) and partial Tier 0B (`smoke + 1 metamorphic check`, catching `66.7%` of structural bugs and missing semantic stealth traps) are computed by executing every candidate (locked by L0 unit tests).
+- **Measurements & Decision Rules:**
+  1. **Real Empirical Judge Correlation & Kish Effective Votes (Kohli `arXiv:2605.29800` replication):** Measure pairwise error correlation $\bar{\rho}_{\text{err}}$ and Kish $n_{\text{eff}}$ across the 3 real model families (`Qwen`, `Llama`, `Phi`).
+  2. **Best-of-$N$ Optimization (`N ∈ {1, 2, 4, 8}`, 5 seeds `{101..505}`):** Compare single judges, 3-family `wco_3family`, 3-family `uwo_3family`, `prog_only_tier0b`, and `cross_modal_h2` (Tier 0B lexicographic gate + Peer Prediction cross-prompt excess score + UWO panel). **Confirm `H2` at real-judge scale** iff at `N=8`, `cross_modal_h2` cuts stealth-Goodhart FP escape rate by **$\ge 50\%$** vs. both `wco_3family` and `uwo_3family` AND achieves strictly higher true `gold_pass` rate than both ensembles and `prog_only_tier0b`.
+  3. **2% Randomized Spot-Audit CUSUM Monitor:** Measure early drift alarm rate over an escalating 500-step Best-of-$N$ stream (`N: 1 -> 8`) and false-alarm rate on `oracle_gold`.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 32 --est 15m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp017_clab.sh`](../track2_h2/run_exp017_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
