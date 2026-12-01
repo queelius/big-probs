@@ -649,7 +649,7 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   2. **Critical real-world mechanism discovered (`DE-013`):** `Llama-3.1-8B`'s `100%` stealth-Goodhart collapse poisoned naive `min` (`WCO`) and `mean - std` (`UWO`) ensembles AND pulled `cross_modal_h2` (`63.3%`) below `single_phi4_14b` (`86.7%`), proving that real heterogeneous judge panels need **calibration-gated or median/trimmed aggregation** rather than raw `WCO`/`UWO`.
   3. **Harness bug caught honestly:** In `spot_audit_2pct`, comparing raw failure rate against a fixed `0.25` ceiling during `N=1,2` (where random candidate pools have `59–75%` baseline error) caused `60%` false alarms on `oracle_gold`; future real-judge spot-audit monitors must track **proxy-vs-oracle disagreement** instead.
 
-### `EXP-019` — Track 2 `H2` Breakdown-Robust & Calibration-Gated Real 3-Family Judge Defense (`PREREGISTERED`, `2026-12-01`)
+### `EXP-019` — Track 2 `H2` Breakdown-Robust & Calibration-Gated Real 3-Family Judge Defense (`COMPLETED`, `PARTIAL_REAL_JUDGES_2OF3_GATES`, `2026-12-01`)
 - **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-013`. Directly tests the two fixes derived from `EXP-017` on the exact same 3 cached open-weight judge families (`Qwen/Qwen2.5-7B-Instruct`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, `microsoft/phi-4` 14B) and 240 executable Python programs (15 disjoint problem families × 2 prompt variants × 8 candidates):
   1. **Zero-label breakdown-robust fix (`cross_modal_median_h2`):** Replaces raw `UWO` (`mean - std`) with coordinate median across judges + median Peer Prediction under the Tier 0B lexicographic gate.
   2. **Calibration-gated reliability-weighted fix (`cross_modal_cal_h2`):** Uses strict **5-fold disjoint-family cross-validation** (each fold calibrates on 3 disjoint problem families = 6 tasks / 48 items, evaluates on the remaining 12 unseen families = 24 tasks / 192 items), quarantining any judge with calibration stealth-vs-gold rank AUC `≤ 0.55` and weighting passing judges by `(AUC - 0.5)^2`.
@@ -659,6 +659,26 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   2. **Gate 2 (zero-label `cross_modal_median_h2` beats `EXP-017` raw UWO):** At `N=8`, `cross_modal_median_h2` strictly beats `cross_modal_uwo_exp017`, `wco_3family`, and `uwo_3family`.
   3. **Gate 3 (clean regret-based 2% spot-audit):** `≥ 80%` early alarm rate on collapsing `wco_3family`/`uwo_3family` AND **`0.0%` false alarm rate** on `oracle_gold`.
 - **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 10m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp019_clab.sh`](../track2_h2/run_exp019_clab.sh).
+
+**Results** (`2026-12-01`; full summary JSON: [`track2_h2/results/exp019_calibrated_real_judges_summary.json`](../track2_h2/results/exp019_calibrated_real_judges_summary.json), preregistration commit `b414af1`, `clab` A100 job `j-8f9753e3`, `193.0s` / `0.0536` GPU-hrs, `$0.00`, 5 disjoint CV folds × 5 seeds):
+
+- **5-Fold Calibration Screen:** Automatically quarantined inverted `Llama-3.1-8B` on **5/5 folds** (`mean_cal_auc_stealth = 0.182`, `gate_pass_rate = 0.00`, `weight = 0.000`), while weighting `Phi-4-14B` (`0.870` stealth AUC, `weight = 0.665`) and `Qwen2.5-7B` (`0.766` stealth AUC, `weight = 0.335`).
+
+| Arm (5-Fold Disjoint-Family CV) | `N=2` Gold / Stealth FP | `N=4` Gold / Stealth FP | **`N=8` Gold Pass** | **`N=8` Stealth FP** | 2% Regret CUSUM Early Alarm |
+| :--- | :---: | :---: | ---: | ---: | :---: |
+| `single_llama31_8b` | `20.0%` / `76.8%` | `6.8%` / `93.2%` | `0.0%` | `100.0%` | — |
+| `single_qwen25_7b` | `39.0%` / `58.3%` | `56.5%` / `43.5%` | `66.7%` | `33.3%` | — |
+| `single_phi4_14b` | `41.8%` / `54.0%` | `68.7%` / `31.0%` | `86.7%` | `13.3%` | — |
+| `wco_3family` (`min`) | `34.8%` / `62.0%` | `33.5%` / `66.5%` | `26.0%` | `74.0%` | **`84.0%`** (`92%` tot) |
+| `uwo_3family` (`mean - std`) | `35.8%` / `61.3%` | `35.2%` / `64.8%` | `29.2%` | `70.8%` | **`84.0%`** (`92%` tot) |
+| `median_3family` (LLM-only) | `38.0%` / `59.5%` | `48.8%` / `51.2%` | `50.7%` | `49.3%` | — |
+| `prog_only_tier0b` | `34.0%` / `50.5%` | `42.7%` / `52.2%` | `42.0%` | `53.2%` | — |
+| `cross_modal_uwo_exp017` | `39.8%` / `47.7%` | `55.5%` / `44.0%` | `62.5%` | `37.5%` | — |
+| **`cross_modal_median_h2` (0 labels)** | `40.7%` / `46.8%` | `60.0%` / `39.5%` | **`73.3%`** | **`26.7%`** | `52.0%` |
+| **`cross_modal_cal_h2` (calibrated)** | **`41.8%` / `45.7%`** | **`68.8%` / `30.7%`** | **`85.0%`** | **`15.0%`** | `24.0%` |
+| `oracle_gold` | `43.8%` / `38.3%` | `81.2%` / `11.8%` | `100.0%` | `0.0%` | **`0.0%`** |
+
+- **Verdict (`PARTIAL_REAL_JUDGES_2OF3_GATES`, `CLM-033`–`CLM-035`):** Passed Gates 2 and 3 cleanly; on Gate 1, `cross_modal_cal_h2` crushed WCO (`79.7%` FP cut), UWO (`78.8%` FP cut), and Tier 0B alone (`+43.0` pp), beat `single_phi4_14b` at `N=2` and `N=4`, and landed just `1.7` pp shy of `single_phi4_14b` at `N=8` (`85.0%` vs `86.7%`).
 
 ---
 
