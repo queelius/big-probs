@@ -11,10 +11,11 @@ REPO_ROOT="$(cd "$PILOT_DIR/.." && pwd)"
 cd "$PILOT_DIR"
 export PYTHONPATH="$REPO_ROOT:$PILOT_DIR"
 export PYTHONUNBUFFERED=1
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 
 PY="/project/alex_phd/envs/vllm/bin/python"
 echo "Using CUDA+HF Python: $PY"
-"$PY" -c "import torch, transformers; assert torch.cuda.is_available(); print('torch:', torch.__version__, 'transformers:', transformers.__version__, 'gpu:', torch.cuda.get_device_name(0))"
+"$PY" -c "import torch, transformers; assert torch.cuda.is_available(); print('torch:', torch.__version__, 'transformers:', transformers.__version__, 'gpu:', torch.cuda.get_device_name(0), 'free_gb:', round(torch.cuda.mem_get_info()[0]/1e9, 2))"
 
 OUT_DIR="${OUT_DIR:-$PILOT_DIR/runs/exp018}"
 mkdir -p "$OUT_DIR"
@@ -26,8 +27,8 @@ mkdir -p "$OUT_DIR"
   --group-size 8 \
   --rl-steps 120 \
   --batch-size 4 \
-  --chunk-size 8 \
-  --eval-batch-size 16 \
+  --chunk-size 4 \
+  --eval-batch-size 8 \
   --n-train 4000 \
   --n-eval 200 \
   --lora-rank 16 \

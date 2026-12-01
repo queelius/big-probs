@@ -109,3 +109,37 @@ def test_rl_step_with_thought_kl_runs_inline_and_prepend_and_updates_only_lora()
     # Base weights must remain 100% frozen (DE-002), while LoRA weights updated
     assert torch.equal(m.q_proj.base.weight, base_w_before)
     assert float(m.q_proj.lora_b.abs().sum().item()) > 0.0
+
+
+def test_microbatched_backward_matches_full_batch_parameter_update_exactly() -> None:
+    """Verify chunk_size=2 produces identical parameter updates to chunk_size=64 (exact math parity)."""
+    import copy
+
+    torch.manual_seed(11)
+    m1 = _TinyHFStyleLM(vocab=32, d=16)
+    inject_lora(m1, rank=4, alpha=8.0)
+    m2 = copy.deepcopy(m1)
+
+    opt1 = torch.optim.SGD([p for p in m1.parameters() if p.requires_grad], lr=0.1)
+    opt2 = torch.optim.SGD([p for p in m2.parameters() if p.requires_grad], lr=0.1)
+    tp = [[1, 2, 3, 4], [2, 3, 4, 5]]
+    ep = [[1, 2, 6], [2, 3, 6]]
+    tgts = [[7, 8], [9]]
+
+    torch.manual_seed(99)
+    s1 = rl_step_with_thought_kl(
+        m1, opt1, tp, ep, tgts,
+        thought_position="prepend", reward_type="R2_log",
+        open_ids=[10], close_ids=[11], thought_len=4, group_size=4,
+        pad_id=0, device=torch.device("cpu"), beta_kl_thought=0.04, chunk_size=2,
+    )
+    torch.manual_seed(99)
+    s2 = rl_step_with_thought_kl(
+        m2, opt2, tp, ep, tgts,
+        thought_position="prepend", reward_type="R2_log",
+        open_ids=[10], close_ids=[11], thought_len=4, group_size=4,
+        pad_id=0, device=torch.device("cpu"), beta_kl_thought=0.04, chunk_size=64,
+    )
+    assert abs(s1["loss_total"] - s2["loss_total"]) < 1e-5
+    for p1, p2 in zip(m1.parameters(), m2.parameters()):
+        assert torch.allclose(p1, p2, atol=1e-5)

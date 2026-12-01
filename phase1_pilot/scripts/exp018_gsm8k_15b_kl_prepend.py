@@ -38,6 +38,7 @@ from scripts.exp016_gsm8k_prepend_vs_rlp import (
     INLINE_OPEN,
     PREPEND_CLOSE,
     PREPEND_OPEN,
+    _pad_left,
     assemble_sequence,
     compute_ntp_loss_multitoken,
     evaluate_multitoken_continuation_logits,
@@ -222,53 +223,106 @@ def rl_step_with_thought_kl(
         ref_seq_nll = float(sequence_nll_from_logits(ref_no_logits, targets_t, target_mask).mean().item())
         live_seq_nll = float(sequence_nll_from_logits(live_no_logits, targets_t, target_mask).mean().item())
 
-    # 3. Differentiable Dr. GRPO + DAPO PG + Schulman K3 thought KL + aux NTP + best-thought cont CE
+    # 3. Differentiable Dr. GRPO + DAPO PG + Schulman K3 thought KL (exact micro-batched accumulation!)
+    # Accumulating `.backward()` over rollout chunks of `chunk_size` yields mathematically identical
+    # gradients to full-batch backward while cutting activation VRAM by `~(B*G)/chunk_size` (~8x).
     model.train()
     optimizer.zero_grad(set_to_none=True)
-    new_logprobs = recompute_thought_logprobs_chunked(
-        model, thought_prompt_seqs, gen_suffix_ids=[], thought_ids=thought_ids,
-        pad_id=pad_id, device=device, temperature=temperature, chunk_size=chunk_size,
-    )
-    pg_mask = active[:, None, None].expand(bsz, group_size, thought_len)
-    loss_pg, clip_frac = compute_dapo_pg_loss(
-        new_logprobs=new_logprobs,
-        old_logprobs=old_logprobs.detach(),
-        advantages=advantages,
-        token_mask=pg_mask,
-        max_thought_len=thought_len,
-        clip_low=0.2,
-        clip_high=0.28,
-    )
-    kl_per_tok = schulman_k3_kl(new_logprobs, ref_thought_logprobs)
-    loss_kl = kl_per_tok.mean()
-    loss_ntp = compute_ntp_loss_multitoken(model, eval_prefix_seqs, target_seqs, pad_id, device)
 
-    loss_cont = torch.zeros((), device=device)
+    flat_seqs: list[list[int]] = []
+    for b in range(bsz):
+        base = thought_prompt_seqs[b]
+        for g in range(group_size):
+            flat_seqs.append(base + thought_ids[b, g].tolist()[:-1])
+    flat_targets = thought_ids.reshape(bsz * group_size, thought_len)
+    flat_old_lp = old_logprobs.detach().reshape(bsz * group_size, thought_len)
+    flat_ref_lp = ref_thought_logprobs.detach().reshape(bsz * group_size, thought_len)
+    flat_adv = advantages.reshape(bsz * group_size)
+    flat_active = active[:, None].expand(bsz, group_size).reshape(bsz * group_size)
+
+    total_rollouts = bsz * group_size
+    n_active_rollouts = max(1, int(active.sum().item()) * group_size)
+    temp = max(float(temperature), 1e-5)
+    loss_pg_val = 0.0
+    loss_kl_val = 0.0
+    clip_num = 0.0
+    clip_den = 0.0
+
+    for s in range(0, total_rollouts, chunk_size):
+        e = min(total_rollouts, s + chunk_size)
+        sub_n = e - s
+        kl_scale = float(sub_n) / float(total_rollouts)
+
+        sub_seqs = flat_seqs[s:e]
+        sub_tgts = flat_targets[s:e]
+        sub_old = flat_old_lp[s:e]
+        sub_ref = flat_ref_lp[s:e]
+        sub_adv = flat_adv[s:e]
+        sub_mask = flat_active[s:e, None].expand(sub_n, thought_len)
+
+        inp, mask = _pad_left(sub_seqs, pad_id, device)
+        pos_ids = (mask.cumsum(dim=1) - 1).clamp(min=0)
+        out = model(input_ids=inp, attention_mask=mask, position_ids=pos_ids, use_cache=False)
+        logits = out.logits[:, -thought_len:, :].float() / temp
+        log_probs = F.log_softmax(logits, dim=-1)
+        sub_new = log_probs.gather(-1, sub_tgts.unsqueeze(-1)).squeeze(-1)  # [sub_n, L]
+
+        # Exact Dr. GRPO + DAPO per-chunk PG loss: passing global `n_active_groups=n_active_rollouts`
+        # with G_sub=1 divides every chunk by the exact global denominator `n_active * G * L_max`.
+        sub_pg, sub_clip = compute_dapo_pg_loss(
+            new_logprobs=sub_new.unsqueeze(1),
+            old_logprobs=sub_old.unsqueeze(1),
+            advantages=sub_adv.unsqueeze(1),
+            token_mask=sub_mask.unsqueeze(1),
+            max_thought_len=thought_len,
+            clip_low=0.2,
+            clip_high=0.28,
+            n_active_groups=n_active_rollouts,
+        )
+        sub_kl = schulman_k3_kl(sub_new, sub_ref).mean()
+        chunk_loss = sub_pg + (kl_scale * beta_kl_thought) * sub_kl
+        chunk_loss.backward()
+
+        loss_pg_val += float(sub_pg.item())
+        loss_kl_val += kl_scale * float(sub_kl.item())
+        active_cnt = float(sub_mask.float().sum().item())
+        clip_num += float(sub_clip) * active_cnt
+        clip_den += active_cnt
+
+    # Auxiliary no-thought NTP loss + best-thought continuation CE (backwarded separately to stay low-VRAM)
+    loss_ntp = compute_ntp_loss_multitoken(model, eval_prefix_seqs, target_seqs, pad_id, device)
+    (lambda_ntp * loss_ntp).backward()
+    loss_ntp_val = float(loss_ntp.item())
+
+    loss_cont_val = 0.0
     if continuation_sft_weight > 0.0:
         best_g = rewards.argmax(dim=-1).tolist()
         best_seqs = [cont_seqs[b * group_size + best_g[b]] for b in range(bsz)]
         best_logits, best_tgts, best_mask = evaluate_multitoken_continuation_logits(
-            model, best_seqs, target_seqs, pad_id, device, chunk_size=chunk_size
+            model, best_seqs, target_seqs, pad_id, device, chunk_size=min(chunk_size, bsz)
         )
         loss_cont = sequence_nll_from_logits(best_logits, best_tgts, best_mask).mean()
+        (continuation_sft_weight * loss_cont).backward()
+        loss_cont_val = float(loss_cont.item())
 
-    loss_total = (
-        loss_pg
-        + beta_kl_thought * loss_kl
-        + lambda_ntp * loss_ntp
-        + continuation_sft_weight * loss_cont
-    )
-    loss_total.backward()
     trainable = [p for p in model.parameters() if p.requires_grad]
     torch.nn.utils.clip_grad_norm_(trainable, grad_clip)
     optimizer.step()
 
+    loss_total_val = (
+        loss_pg_val
+        + beta_kl_thought * loss_kl_val
+        + lambda_ntp * loss_ntp_val
+        + continuation_sft_weight * loss_cont_val
+    )
+    clip_frac = clip_num / clip_den if clip_den > 0.0 else 0.0
+
     return {
-        "loss_total": float(loss_total.item()),
-        "loss_pg": float(loss_pg.item()),
-        "loss_kl": float(loss_kl.item()),
-        "loss_ntp": float(loss_ntp.item()),
-        "loss_cont": float(loss_cont.item()),
+        "loss_total": loss_total_val,
+        "loss_pg": loss_pg_val,
+        "loss_kl": loss_kl_val,
+        "loss_ntp": loss_ntp_val,
+        "loss_cont": loss_cont_val,
         "mean_reward": float(rewards.mean().item()),
         "reward_std": float(group_std.mean().item()),
         "zero_var_frac": zero_var_frac,
