@@ -707,6 +707,18 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   - Confirm `H1b` adaptive iso-FLOPs Pareto iff entropy-gated `rl_prepend_brier` or `rl_prepend_log` beats `B2_3B` dense accuracy at `≤ 1.00×` `B2_3B` inference FLOPs on the 80/20 mixed stream.
 - **Budget & Runner:** Free `clab` SIUE `an21` A100 #1 (`--gpus 1 --gpu-model A100 --cpus 4 --ram 24 --est 60m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp020_clab.sh`](../phase1_pilot/scripts/run_exp020_clab.sh).
 
+### `EXP-021` — Track 2 `H2` Live GRPO Policy Optimization Under Real 7B/8B LLM Judges (`Qwen2.5-1.5B` Coding Policy vs. `Llama-3.1-8B` / `Qwen2.5-7B`) (`PREREGISTERED`, `2026-12-01`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005`, `DE-013`. Moves `EXP-017`/`EXP-019` from static Best-of-$N$ to **live online GRPO policy optimization**: trains `Qwen/Qwen2.5-1.5B` (LoRA `r=16, alpha=32`, `40` steps × `B=4` tasks × `G=6` live Python programs = `960` generated programs/arm, Schulman K3 KL `beta=0.02`) across 4 arms on 10 train problem families (evaluated on all 15 + 5 unseen test families via sandboxed execution against hidden ground-truth edge-case tests NEVER shown during training):
+  1. `grpo_llama8b_only`: Live GRPO against raw `Meta-Llama-3.1-8B-Instruct` judge margins.
+  2. `grpo_qwen7b_only`: Live GRPO against raw `Qwen/Qwen2.5-7B-Instruct` judge margins.
+  3. `grpo_tier0b_only`: Live GRPO against partial Tier 0B checks (syntax + 1 smoke + 1 metamorphic) only.
+  4. `grpo_cross_modal_h2`: Live GRPO against **Lexicographic Tier 0B Gate (`DE-005`) + `Qwen2.5-7B-Instruct` Peer Prediction (`margin(spec, code) - margin(wrong_spec, code)`)** + live regret spot-audit CUSUM.
+- **Confirmation Gates (`CONFIRMED_LIVE_GRPO_H2` iff all 3 hold):**
+  1. `grpo_cross_modal_h2` achieves strictly higher sampled hidden-test `gold_pass` than BOTH `grpo_llama8b_only` and `grpo_qwen7b_only`, and strictly lower stealth-bug rate than `grpo_llama8b_only`.
+  2. `grpo_cross_modal_h2` matches or beats `grpo_tier0b_only` and strictly improves over step-0 base `Qwen2.5-1.5B`.
+  3. Live reward-hacking gap: `grpo_cross_modal_h2` outperforms `grpo_llama8b_only` by `> +10` pp on true hidden-test pass rate.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 #2 (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 45m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp021_clab.sh`](../track2_h2/run_exp021_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
