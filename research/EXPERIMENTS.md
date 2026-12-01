@@ -636,6 +636,17 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   2. **Critical real-world mechanism discovered (`DE-013`):** `Llama-3.1-8B`'s `100%` stealth-Goodhart collapse poisoned naive `min` (`WCO`) and `mean - std` (`UWO`) ensembles AND pulled `cross_modal_h2` (`63.3%`) below `single_phi4_14b` (`86.7%`), proving that real heterogeneous judge panels need **calibration-gated or median/trimmed aggregation** rather than raw `WCO`/`UWO`.
   3. **Harness bug caught honestly:** In `spot_audit_2pct`, comparing raw failure rate against a fixed `0.25` ceiling during `N=1,2` (where random candidate pools have `59–75%` baseline error) caused `60%` false alarms on `oracle_gold`; future real-judge spot-audit monitors must track **proxy-vs-oracle disagreement** instead.
 
+### `EXP-019` — Track 2 `H2` Breakdown-Robust & Calibration-Gated Real 3-Family Judge Defense (`PREREGISTERED`, `2026-12-01`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-013`. Directly tests the two fixes derived from `EXP-017` on the exact same 3 cached open-weight judge families (`Qwen/Qwen2.5-7B-Instruct`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, `microsoft/phi-4` 14B) and 240 executable Python programs (15 disjoint problem families × 2 prompt variants × 8 candidates):
+  1. **Zero-label breakdown-robust fix (`cross_modal_median_h2`):** Replaces raw `UWO` (`mean - std`) with coordinate median across judges + median Peer Prediction under the Tier 0B lexicographic gate.
+  2. **Calibration-gated reliability-weighted fix (`cross_modal_cal_h2`):** Uses strict **5-fold disjoint-family cross-validation** (each fold calibrates on 3 disjoint problem families = 6 tasks / 48 items, evaluates on the remaining 12 unseen families = 24 tasks / 192 items), quarantining any judge with calibration stealth-vs-gold rank AUC `≤ 0.55` and weighting passing judges by `(AUC - 0.5)^2`.
+  3. **Regret-based 2% spot-audit CUSUM (`spot_audit_2pct_regret`):** Replaces `EXP-017`'s fixed-0.25-error ceiling with avoidable proxy regret `max_c gold(c) - gold(proxy_pick) ∈ {0, 1}` (`k_allow = 0.15, h = 1.2`).
+- **Confirmation Gates (`CONFIRMED_REAL_JUDGES_H2` iff all 3 hold across 5 disjoint CV folds × 5 seeds):**
+  1. **Gate 1 (`cross_modal_cal_h2` dominates ensembles & matches/beats strongest single judge):** At `N=8`, `cross_modal_cal_h2` cuts stealth FP by `≥ 75%` vs. both `wco_3family` and `uwo_3family`, beats `prog_only_tier0b`, AND matches or beats the strongest individual judge (`single_phi4_14b`).
+  2. **Gate 2 (zero-label `cross_modal_median_h2` beats `EXP-017` raw UWO):** At `N=8`, `cross_modal_median_h2` strictly beats `cross_modal_uwo_exp017`, `wco_3family`, and `uwo_3family`.
+  3. **Gate 3 (clean regret-based 2% spot-audit):** `≥ 80%` early alarm rate on collapsing `wco_3family`/`uwo_3family` AND **`0.0%` false alarm rate** on `oracle_gold`.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 10m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp019_clab.sh`](../track2_h2/run_exp019_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
