@@ -575,6 +575,21 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`PARTIAL_MICRO_2OF3_GATES`, `CLM-025`–`CLM-027`):** Passed Gates 2 & 3 cleanly on 5/5 fresh seeds; Gate 1 showed a massive `11.4×` in-support confounding collapse (`8.2%` vs. `94.8%` oracle, `+0.453`, 5/5 seeds) but missed the literal `< 0.0` sign threshold on `naive_lift_mean` (`+0.0436`). Together with `EXP-013`, all three tracks now have live, audited empirical evidence.
 
+### `EXP-016` — Real GSM8K Benchmark: Ephemeral Prepended Context vs. RLP-Style Inline SSL-as-RL (`Qwen2.5-0.5B` vs. `1.5B`/`3B`) (`PREREGISTERED`, `2026-11-30`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1a`, `H1b`, `DE-006`, `DE-011`. Directly tests our Track 1 proposal (**Ephemeral Prepended Background Context + bounded `R3_brier`**) head-to-head against the closest 2026 baseline (**RLP**, NVlabs ICLR 2026, `arXiv:2510.01265`: **inline `<think>` + clipped `R2_log`**) on **real OpenAI GSM8K word problems** (ZERO gold solution rationales shown during training—pure unsupervised multi-token answer prediction!) benchmarked against **`3.1×` (`Qwen2.5-1.5B`) and `6.2×` (`Qwen2.5-3B`) dense parameter-scaled no-thought ceilings**.
+- **2×2 Factorial Arms (`Qwen/Qwen2.5-0.5B`, `150` live RL steps, `G=4`, `thought_len=64`, `batch_size=8`, `lr=1e-5`, `lambda_ntp=0.2`, `continuation_sft_weight=0.2`, frozen reference anchor):**
+  1. `rl_inline_log`: RLP baseline (`inline` `[prefix, <think> z </think>] -> A` + clipped `R2_log`, $\tau=5.0$).
+  2. `rl_inline_brier`: `inline` + `R3_brier` (separates reward from placement).
+  3. `rl_prepend_log`: `prepend` (`[<think> z </think>\n\n, prefix] -> A`) + clipped `R2_log` (separates placement from reward).
+  4. `rl_prepend_brier`: Full proposal (`prepend` + `R3_brier`).
+  - All 4 arms share the identical neutral thought-generation cue (`\nScratchpad: `) so step-0 math scratchpads are 100% matched across inline and prepend.
+- **Frozen Evaluation (`n = 200` official GSM8K `test` + `n = 50` everyday English `cloze`):**
+  - Exact numeric greedy EM, exact per-answer multi-token sequence NLL (`BL-07`), swapped-thought faithfulness (`ΔNLL_swap`), half-truncated faithfulness (`ΔNLL_trunc`, `DE-006`), `cloze` preservation (`DE-011`), FLOPs/token vs. `1.5B`/`3B`, and **10 pre-specified Bonferroni-corrected paired McNemar tests**.
+- **Decision Rules:**
+  - **Prepend beats RLP inline on real GSM8K and/or Cloze:** Confirmed iff `rl_prepend_brier` beats `rl_inline_log` on GSM8K EM and/or Cloze (`p_bonf10 < 0.05`).
+  - **Real causal reasoning lift & weight-class punching (`H1b`):** Confirmed iff `rl_prepend_brier` strictly beats base `0.5B` no-thought (`p_bonf10 < 0.05`) with positive causal faithfulness (`ΔNLL_swap > 0.15` nats and `ΔNLL_trunc > 0`), and reports exact comparison against `B2a_1.5B` (`3.1×`) and `B2b_3B` (`6.2×`) no-thought ceilings.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --cpus 4 --ram 24 --est 40m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp016_clab.sh`](../phase1_pilot/scripts/run_exp016_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
