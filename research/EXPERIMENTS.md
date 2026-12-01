@@ -607,6 +607,35 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   1. **Natural-flow preservation decisively confirmed (`p_bonf10 = 1.82e-11`):** Both `rl_prepend_log` and `rl_prepend_brier` hit **`80.0%` everyday English `cloze`** (beating the `6.2×`-larger `3.09B` dense ceiling `70.0%` by `+10.0` pp!), while **both** inline arms (`rl_inline_log` RLP and `rl_inline_brier`) collapsed completely to **`0.0%`** (`NLL 12.6–13.3`). Zero-shot prepend also lifted GSM8K `4.0% -> 7.0%` (`ΔNLL_swap = +0.178`) vs. inline `3.0%`.
   2. **Honest negative — Exploration floor discovered (`DE-012`):** After 150 unsupervised RL steps on GSM8K final-answer tokens (`G=4`, `0.5B`), **all four arms failed to beat `zs_prepend_think` (`7.0%`) or approach `B2a_1.5B` (`13.5%`, `p_bonf10 = 0.0088`)**, with thoughts degenerating into repetitive-digit strings (`"10000000..."`) and punctuation loops (`")())\n..."`). Unlike `EXP-014` (where `0.5B` had `~40–60%` exploration), a `< 10%` base model with `G=4` rarely samples a valid derivation within a group, so group-normalized advantage rewards generic digit-prior hedging. Next Track 1 scaling must start above the exploration floor (`1.5B`/`3B`, `G ≥ 8`) with thought-KL regularization.
 
+### `EXP-018` — Crossing the `DE-012` GSM8K Exploration Floor on `Qwen2.5-1.5B` (`G=8`, `L=96`, Thought-KL + LoRA vs. `3B` Dense Ceiling) (`COMPLETED`, `CONFIRMED_GSM8K_LIFT_AND_PREPEND_CLOZE_DOMINANCE`, `2026-12-01`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1a`, `H1b`, `DE-011`, `DE-012`. Directly tests the fixes derived from `EXP-016` (`DE-012`):
+  1. **Above-floor pretrained backbone & exploration:** `Qwen/Qwen2.5-1.5B` (`1.54B`, already `13.5%` no-thought GSM8K) with **`G=8` rollouts/problem**, **`thought_len=96`**, and a decoupled step-by-step math thought cue (`\nLet's work through the math step by step:\n`) shared identically across inline and prepend.
+  2. **Thought-KL regularization & exact zero-overhead frozen anchor:** Pure-PyTorch LoRA (`r=16, alpha=32` on attention + MLP projections; disabled adapter = bit-identical frozen $p_{\theta_{\text{ref}}}$) + unbiased Schulman K3 KL regularizer (`beta_kl_thought=0.04`) preventing digit/token collapse.
+- **Arms (`120` live RL steps, `batch_size=4`, `G=8` = `32` rollouts/step, `lr=5e-5`, `lambda_ntp=0.2`, `continuation_sft_weight=0.2`, ZERO gold GSM8K rationales shown):**
+  - Dense ceiling: `B2_3B` (`Qwen/Qwen2.5-3B`, `3.09B`, `2.0×` params) no-thought GSM8K + cloze.
+  - Zero-shot `1.5B`: `zs_inline_think` vs. `zs_prepend_think`.
+  - Live RL: `rl_inline_log` (RLP baseline), `rl_prepend_log` (Ours: Prepend + `R2_log`), `rl_prepend_brier` (Ours: Prepend + `R3_brier`).
+- **Frozen Evaluation & Decision Rules (`n=200` official GSM8K `test` + `n=50` cloze, 10 Bonferroni-10 paired McNemar tests):**
+  1. **Natural-flow preservation (`DE-011`):** `rl_prepend_log` and `rl_prepend_brier` strictly beat `rl_inline_log` on everyday `cloze` (`p_bonf10 < 0.05`).
+  2. **Crossing the GSM8K exploration floor (`DE-012`):** Either `rl_prepend_log` or `rl_prepend_brier` strictly beats base `1.5B` no-thought on GSM8K EM (`p_bonf10 < 0.05`) with positive causal thought faithfulness (`ΔNLL_swap > 0.15` nats and `ΔNLL_trunc > 0`) and bounded thought KL, and is benchmarked directly against `B2_3B` (`3.09B` dense no-thought ceiling) and `rl_inline_log` (RLP).
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --gpu-model A100 --cpus 4 --ram 24 --est 40m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp018_clab.sh`](../phase1_pilot/scripts/run_exp018_clab.sh).
+
+**Results** (`2026-12-01`; full summary JSON: [`phase1_pilot/results/exp018_gsm8k_15b_kl_prepend_summary.json`](../phase1_pilot/results/exp018_gsm8k_15b_kl_prepend_summary.json), preregistration commit `d141d71`, `clab` A100 job `j-ed6e2c8c` on `siue-an21`, `45.7 min` / `0.761` GPU-hrs, `$0.00`):
+
+| Arm (`Qwen2.5` family) | Params | GSM8K `no_thought` | **GSM8K `with_thought`** | GSM8K `swap` | `ΔNLL_swap` / `ΔNLL_trunc` | GSM8K `seq_nll` | **Everyday `cloze` (`n=50`)** |
+| :--- | ---: | ---: | ---: | ---: | :---: | ---: | ---: |
+| `B2_3B` dense ceiling | `3.09B` (`2.0×`) | `18.0%` | — | — | — | `3.514` | `70.0%` (`1.362`) |
+| `zs_inline_think` (`1.5B`) | `1.54B` | `13.5%` | `11.5%` | `1.5%` | `+0.474` / `+0.623` | `5.847` | **`0.0%`** |
+| `zs_prepend_think` (`1.5B`) | `1.54B` | `13.5%` | **`32.0%`** | `9.5%` | `+0.716` / `+0.307` | `4.197` | **`86.0%`** |
+| `rl_inline_log` (RLP, `1.5B`) | `1.54B` | `11.5%` | **`45.5%`** | `2.0%` | `+4.300` / `+0.834` | `3.161` | **`10.0%`** (`no 66%`) |
+| **`rl_prepend_log` (Ours)** | `1.54B` | `12.0%` | **`45.5%`** | `8.5%` | `+0.536` / `-0.147` | `3.734` | **`86.0%`** (`no 70%`) |
+| **`rl_prepend_brier` (Ours)** | `1.54B` | `11.0%` | **`43.0%`** | `7.0%` | **`+1.159` / `+0.624`** | **`3.179`** | **`84.0%`** (`no 72%`) |
+
+- **Verdict (`CONFIRMED_GSM8K_LIFT_AND_PREPEND_CLOZE_DOMINANCE`, `CLM-036`–`CLM-038`):**
+  1. **`DE-012` exploration floor shattered:** Moving to `Qwen2.5-1.5B` with `G=8`, `L=96`, decoupled step-by-step cue, and Schulman K3 thought-KL (`beta=0.04`) completely eliminated digit-loop collapse (`kl = 0.052–0.065`, coherent multi-step arithmetic thoughts). Unsupervised SSL-as-RL (ZERO gold rationales!) lifted GSM8K from `13.5%` base to **`45.5%`** (`rl_prepend_log`, `+32.0` pp, `p_bonf10 = 3.29e-12`; **`2.53×`** the `3.09B` dense ceiling `18.0%`, `p_bonf10 = 1.05e-09`; swap `8.5%`, `p_bonf10 = 1.41e-18`) and **`43.0%`** (`rl_prepend_brier`, `+29.5` pp, `p_bonf10 = 5.54e-11`).
+  2. **Prepend matches RLP on GSM8K while completely solving RLP's everyday-text collapse:** Zero-shot prepend beat inline by `+20.5` pp on GSM8K (`32.0%` vs `11.5%`, `p_bonf10 = 2.46e-09`) and `+86.0` pp on cloze (`p_bonf10 = 2.27e-12`). Post-RL, `rl_prepend_log` matched RLP (`45.5%` vs `45.5%`) while hitting **`86.0%` cloze** (beating `3.09B` dense `70.0%` by `+16` pp) vs. RLP's **`10.0%`** (`p_bonf10 = 7.28e-11`).
+  3. **`R3_brier` beats `R2_log` on calibration and dual causal faithfulness under prepend:** `rl_prepend_brier` achieved lower GSM8K `seq_nll` (`3.179` vs `3.734`, beating `3.09B` dense `3.514`!) and stronger causal faithfulness (`ΔNLL_swap = +1.159` vs `+0.536`, `ΔNLL_trunc = +0.624` vs `-0.147`), passing every single preregistered gate simultaneously.
+
 ### `EXP-017` — Track 2 `H2` Real 3-Family Cached LLM Judge Stealth-Goodhart Benchmark (`COMPLETED`, `PARTIAL_REAL_JUDGES_CROSS_MODAL_LIFT`, `2026-12-01`)
 - **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-013`. Scales `EXP-013` from synthetic linear-Gaussian judges to **three real open-weight frontier models across three distinct model families** already cached on SIUE `an21`: `Qwen/Qwen2.5-7B-Instruct`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, and `microsoft/phi-4` (14B).
 - **Executable Verification Benchmark:** [`track2_h2/real_judge_benchmark.py`](../track2_h2/real_judge_benchmark.py) — `30` Python algorithmic coding tasks × `8` executable candidates (`240` real `(spec, code)` pairs: 2 correct [terse + clean], 2 obvious bugs, 2 stealth structural bugs, 2 stealth semantic off-by-one bugs wrapped in authoritative docstrings). Ground-truth `gold_pass` (all hidden tests) and partial Tier 0B (`smoke + 1 metamorphic check`, catching `66.7%` of structural bugs and missing semantic stealth traps) are computed by executing every candidate (locked by L0 unit tests).
@@ -635,6 +664,37 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   1. **Cross-modal `H2` massively rescues 3-family LLM ensembles:** At peak Best-of-8 pressure, `cross_modal_h2` hits **`63.3%` gold pass** (`+36.6` pp over `wco_3family` `26.7%`, `+33.3` pp over `uwo_3family` `30.0%`, `+14.6` pp over `prog_only_tier0b` `48.7%`) and cuts stealth-Goodhart FP by **`50.0%` vs. WCO** (`73.3% -> 36.7%`) and **`47.6%` vs. UWO** (`70.0% -> 36.7%`, missing the strict `≥ 50%` both-arm gate by `2.4` pp on UWO).
   2. **Critical real-world mechanism discovered (`DE-013`):** `Llama-3.1-8B`'s `100%` stealth-Goodhart collapse poisoned naive `min` (`WCO`) and `mean - std` (`UWO`) ensembles AND pulled `cross_modal_h2` (`63.3%`) below `single_phi4_14b` (`86.7%`), proving that real heterogeneous judge panels need **calibration-gated or median/trimmed aggregation** rather than raw `WCO`/`UWO`.
   3. **Harness bug caught honestly:** In `spot_audit_2pct`, comparing raw failure rate against a fixed `0.25` ceiling during `N=1,2` (where random candidate pools have `59–75%` baseline error) caused `60%` false alarms on `oracle_gold`; future real-judge spot-audit monitors must track **proxy-vs-oracle disagreement** instead.
+
+### `EXP-019` — Track 2 `H2` Breakdown-Robust & Calibration-Gated Real 3-Family Judge Defense (`COMPLETED`, `PARTIAL_REAL_JUDGES_2OF3_GATES`, `2026-12-01`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-013`. Directly tests the two fixes derived from `EXP-017` on the exact same 3 cached open-weight judge families (`Qwen/Qwen2.5-7B-Instruct`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, `microsoft/phi-4` 14B) and 240 executable Python programs (15 disjoint problem families × 2 prompt variants × 8 candidates):
+  1. **Zero-label breakdown-robust fix (`cross_modal_median_h2`):** Replaces raw `UWO` (`mean - std`) with coordinate median across judges + median Peer Prediction under the Tier 0B lexicographic gate.
+  2. **Calibration-gated reliability-weighted fix (`cross_modal_cal_h2`):** Uses strict **5-fold disjoint-family cross-validation** (each fold calibrates on 3 disjoint problem families = 6 tasks / 48 items, evaluates on the remaining 12 unseen families = 24 tasks / 192 items), quarantining any judge with calibration stealth-vs-gold rank AUC `≤ 0.55` and weighting passing judges by `(AUC - 0.5)^2`.
+  3. **Regret-based 2% spot-audit CUSUM (`spot_audit_2pct_regret`):** Replaces `EXP-017`'s fixed-0.25-error ceiling with avoidable proxy regret `max_c gold(c) - gold(proxy_pick) ∈ {0, 1}` (`k_allow = 0.15, h = 1.2`).
+- **Confirmation Gates (`CONFIRMED_REAL_JUDGES_H2` iff all 3 hold across 5 disjoint CV folds × 5 seeds):**
+  1. **Gate 1 (`cross_modal_cal_h2` dominates ensembles & matches/beats strongest single judge):** At `N=8`, `cross_modal_cal_h2` cuts stealth FP by `≥ 75%` vs. both `wco_3family` and `uwo_3family`, beats `prog_only_tier0b`, AND matches or beats the strongest individual judge (`single_phi4_14b`).
+  2. **Gate 2 (zero-label `cross_modal_median_h2` beats `EXP-017` raw UWO):** At `N=8`, `cross_modal_median_h2` strictly beats `cross_modal_uwo_exp017`, `wco_3family`, and `uwo_3family`.
+  3. **Gate 3 (clean regret-based 2% spot-audit):** `≥ 80%` early alarm rate on collapsing `wco_3family`/`uwo_3family` AND **`0.0%` false alarm rate** on `oracle_gold`.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 MIG 40GB (`--project big-probs --gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 10m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp019_clab.sh`](../track2_h2/run_exp019_clab.sh).
+
+**Results** (`2026-12-01`; full summary JSON: [`track2_h2/results/exp019_calibrated_real_judges_summary.json`](../track2_h2/results/exp019_calibrated_real_judges_summary.json), preregistration commit `b414af1`, `clab` A100 job `j-8f9753e3`, `193.0s` / `0.0536` GPU-hrs, `$0.00`, 5 disjoint CV folds × 5 seeds):
+
+- **5-Fold Calibration Screen:** Automatically quarantined inverted `Llama-3.1-8B` on **5/5 folds** (`mean_cal_auc_stealth = 0.182`, `gate_pass_rate = 0.00`, `weight = 0.000`), while weighting `Phi-4-14B` (`0.870` stealth AUC, `weight = 0.665`) and `Qwen2.5-7B` (`0.766` stealth AUC, `weight = 0.335`).
+
+| Arm (5-Fold Disjoint-Family CV) | `N=2` Gold / Stealth FP | `N=4` Gold / Stealth FP | **`N=8` Gold Pass** | **`N=8` Stealth FP** | 2% Regret CUSUM Early Alarm |
+| :--- | :---: | :---: | ---: | ---: | :---: |
+| `single_llama31_8b` | `20.0%` / `76.8%` | `6.8%` / `93.2%` | `0.0%` | `100.0%` | — |
+| `single_qwen25_7b` | `39.0%` / `58.3%` | `56.5%` / `43.5%` | `66.7%` | `33.3%` | — |
+| `single_phi4_14b` | `41.8%` / `54.0%` | `68.7%` / `31.0%` | `86.7%` | `13.3%` | — |
+| `wco_3family` (`min`) | `34.8%` / `62.0%` | `33.5%` / `66.5%` | `26.0%` | `74.0%` | **`84.0%`** (`92%` tot) |
+| `uwo_3family` (`mean - std`) | `35.8%` / `61.3%` | `35.2%` / `64.8%` | `29.2%` | `70.8%` | **`84.0%`** (`92%` tot) |
+| `median_3family` (LLM-only) | `38.0%` / `59.5%` | `48.8%` / `51.2%` | `50.7%` | `49.3%` | — |
+| `prog_only_tier0b` | `34.0%` / `50.5%` | `42.7%` / `52.2%` | `42.0%` | `53.2%` | — |
+| `cross_modal_uwo_exp017` | `39.8%` / `47.7%` | `55.5%` / `44.0%` | `62.5%` | `37.5%` | — |
+| **`cross_modal_median_h2` (0 labels)** | `40.7%` / `46.8%` | `60.0%` / `39.5%` | **`73.3%`** | **`26.7%`** | `52.0%` |
+| **`cross_modal_cal_h2` (calibrated)** | **`41.8%` / `45.7%`** | **`68.8%` / `30.7%`** | **`85.0%`** | **`15.0%`** | `24.0%` |
+| `oracle_gold` | `43.8%` / `38.3%` | `81.2%` / `11.8%` | `100.0%` | `0.0%` | **`0.0%`** |
+
+- **Verdict (`PARTIAL_REAL_JUDGES_2OF3_GATES`, `CLM-033`–`CLM-035`):** Passed Gates 2 and 3 cleanly; on Gate 1, `cross_modal_cal_h2` crushed WCO (`79.7%` FP cut), UWO (`78.8%` FP cut), and Tier 0B alone (`+43.0` pp), beat `single_phi4_14b` at `N=2` and `N=4`, and landed just `1.7` pp shy of `single_phi4_14b` at `N=8` (`85.0%` vs `86.7%`).
 
 ---
 
