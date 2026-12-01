@@ -696,6 +696,17 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`PARTIAL_REAL_JUDGES_2OF3_GATES`, `CLM-033`–`CLM-035`):** Passed Gates 2 and 3 cleanly; on Gate 1, `cross_modal_cal_h2` crushed WCO (`79.7%` FP cut), UWO (`78.8%` FP cut), and Tier 0B alone (`+43.0` pp), beat `single_phi4_14b` at `N=2` and `N=4`, and landed just `1.7` pp shy of `single_phi4_14b` at `N=8` (`85.0%` vs `86.7%`).
 
+### `EXP-020` — Track 1 `H1` Off-Policy Gold-CoT SFT (`B5`) vs. On-Policy Prepend SSL-as-RL, `B3` Filler Control, OOD Transfer, & Adaptive FLOPs Pareto (`PREREGISTERED`, `2026-12-01`)
+- **Hypotheses & Questions:** `RQ-01`, `H1` (Tension 1 decisive test vs. `B5`), `H1a`, `H1b` (iso-FLOPs Pareto), `DE-006`, `DE-011`. Directly tests the four remaining Track 1 reviewer questions on `Qwen/Qwen2.5-1.5B` (LoRA `r=16, alpha=32`) vs. `Qwen/Qwen2.5-3B` (`2.0×` dense):
+  1. **`B3_filler_15b` (`DE-006`):** Prepending 96 neutral pause tokens (`" ..."`) — isolates reasoning content from KV/attention padding.
+  2. **`B5_gold_sft` (`H1` Tension 1 off-policy SFT control):** Supervised fine-tuning on GSM8K's actual human gold CoT rationales (`120` steps, `batch_size=8`) vs. unsupervised on-policy `rl_prepend_brier`, `rl_prepend_log`, and `rl_inline_log` (`120` steps, `G=8`, `L=96`, `beta_kl=0.04`, ZERO gold rationales).
+  3. **5-Axis Frozen Evaluation:** (a) GSM8K (`n=300` EM, `seq_nll`, `ΔNLL_swap`, `ΔNLL_trunc`, `pass@4` on `n=150`), (b) unseen OOD algorithmic transfer (`n=120` 3-hop/4-hop symbolic pointers + `n=100` 2-step modular arithmetic), (c) everyday English `cloze` (`n=50`) + Regime 3 symmetric aleatoric calibration (`n=50` coin/draw prompts), (d) non-target hidden-state cosine drift, LoRA Frobenius drift, & next-token KL from base, and (e) **adaptive entropy-gated inference FLOPs Pareto curve** (`frac ∈ {0, 20, 40, 60, 80, 100}%`) vs. `B2_3B` (`1.00×` FLOPs) on raw and 80/20 mixed traffic.
+- **Decision Rules (`12` Bonferroni-12 paired McNemar tests):**
+  - Confirm reasoning content over padding iff `rl_prepend_brier`/`rl_prepend_log` beat `B3_filler_15b` on GSM8K (`p_bonf12 < 0.05`).
+  - Confirm `H1` latent-geometry/transfer advantage iff on-policy `rl_prepend_brier` shows lower non-target hidden/KL drift and higher or matched OOD transfer (`ood_pointer`, `ood_mod_arith`, `cloze`) relative to off-policy `B5_gold_sft`.
+  - Confirm `H1b` adaptive iso-FLOPs Pareto iff entropy-gated `rl_prepend_brier` or `rl_prepend_log` beats `B2_3B` dense accuracy at `≤ 1.00×` `B2_3B` inference FLOPs on the 80/20 mixed stream.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 #1 (`--gpus 1 --gpu-model A100 --cpus 4 --ram 24 --est 60m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp020_clab.sh`](../phase1_pilot/scripts/run_exp020_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
