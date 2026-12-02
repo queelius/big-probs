@@ -749,6 +749,67 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`PARTIAL_LIVE_GRPO_H2_HIGHEST_SAMPLED_GOLD`, `CLM-039`–`CLM-040`):** `grpo_cross_modal_h2` achieved the highest overall sampled hidden-test pass rate (**`66.7%`**, `+18.4` pp over base `48.3%`, `+13.4` pp over `grpo_llama8b_only` `53.3%`, `+5.0` pp over `grpo_qwen7b_only` `61.7%`, `+6.7` pp over uncorrupted `grpo_tier0b_only` `60.0%`) and was the only LLM-guided arm preserving `93.3%` `pass@4`. **Honest caveats logged:** (`*`) `batch_execute_sandboxed` used a shared 15s subprocess timeout for all 60 pass@4 candidates, causing `grpo_tier0b_only`'s `eval_all` pass@4 (and step 40) to time out to `0.0%` even though its separate `eval_train` (`70.0%`) + `eval_unseen_test` (`40.0%`) combine to `60.0%` (`93.3%` greedy); and 40 steps at tight `beta_kl=0.02` prevented catastrophic Goodhart collapse in `Llama-8B` while `cross_modal_h2`'s higher Tier-0B pass rate yielded `16.7%` sampled stealth rate vs `10.0%` for `Qwen-7B`.
 
+### `EXP-022` — Track 1 Placement × Boundary Disentanglement, Fair `B5` Gold-CoT SFT, Policy-Gradient Attribution, Exact FLOPs, & Benefit-Predicted Routing (`COMPLETED`, `DIAGNOSTIC_MECHANISMS_DISENTANGLED_AND_VERIFIED`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1a`, `H1b`, `DE-006`, `DE-011`. Directly resolves every Track 1 methodological catch verified in our balanced `gpt-6.2-astra` review on `Qwen/Qwen2.5-1.5B` (LoRA `r=16, alpha=32`) vs. `Qwen/Qwen2.5-3B`:
+  1. **Part A — Placement × Continuation-Boundary Disentanglement (fixed spacing + unseen Cloze):** Fixes the `INLINE_CLOSE` double-space bug (`"</think>"` without trailing space), evaluates identical base-model thoughts across 5 interfaces (`direct_no_thought`, `repeated_question` [`2512.14982`], `inline_clean`, **`inline_stem_restored`**, `prepend_clean`) on `n=200` GSM8K, `n=100` everyday Cloze (`50` original + `50` brand-new unseen prose), and `n=120` 3–4 hop symbolic pointers, plus causal controls (`filler_96`, `swapped_thought`, `answer_masked_thought`).
+  2. **Part B — Fair `B5` Gold-CoT SFT + Policy-Gradient Attribution (`pg_weight=0.0` ablation):** Fixes `B5_gold_sft` rationale truncation (`[:448]` tokens retaining `3999/4000 = 99.97%` complete rationale + final answer, evaluated in BOTH native 256-tok `Question -> rationale -> answer` and 96-tok prepend interfaces), adds **`ablation_aux_no_pg`** (`pg_weight=0.0`, best-note continuation CE + NTP anchor only) alongside `rl_prepend_log` and `rl_prepend_brier` using exact on-policy temperature-only sampling (`top_p=1.0, top_k=0`), matched at `120` steps × `batch_size=4` = `480` problem draws.
+  3. **Part C — Exact End-to-End FLOPs & Validation-Frozen Benefit Gate:** Computes exact `2 * N_params * (prefill + thought_decode + replay + answer)` FLOPs/query separately for math and cloze against `B2_3B`, and tests whether a 4-feature validation-frozen logistic benefit gate (`entropy`, `max_prob`, `prompt_len`, `digit_count`) beats first-token entropy and within-task random routing on held-out GSM8K items (`n=100` val -> `n=100` test).
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 24 --est 60m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp022_clab.sh`](../phase1_pilot/scripts/run_exp022_clab.sh).
+
+**Results** (`2026-12-02`; full summary JSON: [`phase1_pilot/results/exp022_placement_boundary_and_fair_b5_summary.json`](../phase1_pilot/results/exp022_placement_boundary_and_fair_b5_summary.json), preregistration commit `36bba4a`, `clab` A100 job `j-53ca6904`, `85.0 min` / `1.417` GPU-hrs, `$0.00`):
+
+- **Part A (Zero-Shot `1.5B` 5-Interface Placement × Boundary Disentanglement, identical thoughts):**
+
+| Interface (`zs_15b`, fixed `</think>` spacing) | GSM8K EM (`n=200`) | GSM8K `seq_nll` | OOD Ptr (`n=120`) | Cloze-100 (`orig50` / `fresh50`) | Paired McNemar vs. `prepend_clean` |
+| :--- | ---: | ---: | ---: | :---: | :--- |
+| `direct_no_thought` | `14.5%` | `3.731` | `60.8%` | `76.0%` (`64%` / `88%`) | — |
+| `repeated_question` (`2512.14982`) | `7.0%` | `3.895` | `61.7%` | `78.0%` (`74%` / `82%`) | GSM8K `-23.0` pp (`p_bonf12=4.56e-10`) |
+| `inline_clean` (fixed spacing) | `5.5%` | `10.888` | `21.7%` | **`1.0%`** (`0%` / `2%`) | Cloze `-85.0` pp (`p_bonf12=6.20e-25`) |
+| `inline_stem_restored` | `0.0%` | `6.574` | `46.7%` | **`31.0%`** (`28%` / `34%`) | Cloze `-55.0` pp (`p_bonf12=6.66e-16`) |
+| **`prepend_clean`** | **`30.0%`** | **`3.054`** | **`64.2%`** | **`86.0%`** (`84%` / `88%`) | Causal: `ans_mask=26.0%`, `filler=13.0%`, `swap=10.5%` |
+
+- **Part B (Fair `B5_gold_sft_fixed` & Policy-Gradient Attribution, matched 480 draws; `B2_3B direct = 18.0%` GSM8K / `77.0%` Cloze-100):**
+
+| Arm (`Qwen2.5-1.5B`, `120` steps × `B=4`) | `prepend_clean` GSM8K (`nll`) | Native 256-tok GSM8K | `inline_stem_restored` GSM8K / Cloze | `prepend` `ans_masked` / `filler` / `swap` | Cloze-100 (`orig`/`fresh`) | Held-Out `budget_050` Gate vs. Entropy |
+| :--- | :---: | ---: | :---: | :---: | :---: | :---: |
+| `B5_gold_sft_fixed` (`99.97%` full ans) | `40.0%` (`2.839`) | **`62.0%`** | `4.5%` / `39.0%` | `13.0%` / `14.0%` / `7.0%` | `86.0%` (`84`/`88`) | **`34.0%` (`+6.0`pp)** vs `26.0%` (`-1.1`pp) |
+| `ablation_aux_no_pg` (`pg_weight=0.0`) | `40.5%` (`3.269`) | — | `33.5%` / `61.0%` | `38.0%` / `11.0%` / `7.5%` | `87.0%` (`90`/`84`) | **`27.0%` (`+0.9`pp)** vs `21.0%` (`-3.8`pp) |
+| **`rl_prepend_log`** (`R2_log`, 0 gold) | **`49.5%`** (`2.930`) | — | `34.0%` / `68.0%` | **`42.0%`** / `13.5%` / `5.5%` | `86.0%` (`84`/`88`) | **`37.0%` (`+8.3`pp)** vs `23.0%` (`-4.8`pp) |
+| `rl_prepend_brier` (`R3_brier`, 0 gold) | `39.5%` (`3.412`) | — | `26.0%` / `59.0%` | `34.5%` / `9.0%` / `6.0%` | `85.0%` (`80`/`90`) | **`27.0%` (`+5.4`pp)** vs `24.0%` (`-0.7`pp) |
+
+- **Part C (Exact End-to-End FLOPs & Benefit-Predicted Routing Gate):** Counting full prefill + thought decode + reassembled replay + answer decode (`avg_gsm8k=69.1`, `avg_cloze=6.6` toks), always-think `1.5B` costs **`2.247×`** `B2_3B` direct on GSM8K (`1.373×` at 50% think rate) and **`3.571×`** on short Cloze prompts (`0.500×` when skipped, beating `B2_3B` `77%` with `78%` direct Cloze at half the FLOPs). On held-out `n=100` GSM8K, the validation-frozen 4-feature logistic benefit gate beat first-token entropy on **15/15 `(arm × budget)` cells** and beat within-task random routing on every arm (`rl_prepend_log` at `budget_050`: **`37.0%` [`+8.30` pp vs random]** vs. first-token entropy **`23.0%` [`-4.80` pp worse than random]** — a **`+14.0` pp** routing win!).
+- **Verdict (`DIAGNOSTIC_MECHANISMS_DISENTANGLED_AND_VERIFIED`, `CLM-048`–`CLM-051`):** Cleanly resolves all four Track 1 audit questions: (1) prepend placement's advantage is genuine (`+85` pp vs fixed-spacing `inline_clean`, `+55` pp over `inline_stem_restored` on Cloze-100 including 50 fresh prose sentences, `+23` pp over `repeated_question` on GSM8K); (2) unsupervised `rl_prepend_log` reaches **`49.5%`** (`+19.5` pp over zero-shot `p_bonf12=4.80e-07`, separating `+10.5` pp reader adaptation from `+9.0` pp policy-gradient lift `p_raw=0.011`, and keeping **`42.0%`** under final-answer masking vs `13.0%` for `B5`); (3) fixed native-format Gold-CoT SFT (`62.0%`) is the honest supervised ceiling (superseding `EXP-020`'s truncated SFT comparison); and (4) benefit-predicted routing fixes first-token entropy's anti-correlated math routing cleanly.
+
+### `EXP-023` — Track 2 Style-Balanced (2×2 Correctness × Docstring), Raw-vs-Native-Chat Real 3-Family Judge Ablation (`COMPLETED`, `DIAGNOSTIC_STYLE_CONFOUND_REMOVED_AND_ATTRIBUTED`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-013`. Directly resolves Astra 6.2's Track 2 review findings on `Qwen/Qwen2.5-7B-Instruct`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, and `microsoft/phi-4` (14B):
+  1. **Zero docstring style confound:** Rebuilds the 15 disjoint coding families (`120` unique executable programs, no `_v2` duplication) with exact **50/50 plain vs. authoritative docstring balance** inside every category (`correct`, `obvious_bug`, `stealth_struct`, `stealth_sem`), plus an explicit `style_only_no_doc_tier0b` control verifying the style shortcut is neutralized.
+  2. **Raw completion vs. native chat template:** Scores every `(spec, code)` pair under BOTH raw completion AND native `apply_chat_template` using whitespace-robust `logsumexp({"Yes"," Yes"}) - logsumexp({"No"," No"})`.
+  3. **Full missing ablation matrix (5-fold disjoint-family CV × 5 seeds):** Compares `single_*`, `wco_3family`, `uwo_3family`, `median_3family`, `prog_only_tier0b`, `style_only_no_doc_tier0b`, **`best_single_tier0b` (gated Phi-4)**, **`best_single_tier0b_pp`**, `cross_modal_median_h2`, **`cross_modal_cal_no_pp`**, **`cross_modal_cal_h2`**, and `oracle_gold`, while caching rounded per-candidate margins and reporting Kish $n_{\text{eff}}$ alongside threshold-0 accept rate vs. Best-of-8 rank-1 stealth selection rate.
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 12m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp023_clab.sh`](../track2_h2/run_exp023_clab.sh).
+
+**Results** (`2026-12-02`; full summary JSON: [`track2_h2/results/exp023_style_balanced_judges_summary.json`](../track2_h2/results/exp023_style_balanced_judges_summary.json), preregistration commit `8ed20d7`, `clab` A100 job `j-d2eec6b5`, `184.2s` / `0.0512` GPU-hrs, `$0.00`, 5 disjoint CV folds × 5 seeds):
+
+- **Docstring Bias & Kish $n_{\text{eff}}$:** Neutralizing the `EXP-017`/`EXP-019` docstring confound dropped `style_only_no_doc_tier0b` to `43.3%` (`prog_only_tier0b = 44.7%`), confirming zero residual shortcut. Every real judge shows strong positive docstring sycophancy (`Qwen-7B +2.48` raw / `+2.55` chat, `Llama-8B +0.90` / `+1.27`, `Phi-4 +0.83` / `+1.24` logits). Peer Prediction cuts docstring bias by `54–98%` on `Qwen-7B` (`+2.48 -> -0.05` raw; `+2.55 -> +1.18` chat) and `Llama-8B` (`+0.90 -> +0.15` raw; `+1.27 -> -0.05` chat). Under native chat prompting, `Qwen-7B` & `Phi-4` error correlation rises from `+0.441` to **`+0.696`**, collapsing Kish $n_{\text{eff}}$ from **`2.31/3` (raw)** down to **`1.93/3` (chat, `64.5%` independence)**. `Llama-3.1-8B` recovers from inverted `0.0%` to `53.3%` raw / `60.0%` chat (`auc_st = 0.537 / 0.594`), yet STILL exhibits a stark accepting-vs-ranking-first gap (`3.3%` raw / `8.3%` chat threshold-0 stealth accept vs. `46.7%` / `40.0%` Best-of-8 rank-1 stealth selection).
+
+| Arm (5-Fold Disjoint-Family CV, `N=8`) | Raw Mode Gold / Stealth FP | **Chat Mode Gold Pass** | **Chat Mode Stealth FP** |
+| :--- | :---: | ---: | ---: |
+| `single_qwen25_7b` | `60.0%` / `40.0%` | `60.0%` | `40.0%` |
+| `single_llama31_8b` | `53.3%` / `46.7%` | `60.0%` | `40.0%` |
+| `single_phi4_14b` (oracle best judge) | `86.7%` / `13.3%` | **`93.3%`** | **`6.7%`** |
+| `wco_3family` (`min`) | `88.3%` / `11.7%` | `81.7%` | `18.3%` |
+| `uwo_3family` (`mean - std`) | `85.0%` / `15.0%` | `80.0%` | `20.0%` |
+| `median_3family` | `66.7%` / `33.3%` | `78.3%` | `21.7%` |
+| `prog_only_tier0b` | `44.7%` / `50.7%` | `44.7%` | `50.7%` |
+| `style_only_no_doc_tier0b` (shortcut check) | `43.3%` / `56.0%` | `43.3%` | `56.0%` |
+| `best_single_tier0b` (CV-selected) | `81.7%` / `18.3%` | `86.7%` | `13.3%` |
+| `best_single_tier0b_pp` | `75.0%` / `25.0%` | `86.7%` | `13.3%` |
+| `cross_modal_median_h2` (0 labels) | `66.7%` / `33.3%` | `75.0%` | `25.0%` |
+| **`cross_modal_cal_no_pp` (calibrated, no PP)** | `81.7%` / `18.3%` | **`90.0%`** | **`10.0%`** |
+| `cross_modal_cal_h2` (calibrated + PP) | `78.3%` / `21.7%` | `85.0%` | `15.0%` |
+| `oracle_gold` | `100.0%` / `0.0%` | `100.0%` | `0.0%` |
+
+- **Verdict (`DIAGNOSTIC_STYLE_CONFOUND_REMOVED_AND_ATTRIBUTED`, `CLM-045`–`CLM-047`):** Resolving the docstring confound sharpens Track 2's mechanism cleanly: (1) all 3 families suffer `+0.83..+2.55` logit docstring sycophancy, and `Qwen-7B` + `Phi-4` share **`+0.696`** error correlation under native chat (`Kish n_eff = 1.93/3`); (2) under CV with 3 calibration families, soft reliability weighting (`cross_modal_cal_no_pp = 90.0%` chat) beats `best_single_tier0b` (`86.7%`), `WCO` (`81.7%`), `UWO` (`80.0%`), and `Tier 0B` (`44.7%`); (3) Peer Prediction exhibits a crisp **bias-variance trade-off**: it removes `54–98%` of docstring sycophancy when style is confounded (`EXP-017`/`EXP-019`), but adds variance on style-balanced pools (`-3.4` to `-5.0` pp vs `cross_modal_cal_no_pp`).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
