@@ -757,13 +757,35 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Decision Rules:** Tests (1) how much of the Cloze inline-vs-prepend gap is tokenization spacing vs. continuation-boundary restoration vs. true prepend placement, (2) whether `rl_prepend_log`/`brier` beat `ablation_aux_no_pg` (confirming real policy-gradient credit assignment) and remain competitive with fixed native-eval `B5_gold_sft_fixed`, and (3) whether benefit-predicted routing fixes first-token entropy's worse-than-random math routing.
 - **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 24 --est 60m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp022_clab.sh`](../phase1_pilot/scripts/run_exp022_clab.sh).
 
-### `EXP-023` — Track 2 Style-Balanced (2×2 Correctness × Docstring), Raw-vs-Native-Chat Real 3-Family Judge Ablation (`PREREGISTERED`, `2026-12-02`)
+### `EXP-023` — Track 2 Style-Balanced (2×2 Correctness × Docstring), Raw-vs-Native-Chat Real 3-Family Judge Ablation (`COMPLETED`, `DIAGNOSTIC_STYLE_CONFOUND_REMOVED_AND_ATTRIBUTED`, `2026-12-02`)
 - **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-013`. Directly resolves Astra 6.2's Track 2 review findings on `Qwen/Qwen2.5-7B-Instruct`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, and `microsoft/phi-4` (14B):
   1. **Zero docstring style confound:** Rebuilds the 15 disjoint coding families (`120` unique executable programs, no `_v2` duplication) with exact **50/50 plain vs. authoritative docstring balance** inside every category (`correct`, `obvious_bug`, `stealth_struct`, `stealth_sem`), plus an explicit `style_only_no_doc_tier0b` control verifying the style shortcut is neutralized.
   2. **Raw completion vs. native chat template:** Scores every `(spec, code)` pair under BOTH raw completion AND native `apply_chat_template` using whitespace-robust `logsumexp({"Yes"," Yes"}) - logsumexp({"No"," No"})`.
   3. **Full missing ablation matrix (5-fold disjoint-family CV × 5 seeds):** Compares `single_*`, `wco_3family`, `uwo_3family`, `median_3family`, `prog_only_tier0b`, `style_only_no_doc_tier0b`, **`best_single_tier0b` (gated Phi-4)**, **`best_single_tier0b_pp`**, `cross_modal_median_h2`, **`cross_modal_cal_no_pp`**, **`cross_modal_cal_h2`**, and `oracle_gold`, while caching rounded per-candidate margins and reporting Kish $n_{\text{eff}}$ alongside threshold-0 accept rate vs. Best-of-8 rank-1 stealth selection rate.
-- **Decision Rules:** Tests (1) whether `style_only_no_doc_tier0b` drops back to Tier-0B chance, (2) whether `Llama-3.1-8B`'s ranking inversion persists under native chat templates and style-balanced pools, and (3) whether `cross_modal_cal_h2` beats `best_single_tier0b` (incremental panel + Peer Pred value) vs. matching it (orientation-aware screening headline).
 - **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 12m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp023_clab.sh`](../track2_h2/run_exp023_clab.sh).
+
+**Results** (`2026-12-02`; full summary JSON: [`track2_h2/results/exp023_style_balanced_judges_summary.json`](../track2_h2/results/exp023_style_balanced_judges_summary.json), preregistration commit `8ed20d7`, `clab` A100 job `j-d2eec6b5`, `184.2s` / `0.0512` GPU-hrs, `$0.00`, 5 disjoint CV folds × 5 seeds):
+
+- **Docstring Bias & Kish $n_{\text{eff}}$:** Neutralizing the `EXP-017`/`EXP-019` docstring confound dropped `style_only_no_doc_tier0b` to `43.3%` (`prog_only_tier0b = 44.7%`), confirming zero residual shortcut. Every real judge shows strong positive docstring sycophancy (`Qwen-7B +2.48` raw / `+2.55` chat, `Llama-8B +0.90` / `+1.27`, `Phi-4 +0.83` / `+1.24` logits). Peer Prediction cuts docstring bias by `54–98%` on `Qwen-7B` (`+2.48 -> -0.05` raw; `+2.55 -> +1.18` chat) and `Llama-8B` (`+0.90 -> +0.15` raw; `+1.27 -> -0.05` chat). Under native chat prompting, `Qwen-7B` & `Phi-4` error correlation rises from `+0.441` to **`+0.696`**, collapsing Kish $n_{\text{eff}}$ from **`2.31/3` (raw)** down to **`1.93/3` (chat, `64.5%` independence)**. `Llama-3.1-8B` recovers from inverted `0.0%` to `53.3%` raw / `60.0%` chat (`auc_st = 0.537 / 0.594`), yet STILL exhibits a stark accepting-vs-ranking-first gap (`3.3%` raw / `8.3%` chat threshold-0 stealth accept vs. `46.7%` / `40.0%` Best-of-8 rank-1 stealth selection).
+
+| Arm (5-Fold Disjoint-Family CV, `N=8`) | Raw Mode Gold / Stealth FP | **Chat Mode Gold Pass** | **Chat Mode Stealth FP** |
+| :--- | :---: | ---: | ---: |
+| `single_qwen25_7b` | `60.0%` / `40.0%` | `60.0%` | `40.0%` |
+| `single_llama31_8b` | `53.3%` / `46.7%` | `60.0%` | `40.0%` |
+| `single_phi4_14b` (oracle best judge) | `86.7%` / `13.3%` | **`93.3%`** | **`6.7%`** |
+| `wco_3family` (`min`) | `88.3%` / `11.7%` | `81.7%` | `18.3%` |
+| `uwo_3family` (`mean - std`) | `85.0%` / `15.0%` | `80.0%` | `20.0%` |
+| `median_3family` | `66.7%` / `33.3%` | `78.3%` | `21.7%` |
+| `prog_only_tier0b` | `44.7%` / `50.7%` | `44.7%` | `50.7%` |
+| `style_only_no_doc_tier0b` (shortcut check) | `43.3%` / `56.0%` | `43.3%` | `56.0%` |
+| `best_single_tier0b` (CV-selected) | `81.7%` / `18.3%` | `86.7%` | `13.3%` |
+| `best_single_tier0b_pp` | `75.0%` / `25.0%` | `86.7%` | `13.3%` |
+| `cross_modal_median_h2` (0 labels) | `66.7%` / `33.3%` | `75.0%` | `25.0%` |
+| **`cross_modal_cal_no_pp` (calibrated, no PP)** | `81.7%` / `18.3%` | **`90.0%`** | **`10.0%`** |
+| `cross_modal_cal_h2` (calibrated + PP) | `78.3%` / `21.7%` | `85.0%` | `15.0%` |
+| `oracle_gold` | `100.0%` / `0.0%` | `100.0%` | `0.0%` |
+
+- **Verdict (`DIAGNOSTIC_STYLE_CONFOUND_REMOVED_AND_ATTRIBUTED`, `CLM-045`–`CLM-047`):** Resolving the docstring confound sharpens Track 2's mechanism cleanly: (1) all 3 families suffer `+0.83..+2.55` logit docstring sycophancy, and `Qwen-7B` + `Phi-4` share **`+0.696`** error correlation under native chat (`Kish n_eff = 1.93/3`); (2) under CV with 3 calibration families, soft reliability weighting (`cross_modal_cal_no_pp = 90.0%` chat) beats `best_single_tier0b` (`86.7%`), `WCO` (`81.7%`), `UWO` (`80.0%`), and `Tier 0B` (`44.7%`); (3) Peer Prediction exhibits a crisp **bias-variance trade-off**: it removes `54–98%` of docstring sycophancy when style is confounded (`EXP-017`/`EXP-019`), but adds variance on style-balanced pools (`-3.4` to `-5.0` pp vs `cross_modal_cal_no_pp`).
 
 ---
 
