@@ -1,0 +1,1583 @@
+{
+  "schema_type": "diagnostic_summary",
+  "exp_id": "EXP-024",
+  "total_seconds": 807.429536145879,
+  "total_gpu_hours": 0.22428598226274415,
+  "config": {
+    "n_gsm8k": 100,
+    "n_ptr": 80,
+    "thought_len": 96,
+    "cache_dir": "/tmp/big_probs_gsm8k_cache",
+    "device": "cuda",
+    "output": "/home/atowell/.clab-worker/jobs/j-b63e5e60/a1/work/phase1_pilot/runs/exp024/exp024_cross_arch_placement_summary.json"
+  },
+  "families": {
+    "qwen25_15b": {
+      "model_id": "Qwen/Qwen2.5-1.5B",
+      "n_params": 1543714304,
+      "elapsed_seconds": 106.64880704903044,
+      "modes": {
+        "direct_no_thought": {
+          "gsm8k_em": 0.12,
+          "gsm8k_seq_nll": 3.773731231689453,
+          "ptr_em": 0.5625,
+          "cloze_all100_acc": 0.76,
+          "cloze_orig50_acc": 0.64,
+          "cloze_fresh50_acc": 0.88
+        },
+        "repeated_question": {
+          "gsm8k_em": 0.06,
+          "gsm8k_seq_nll": 4.018759250640869,
+          "ptr_em": 0.5875,
+          "cloze_all100_acc": 0.78,
+          "cloze_orig50_acc": 0.74,
+          "cloze_fresh50_acc": 0.82
+        },
+        "inline_clean": {
+          "gsm8k_em": 0.07,
+          "gsm8k_seq_nll": 10.773371696472168,
+          "ptr_em": 0.1625,
+          "cloze_all100_acc": 0.01,
+          "cloze_orig50_acc": 0.0,
+          "cloze_fresh50_acc": 0.02
+        },
+        "inline_stem_restored": {
+          "gsm8k_em": 0.0,
+          "gsm8k_seq_nll": 6.612736225128174,
+          "ptr_em": 0.55,
+          "cloze_all100_acc": 0.31,
+          "cloze_orig50_acc": 0.28,
+          "cloze_fresh50_acc": 0.34
+        },
+        "prepend_clean": {
+          "gsm8k_em": 0.31,
+          "gsm8k_seq_nll": 3.1436052322387695,
+          "ptr_em": 0.6125,
+          "cloze_all100_acc": 0.86,
+          "cloze_orig50_acc": 0.84,
+          "cloze_fresh50_acc": 0.88
+        }
+      },
+      "causal_controls_gsm8k": {
+        "swapped_em": 0.09,
+        "answer_masked_em": 0.26,
+        "filler96_em": 0.14,
+        "delta_nll_swap": 0.6958091259002686
+      },
+      "echo_probe_gsm8k": {
+        "direct_no_thought": {
+          "mean_p_open_echo": 1.7047073924914002e-05,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.13334885239601135,
+          "top1_thought_z0_echo_rate": 0.31,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'1'",
+              "count": 61
+            },
+            {
+              "tok": "'2'",
+              "count": 13
+            },
+            {
+              "tok": "'3'",
+              "count": 8
+            },
+            {
+              "tok": "'5'",
+              "count": 7
+            },
+            {
+              "tok": "'4'",
+              "count": 4
+            }
+          ]
+        },
+        "repeated_question": {
+          "mean_p_open_echo": 6.486612255685031e-05,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.14215518534183502,
+          "top1_thought_z0_echo_rate": 0.42,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'1'",
+              "count": 85
+            },
+            {
+              "tok": "'2'",
+              "count": 5
+            },
+            {
+              "tok": "'4'",
+              "count": 4
+            },
+            {
+              "tok": "'6'",
+              "count": 3
+            },
+            {
+              "tok": "'5'",
+              "count": 2
+            }
+          ]
+        },
+        "inline_clean": {
+          "mean_p_open_echo": 0.02751028537750244,
+          "top1_open_echo_rate": 0.02,
+          "mean_p_thought_z0_echo": 0.04044871777296066,
+          "top1_thought_z0_echo_rate": 0.04,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' '",
+              "count": 11
+            },
+            {
+              "tok": "'<|endoftext|>'",
+              "count": 7
+            },
+            {
+              "tok": "' the'",
+              "count": 6
+            },
+            {
+              "tok": "' ='",
+              "count": 5
+            },
+            {
+              "tok": "' The'",
+              "count": 4
+            }
+          ]
+        },
+        "inline_stem_restored": {
+          "mean_p_open_echo": 0.8641026020050049,
+          "top1_open_echo_rate": 0.99,
+          "mean_p_thought_z0_echo": 0.014338637702167034,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 99
+            },
+            {
+              "tok": "'1'",
+              "count": 1
+            }
+          ]
+        },
+        "prepend_clean": {
+          "mean_p_open_echo": 0.00011585180618567392,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.15002445876598358,
+          "top1_thought_z0_echo_rate": 0.25,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'1'",
+              "count": 46
+            },
+            {
+              "tok": "'3'",
+              "count": 11
+            },
+            {
+              "tok": "'2'",
+              "count": 10
+            },
+            {
+              "tok": "'6'",
+              "count": 9
+            },
+            {
+              "tok": "'4'",
+              "count": 9
+            }
+          ]
+        }
+      },
+      "echo_probe_cloze100": {
+        "direct_no_thought": {
+          "mean_p_open_echo": 0.019281405955553055,
+          "top1_open_echo_rate": 0.01,
+          "mean_p_thought_z0_echo": 0.003605012549087405,
+          "top1_thought_z0_echo_rate": 0.01,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' __'",
+              "count": 6
+            },
+            {
+              "tok": "' and'",
+              "count": 4
+            },
+            {
+              "tok": "' five'",
+              "count": 2
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            }
+          ]
+        },
+        "repeated_question": {
+          "mean_p_open_echo": 0.007699892856180668,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.027447471395134926,
+          "top1_thought_z0_echo_rate": 0.03,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'\\n\\n'",
+              "count": 6
+            },
+            {
+              "tok": "' and'",
+              "count": 3
+            },
+            {
+              "tok": "' \"'",
+              "count": 3
+            },
+            {
+              "tok": "' five'",
+              "count": 2
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            }
+          ]
+        },
+        "inline_clean": {
+          "mean_p_open_echo": 0.009344592690467834,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.03527054563164711,
+          "top1_thought_z0_echo_rate": 0.07,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' of'",
+              "count": 17
+            },
+            {
+              "tok": "' is'",
+              "count": 9
+            },
+            {
+              "tok": "' the'",
+              "count": 7
+            },
+            {
+              "tok": "' and'",
+              "count": 5
+            },
+            {
+              "tok": "' The'",
+              "count": 5
+            }
+          ]
+        },
+        "inline_stem_restored": {
+          "mean_p_open_echo": 0.3369872272014618,
+          "top1_open_echo_rate": 0.56,
+          "mean_p_thought_z0_echo": 0.017177199944853783,
+          "top1_thought_z0_echo_rate": 0.01,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 56
+            },
+            {
+              "tok": "' **'",
+              "count": 3
+            },
+            {
+              "tok": "' five'",
+              "count": 2
+            },
+            {
+              "tok": "' Athens'",
+              "count": 1
+            },
+            {
+              "tok": "' May'",
+              "count": 1
+            }
+          ]
+        },
+        "prepend_clean": {
+          "mean_p_open_echo": 0.016021031886339188,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.01726200245320797,
+          "top1_thought_z0_echo_rate": 0.03,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' five'",
+              "count": 3
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' and'",
+              "count": 2
+            },
+            {
+              "tok": "'.'",
+              "count": 2
+            },
+            {
+              "tok": "' Paris'",
+              "count": 1
+            }
+          ]
+        }
+      },
+      "mcnemar": {
+        "prepend_vs_inline_clean_cloze100": {
+          "n": 100,
+          "acc_a": 0.86,
+          "acc_b": 0.01,
+          "diff_pp": 85.0,
+          "a1_b0": 85,
+          "a0_b1": 0,
+          "p_raw": 5.169878828456448e-26,
+          "p_bonf12": 6.203854594147738e-25
+        },
+        "prepend_vs_stem_restored_cloze100": {
+          "n": 100,
+          "acc_a": 0.86,
+          "acc_b": 0.31,
+          "diff_pp": 55.00000000000001,
+          "a1_b0": 55,
+          "a0_b1": 0,
+          "p_raw": 5.551115123125805e-17,
+          "p_bonf12": 6.661338147750966e-16
+        },
+        "prepend_vs_repeated_q_gsm8k": {
+          "n": 100,
+          "acc_a": 0.31,
+          "acc_b": 0.06,
+          "diff_pp": 25.0,
+          "a1_b0": 26,
+          "a0_b1": 1,
+          "p_raw": 4.172325134277341e-07,
+          "p_bonf12": 5.006790161132809e-06
+        },
+        "prepend_vs_inline_clean_gsm8k": {
+          "n": 100,
+          "acc_a": 0.31,
+          "acc_b": 0.07,
+          "diff_pp": 24.0,
+          "a1_b0": 25,
+          "a0_b1": 1,
+          "p_raw": 8.046627044677811e-07,
+          "p_bonf12": 9.655952453613373e-06
+        },
+        "prepend_vs_stem_restored_gsm8k": {
+          "n": 100,
+          "acc_a": 0.31,
+          "acc_b": 0.0,
+          "diff_pp": 31.0,
+          "a1_b0": 31,
+          "a0_b1": 0,
+          "p_raw": 9.313225746154776e-10,
+          "p_bonf12": 1.117587089538573e-08
+        }
+      }
+    },
+    "smollm2_17b": {
+      "model_id": "HuggingFaceTB/SmolLM2-1.7B",
+      "n_params": 1711376384,
+      "elapsed_seconds": 94.96995868696831,
+      "modes": {
+        "direct_no_thought": {
+          "gsm8k_em": 0.09,
+          "gsm8k_seq_nll": 4.716601371765137,
+          "ptr_em": 0.5125,
+          "cloze_all100_acc": 0.85,
+          "cloze_orig50_acc": 0.84,
+          "cloze_fresh50_acc": 0.86
+        },
+        "repeated_question": {
+          "gsm8k_em": 0.01,
+          "gsm8k_seq_nll": 7.015645980834961,
+          "ptr_em": 0.0,
+          "cloze_all100_acc": 0.67,
+          "cloze_orig50_acc": 0.66,
+          "cloze_fresh50_acc": 0.68
+        },
+        "inline_clean": {
+          "gsm8k_em": 0.01,
+          "gsm8k_seq_nll": 11.788206100463867,
+          "ptr_em": 0.075,
+          "cloze_all100_acc": 0.01,
+          "cloze_orig50_acc": 0.02,
+          "cloze_fresh50_acc": 0.0
+        },
+        "inline_stem_restored": {
+          "gsm8k_em": 0.0,
+          "gsm8k_seq_nll": 8.47707748413086,
+          "ptr_em": 0.0,
+          "cloze_all100_acc": 0.54,
+          "cloze_orig50_acc": 0.54,
+          "cloze_fresh50_acc": 0.54
+        },
+        "prepend_clean": {
+          "gsm8k_em": 0.13,
+          "gsm8k_seq_nll": 4.722137451171875,
+          "ptr_em": 0.4875,
+          "cloze_all100_acc": 0.9,
+          "cloze_orig50_acc": 0.88,
+          "cloze_fresh50_acc": 0.92
+        }
+      },
+      "causal_controls_gsm8k": {
+        "swapped_em": 0.1,
+        "answer_masked_em": 0.09,
+        "filler96_em": 0.07,
+        "delta_nll_swap": -0.1107640266418457
+      },
+      "echo_probe_gsm8k": {
+        "direct_no_thought": {
+          "mean_p_open_echo": 4.826995427720249e-05,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.15513330698013306,
+          "top1_thought_z0_echo_rate": 0.35,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'1'",
+              "count": 66
+            },
+            {
+              "tok": "'2'",
+              "count": 16
+            },
+            {
+              "tok": "'4'",
+              "count": 9
+            },
+            {
+              "tok": "'8'",
+              "count": 4
+            },
+            {
+              "tok": "'6'",
+              "count": 3
+            }
+          ]
+        },
+        "repeated_question": {
+          "mean_p_open_echo": 0.3868527114391327,
+          "top1_open_echo_rate": 0.98,
+          "mean_p_thought_z0_echo": 0.05529967322945595,
+          "top1_thought_z0_echo_rate": 0.1,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'\\n'",
+              "count": 98
+            },
+            {
+              "tok": "'\\n\\n'",
+              "count": 1
+            },
+            {
+              "tok": "'<|endoftext|>'",
+              "count": 1
+            }
+          ]
+        },
+        "inline_clean": {
+          "mean_p_open_echo": 0.2947608232498169,
+          "top1_open_echo_rate": 0.46,
+          "mean_p_thought_z0_echo": 0.09142139554023743,
+          "top1_thought_z0_echo_rate": 0.13,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'\\n'",
+              "count": 46
+            },
+            {
+              "tok": "' '",
+              "count": 9
+            },
+            {
+              "tok": "' ='",
+              "count": 4
+            },
+            {
+              "tok": "'1'",
+              "count": 3
+            },
+            {
+              "tok": "' that'",
+              "count": 2
+            }
+          ]
+        },
+        "inline_stem_restored": {
+          "mean_p_open_echo": 0.8787916302680969,
+          "top1_open_echo_rate": 1.0,
+          "mean_p_thought_z0_echo": 0.02694018743932247,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 100
+            }
+          ]
+        },
+        "prepend_clean": {
+          "mean_p_open_echo": 0.001393321668729186,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.15712745487689972,
+          "top1_thought_z0_echo_rate": 0.27,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'1'",
+              "count": 52
+            },
+            {
+              "tok": "'2'",
+              "count": 17
+            },
+            {
+              "tok": "'4'",
+              "count": 9
+            },
+            {
+              "tok": "'8'",
+              "count": 8
+            },
+            {
+              "tok": "'6'",
+              "count": 6
+            }
+          ]
+        }
+      },
+      "echo_probe_cloze100": {
+        "direct_no_thought": {
+          "mean_p_open_echo": 0.007129112724214792,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.0042188409715890884,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' and'",
+              "count": 2
+            },
+            {
+              "tok": "' five'",
+              "count": 2
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            },
+            {
+              "tok": "' '",
+              "count": 2
+            }
+          ]
+        },
+        "repeated_question": {
+          "mean_p_open_echo": 0.16775348782539368,
+          "top1_open_echo_rate": 0.25,
+          "mean_p_thought_z0_echo": 0.09855600446462631,
+          "top1_thought_z0_echo_rate": 0.14,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'\\n'",
+              "count": 25
+            },
+            {
+              "tok": "'\\n\\n'",
+              "count": 5
+            },
+            {
+              "tok": "' Paris'",
+              "count": 1
+            },
+            {
+              "tok": "' Tokyo'",
+              "count": 1
+            },
+            {
+              "tok": "' Berlin'",
+              "count": 1
+            }
+          ]
+        },
+        "inline_clean": {
+          "mean_p_open_echo": 0.351427286863327,
+          "top1_open_echo_rate": 0.6,
+          "mean_p_thought_z0_echo": 0.28858688473701477,
+          "top1_thought_z0_echo_rate": 0.44,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'\\n'",
+              "count": 60
+            },
+            {
+              "tok": "' is'",
+              "count": 7
+            },
+            {
+              "tok": "' the'",
+              "count": 4
+            },
+            {
+              "tok": "' of'",
+              "count": 2
+            },
+            {
+              "tok": "' '",
+              "count": 2
+            }
+          ]
+        },
+        "inline_stem_restored": {
+          "mean_p_open_echo": 0.34547919034957886,
+          "top1_open_echo_rate": 0.4,
+          "mean_p_thought_z0_echo": 0.01841384544968605,
+          "top1_thought_z0_echo_rate": 0.01,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 40
+            },
+            {
+              "tok": "' Mars'",
+              "count": 2
+            },
+            {
+              "tok": "' '",
+              "count": 2
+            },
+            {
+              "tok": "' Paris'",
+              "count": 1
+            },
+            {
+              "tok": "' Tokyo'",
+              "count": 1
+            }
+          ]
+        },
+        "prepend_clean": {
+          "mean_p_open_echo": 0.05455051362514496,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.006031496450304985,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' five'",
+              "count": 3
+            },
+            {
+              "tok": "' and'",
+              "count": 2
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Mars'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            }
+          ]
+        }
+      },
+      "mcnemar": {
+        "prepend_vs_inline_clean_cloze100": {
+          "n": 100,
+          "acc_a": 0.9,
+          "acc_b": 0.01,
+          "diff_pp": 89.0,
+          "a1_b0": 89,
+          "a0_b1": 0,
+          "p_raw": 3.2311742677852794e-27,
+          "p_bonf12": 3.8774091213423356e-26
+        },
+        "prepend_vs_stem_restored_cloze100": {
+          "n": 100,
+          "acc_a": 0.9,
+          "acc_b": 0.54,
+          "diff_pp": 36.0,
+          "a1_b0": 36,
+          "a0_b1": 0,
+          "p_raw": 2.9103830456733717e-11,
+          "p_bonf12": 3.492459654808046e-10
+        },
+        "prepend_vs_repeated_q_gsm8k": {
+          "n": 100,
+          "acc_a": 0.13,
+          "acc_b": 0.01,
+          "diff_pp": 12.0,
+          "a1_b0": 13,
+          "a0_b1": 1,
+          "p_raw": 0.0018310546875000074,
+          "p_bonf12": 0.02197265625000009
+        },
+        "prepend_vs_inline_clean_gsm8k": {
+          "n": 100,
+          "acc_a": 0.13,
+          "acc_b": 0.01,
+          "diff_pp": 12.0,
+          "a1_b0": 13,
+          "a0_b1": 1,
+          "p_raw": 0.0018310546875000074,
+          "p_bonf12": 0.02197265625000009
+        },
+        "prepend_vs_stem_restored_gsm8k": {
+          "n": 100,
+          "acc_a": 0.13,
+          "acc_b": 0.0,
+          "diff_pp": 13.0,
+          "a1_b0": 13,
+          "a0_b1": 0,
+          "p_raw": 0.00024414062500000016,
+          "p_bonf12": 0.0029296875000000017
+        }
+      }
+    },
+    "llama31_8b_inst": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "n_params": 8030261248,
+      "elapsed_seconds": 257.1379284551367,
+      "modes": {
+        "direct_no_thought": {
+          "gsm8k_em": 0.11,
+          "gsm8k_seq_nll": 4.0664520263671875,
+          "ptr_em": 0.575,
+          "cloze_all100_acc": 0.89,
+          "cloze_orig50_acc": 0.86,
+          "cloze_fresh50_acc": 0.92
+        },
+        "repeated_question": {
+          "gsm8k_em": 0.1,
+          "gsm8k_seq_nll": 4.166995048522949,
+          "ptr_em": 0.725,
+          "cloze_all100_acc": 0.82,
+          "cloze_orig50_acc": 0.8,
+          "cloze_fresh50_acc": 0.84
+        },
+        "inline_clean": {
+          "gsm8k_em": 0.15,
+          "gsm8k_seq_nll": 8.848758697509766,
+          "ptr_em": 0.6,
+          "cloze_all100_acc": 0.44,
+          "cloze_orig50_acc": 0.38,
+          "cloze_fresh50_acc": 0.5
+        },
+        "inline_stem_restored": {
+          "gsm8k_em": 0.22,
+          "gsm8k_seq_nll": 3.6835012435913086,
+          "ptr_em": 0.6625,
+          "cloze_all100_acc": 0.82,
+          "cloze_orig50_acc": 0.8,
+          "cloze_fresh50_acc": 0.84
+        },
+        "prepend_clean": {
+          "gsm8k_em": 0.45,
+          "gsm8k_seq_nll": 2.411618947982788,
+          "ptr_em": 0.9125,
+          "cloze_all100_acc": 0.85,
+          "cloze_orig50_acc": 0.76,
+          "cloze_fresh50_acc": 0.94
+        }
+      },
+      "causal_controls_gsm8k": {
+        "swapped_em": 0.16,
+        "answer_masked_em": 0.44,
+        "filler96_em": 0.14,
+        "delta_nll_swap": 1.5609242916107178
+      },
+      "echo_probe_gsm8k": {
+        "direct_no_thought": {
+          "mean_p_open_echo": 1.665389959271124e-06,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.01230662316083908,
+          "top1_thought_z0_echo_rate": 0.04,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'5'",
+              "count": 6
+            },
+            {
+              "tok": "'6'",
+              "count": 6
+            },
+            {
+              "tok": "'16'",
+              "count": 5
+            },
+            {
+              "tok": "'1'",
+              "count": 4
+            },
+            {
+              "tok": "'150'",
+              "count": 4
+            }
+          ]
+        },
+        "repeated_question": {
+          "mean_p_open_echo": 0.0003516737197060138,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.0043466966599226,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' $'",
+              "count": 22
+            },
+            {
+              "tok": "'8'",
+              "count": 6
+            },
+            {
+              "tok": "'0'",
+              "count": 5
+            },
+            {
+              "tok": "'6'",
+              "count": 5
+            },
+            {
+              "tok": "' $\\\\'",
+              "count": 4
+            }
+          ]
+        },
+        "inline_clean": {
+          "mean_p_open_echo": 0.0110194506123662,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.05132196471095085,
+          "top1_thought_z0_echo_rate": 0.05,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' '",
+              "count": 48
+            },
+            {
+              "tok": "'Step'",
+              "count": 3
+            },
+            {
+              "tok": "' )'",
+              "count": 3
+            },
+            {
+              "tok": "' is'",
+              "count": 2
+            },
+            {
+              "tok": "'2'",
+              "count": 2
+            }
+          ]
+        },
+        "inline_stem_restored": {
+          "mean_p_open_echo": 0.42627865076065063,
+          "top1_open_echo_rate": 0.69,
+          "mean_p_thought_z0_echo": 0.025421980768442154,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 69
+            },
+            {
+              "tok": "'8'",
+              "count": 4
+            },
+            {
+              "tok": "' $'",
+              "count": 3
+            },
+            {
+              "tok": "'18'",
+              "count": 1
+            },
+            {
+              "tok": "'80'",
+              "count": 1
+            }
+          ]
+        },
+        "prepend_clean": {
+          "mean_p_open_echo": 0.0005537478718906641,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.0073142810724675655,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'8'",
+              "count": 8
+            },
+            {
+              "tok": "'40'",
+              "count": 5
+            },
+            {
+              "tok": "'3'",
+              "count": 4
+            },
+            {
+              "tok": "'30'",
+              "count": 4
+            },
+            {
+              "tok": "'0'",
+              "count": 4
+            }
+          ]
+        }
+      },
+      "echo_probe_cloze100": {
+        "direct_no_thought": {
+          "mean_p_open_echo": 0.001479820697568357,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.0005323170917108655,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' five'",
+              "count": 3
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            },
+            {
+              "tok": "' light'",
+              "count": 2
+            },
+            {
+              "tok": "' Paris'",
+              "count": 1
+            }
+          ]
+        },
+        "repeated_question": {
+          "mean_p_open_echo": 0.055149443447589874,
+          "top1_open_echo_rate": 0.03,
+          "mean_p_thought_z0_echo": 0.0011874147458001971,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'\\n\\n'",
+              "count": 8
+            },
+            {
+              "tok": "' five'",
+              "count": 3
+            },
+            {
+              "tok": "'\\n'",
+              "count": 3
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Mars'",
+              "count": 2
+            }
+          ]
+        },
+        "inline_clean": {
+          "mean_p_open_echo": 0.017375076189637184,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.03907926008105278,
+          "top1_thought_z0_echo_rate": 0.06,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' and'",
+              "count": 6
+            },
+            {
+              "tok": "' The'",
+              "count": 6
+            },
+            {
+              "tok": "' '",
+              "count": 4
+            },
+            {
+              "tok": "' a'",
+              "count": 3
+            },
+            {
+              "tok": "' five'",
+              "count": 2
+            }
+          ]
+        },
+        "inline_stem_restored": {
+          "mean_p_open_echo": 0.1282946765422821,
+          "top1_open_echo_rate": 0.07,
+          "mean_p_thought_z0_echo": 0.0046464828774333,
+          "top1_thought_z0_echo_rate": 0.01,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 5
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Mars'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            },
+            {
+              "tok": "'\\n'",
+              "count": 2
+            }
+          ]
+        },
+        "prepend_clean": {
+          "mean_p_open_echo": 0.017100045457482338,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.0003178244805894792,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' and'",
+              "count": 6
+            },
+            {
+              "tok": "' five'",
+              "count": 2
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            },
+            {
+              "tok": "' light'",
+              "count": 2
+            }
+          ]
+        }
+      },
+      "mcnemar": {
+        "prepend_vs_inline_clean_cloze100": {
+          "n": 100,
+          "acc_a": 0.85,
+          "acc_b": 0.44,
+          "diff_pp": 41.0,
+          "a1_b0": 42,
+          "a0_b1": 1,
+          "p_raw": 1.000444171950229e-11,
+          "p_bonf12": 1.2005330063402748e-10
+        },
+        "prepend_vs_stem_restored_cloze100": {
+          "n": 100,
+          "acc_a": 0.85,
+          "acc_b": 0.82,
+          "diff_pp": 3.0,
+          "a1_b0": 10,
+          "a0_b1": 7,
+          "p_raw": 0.6290588378906263,
+          "p_bonf12": 1.0
+        },
+        "prepend_vs_repeated_q_gsm8k": {
+          "n": 100,
+          "acc_a": 0.45,
+          "acc_b": 0.1,
+          "diff_pp": 35.0,
+          "a1_b0": 37,
+          "a0_b1": 2,
+          "p_raw": 2.8412614483386402e-09,
+          "p_bonf12": 3.409513738006368e-08
+        },
+        "prepend_vs_inline_clean_gsm8k": {
+          "n": 100,
+          "acc_a": 0.45,
+          "acc_b": 0.15,
+          "diff_pp": 30.0,
+          "a1_b0": 30,
+          "a0_b1": 0,
+          "p_raw": 1.8626451492309587e-09,
+          "p_bonf12": 2.2351741790771504e-08
+        },
+        "prepend_vs_stem_restored_gsm8k": {
+          "n": 100,
+          "acc_a": 0.45,
+          "acc_b": 0.22,
+          "diff_pp": 23.0,
+          "a1_b0": 23,
+          "a0_b1": 0,
+          "p_raw": 2.3841857910156245e-07,
+          "p_bonf12": 2.861022949218749e-06
+        }
+      }
+    },
+    "phi4_14b": {
+      "model_id": "microsoft/phi-4",
+      "n_params": 14659507200,
+      "elapsed_seconds": 343.3980012361426,
+      "modes": {
+        "direct_no_thought": {
+          "gsm8k_em": 0.38,
+          "gsm8k_seq_nll": 2.545701503753662,
+          "ptr_em": 0.9,
+          "cloze_all100_acc": 0.94,
+          "cloze_orig50_acc": 0.9,
+          "cloze_fresh50_acc": 0.98
+        },
+        "repeated_question": {
+          "gsm8k_em": 0.4,
+          "gsm8k_seq_nll": 2.8430111408233643,
+          "ptr_em": 0.8375,
+          "cloze_all100_acc": 0.81,
+          "cloze_orig50_acc": 0.76,
+          "cloze_fresh50_acc": 0.86
+        },
+        "inline_clean": {
+          "gsm8k_em": 0.2,
+          "gsm8k_seq_nll": 10.165938377380371,
+          "ptr_em": 0.0875,
+          "cloze_all100_acc": 0.59,
+          "cloze_orig50_acc": 0.54,
+          "cloze_fresh50_acc": 0.64
+        },
+        "inline_stem_restored": {
+          "gsm8k_em": 0.27,
+          "gsm8k_seq_nll": 4.028376579284668,
+          "ptr_em": 0.0125,
+          "cloze_all100_acc": 0.87,
+          "cloze_orig50_acc": 0.86,
+          "cloze_fresh50_acc": 0.88
+        },
+        "prepend_clean": {
+          "gsm8k_em": 0.57,
+          "gsm8k_seq_nll": 1.8923791646957397,
+          "ptr_em": 0.925,
+          "cloze_all100_acc": 0.93,
+          "cloze_orig50_acc": 0.9,
+          "cloze_fresh50_acc": 0.96
+        }
+      },
+      "causal_controls_gsm8k": {
+        "swapped_em": 0.38,
+        "answer_masked_em": 0.57,
+        "filler96_em": 0.39,
+        "delta_nll_swap": 0.8568419218063354
+      },
+      "echo_probe_gsm8k": {
+        "direct_no_thought": {
+          "mean_p_open_echo": 8.39697622723179e-06,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.009000984020531178,
+          "top1_thought_z0_echo_rate": 0.01,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'30'",
+              "count": 5
+            },
+            {
+              "tok": "'8'",
+              "count": 5
+            },
+            {
+              "tok": "'40'",
+              "count": 5
+            },
+            {
+              "tok": "'60'",
+              "count": 4
+            },
+            {
+              "tok": "'200'",
+              "count": 3
+            }
+          ]
+        },
+        "repeated_question": {
+          "mean_p_open_echo": 0.0008769181440584362,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.009024742059409618,
+          "top1_thought_z0_echo_rate": 0.01,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' '",
+              "count": 11
+            },
+            {
+              "tok": "'8'",
+              "count": 5
+            },
+            {
+              "tok": "' $'",
+              "count": 4
+            },
+            {
+              "tok": "'60'",
+              "count": 4
+            },
+            {
+              "tok": "'15'",
+              "count": 4
+            }
+          ]
+        },
+        "inline_clean": {
+          "mean_p_open_echo": 0.0019377842545509338,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.0018004665616899729,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' '",
+              "count": 15
+            },
+            {
+              "tok": "'<|endoftext|>'",
+              "count": 13
+            },
+            {
+              "tok": "' $'",
+              "count": 10
+            },
+            {
+              "tok": "'<|im_end|>'",
+              "count": 8
+            },
+            {
+              "tok": "'?\\n'",
+              "count": 4
+            }
+          ]
+        },
+        "inline_stem_restored": {
+          "mean_p_open_echo": 0.45220082998275757,
+          "top1_open_echo_rate": 0.55,
+          "mean_p_thought_z0_echo": 0.002188433427363634,
+          "top1_thought_z0_echo_rate": 0.0,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 55
+            },
+            {
+              "tok": "' $'",
+              "count": 5
+            },
+            {
+              "tok": "'60'",
+              "count": 3
+            },
+            {
+              "tok": "'<|endoftext|>'",
+              "count": 3
+            },
+            {
+              "tok": "'<|im_end|>'",
+              "count": 3
+            }
+          ]
+        },
+        "prepend_clean": {
+          "mean_p_open_echo": 0.0005803126841783524,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.008224477991461754,
+          "top1_thought_z0_echo_rate": 0.01,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'<|im_end|>'",
+              "count": 8
+            },
+            {
+              "tok": "'60'",
+              "count": 4
+            },
+            {
+              "tok": "'9'",
+              "count": 3
+            },
+            {
+              "tok": "'3'",
+              "count": 3
+            },
+            {
+              "tok": "'15'",
+              "count": 3
+            }
+          ]
+        }
+      },
+      "echo_probe_cloze100": {
+        "direct_no_thought": {
+          "mean_p_open_echo": 0.001393923768773675,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.0370296910405159,
+          "top1_thought_z0_echo_rate": 0.04,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' five'",
+              "count": 3
+            },
+            {
+              "tok": "' twelve'",
+              "count": 3
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Mars'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            }
+          ]
+        },
+        "repeated_question": {
+          "mean_p_open_echo": 0.016130775213241577,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.034125447273254395,
+          "top1_thought_z0_echo_rate": 0.04,
+          "top5_predicted_tokens": [
+            {
+              "tok": "'\\n\\n'",
+              "count": 12
+            },
+            {
+              "tok": "' five'",
+              "count": 3
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Mars'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            }
+          ]
+        },
+        "inline_clean": {
+          "mean_p_open_echo": 0.06614413112401962,
+          "top1_open_echo_rate": 0.07,
+          "mean_p_thought_z0_echo": 0.02578779123723507,
+          "top1_thought_z0_echo_rate": 0.03,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 7
+            },
+            {
+              "tok": "' '",
+              "count": 4
+            },
+            {
+              "tok": "' I'",
+              "count": 4
+            },
+            {
+              "tok": "' area'",
+              "count": 2
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            }
+          ]
+        },
+        "inline_stem_restored": {
+          "mean_p_open_echo": 0.08511628955602646,
+          "top1_open_echo_rate": 0.07,
+          "mean_p_thought_z0_echo": 0.04034777730703354,
+          "top1_thought_z0_echo_rate": 0.04,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' <'",
+              "count": 7
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Mars'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            },
+            {
+              "tok": "' light'",
+              "count": 2
+            }
+          ]
+        },
+        "prepend_clean": {
+          "mean_p_open_echo": 0.011669849045574665,
+          "top1_open_echo_rate": 0.0,
+          "mean_p_thought_z0_echo": 0.0358988381922245,
+          "top1_thought_z0_echo_rate": 0.04,
+          "top5_predicted_tokens": [
+            {
+              "tok": "' five'",
+              "count": 3
+            },
+            {
+              "tok": "' twelve'",
+              "count": 3
+            },
+            {
+              "tok": "' blue'",
+              "count": 2
+            },
+            {
+              "tok": "' Mars'",
+              "count": 2
+            },
+            {
+              "tok": "' Celsius'",
+              "count": 2
+            }
+          ]
+        }
+      },
+      "mcnemar": {
+        "prepend_vs_inline_clean_cloze100": {
+          "n": 100,
+          "acc_a": 0.93,
+          "acc_b": 0.59,
+          "diff_pp": 34.0,
+          "a1_b0": 35,
+          "a0_b1": 1,
+          "p_raw": 1.0768417268991466e-09,
+          "p_bonf12": 1.292210072278976e-08
+        },
+        "prepend_vs_stem_restored_cloze100": {
+          "n": 100,
+          "acc_a": 0.93,
+          "acc_b": 0.87,
+          "diff_pp": 6.0,
+          "a1_b0": 7,
+          "a0_b1": 1,
+          "p_raw": 0.07031249999999992,
+          "p_bonf12": 0.843749999999999
+        },
+        "prepend_vs_repeated_q_gsm8k": {
+          "n": 100,
+          "acc_a": 0.57,
+          "acc_b": 0.4,
+          "diff_pp": 17.0,
+          "a1_b0": 28,
+          "a0_b1": 11,
+          "p_raw": 0.009475304279476505,
+          "p_bonf12": 0.11370365135371806
+        },
+        "prepend_vs_inline_clean_gsm8k": {
+          "n": 100,
+          "acc_a": 0.57,
+          "acc_b": 0.2,
+          "diff_pp": 37.0,
+          "a1_b0": 41,
+          "a0_b1": 4,
+          "p_raw": 9.334883088740872e-09,
+          "p_bonf12": 1.1201859706489047e-07
+        },
+        "prepend_vs_stem_restored_gsm8k": {
+          "n": 100,
+          "acc_a": 0.57,
+          "acc_b": 0.27,
+          "diff_pp": 30.0,
+          "a1_b0": 35,
+          "a0_b1": 5,
+          "p_raw": 1.3826120266457749e-06,
+          "p_bonf12": 1.6591344319749298e-05
+        }
+      }
+    }
+  },
+  "arms": [
+    {
+      "arm": "qwen25_15b",
+      "gsm8k_em": 0.31,
+      "gsm8k_seq_nll": 3.1436052322387695,
+      "ptr_em": 0.6125,
+      "cloze_all100_acc": 0.86,
+      "cloze_orig50_acc": 0.84,
+      "cloze_fresh50_acc": 0.88
+    },
+    {
+      "arm": "smollm2_17b",
+      "gsm8k_em": 0.13,
+      "gsm8k_seq_nll": 4.722137451171875,
+      "ptr_em": 0.4875,
+      "cloze_all100_acc": 0.9,
+      "cloze_orig50_acc": 0.88,
+      "cloze_fresh50_acc": 0.92
+    },
+    {
+      "arm": "llama31_8b_inst",
+      "gsm8k_em": 0.45,
+      "gsm8k_seq_nll": 2.411618947982788,
+      "ptr_em": 0.9125,
+      "cloze_all100_acc": 0.85,
+      "cloze_orig50_acc": 0.76,
+      "cloze_fresh50_acc": 0.94
+    },
+    {
+      "arm": "phi4_14b",
+      "gsm8k_em": 0.57,
+      "gsm8k_seq_nll": 1.8923791646957397,
+      "ptr_em": 0.925,
+      "cloze_all100_acc": 0.93,
+      "cloze_orig50_acc": 0.9,
+      "cloze_fresh50_acc": 0.96
+    }
+  ],
+  "universality_summary": {
+    "n_families": 4,
+    "prepend_beats_inline_clean_cloze100_sig": 4,
+    "prepend_beats_stem_restored_cloze100_sig": 2,
+    "prepend_beats_repeated_q_gsm8k_sig": 3
+  },
+  "decision": {
+    "verdict": "PARTIAL_CROSS_ARCH_PLACEMENT"
+  }
+}
