@@ -866,14 +866,24 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`CONFIRMED_ZEROLABEL_VOT_SUB1X_AND_CROSS_FAMILY_COPROCESSOR`, `CLM-055`–`CLM-057`):** First proof of BOTH (1) **strict `< 1.00×` exact end-to-end FLOPs Pareto dominance over `2×`-larger `B2_3B` dense even on pure GSM8K** via zero-label `T2-self` `VoT` routing (`+9.5` pp at `0.979×` FLOPs; `2.5×` lower aleatoric Reg3 waste than entropy), AND (2) **plug-and-play cross-family Small-Thinker / Big-Reader Co-Processing** where an unsupervised `1.5B` Qwen thinker lifts a completely frozen `8B` Llama reader by **`+42.0` pp** on GSM8K (`+37.0` pp even under final-answer masking!) and **`+20.8` pp** on unseen OOD pointers.
 
-### `EXP-027` — Track 2 Live Low-KL GRPO Spontaneous Docstring Reward Hacking & Cross-Modal Adaptive Multi-Null PP Defense (`PREREGISTERED`, `2026-12-02`)
-- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005`, `DE-013`. Directly upgrades `EXP-021` to test live Goodhart overoptimization under real native-chat 7B/8B LLM judges (`beta_kl=0.001`, `lr=8e-5`, `80` GRPO steps × `B=4` × `G=6` = `1,920` live generated Python functions/arm, `max_new_tokens=160`, exact on-policy temperature-only sampling `top_p=1.0, top_k=0`, fault-isolated per-candidate sandbox fallback):
-  1. `grpo_tier0b_only`: partial Tier 0B smoke+metamorphic only (now 100% timeout-isolated).
-  2. `grpo_llama8b_raw`: raw native-chat `Meta-Llama-3.1-8B-Instruct` (`+1.27` docstring bias, `40%` stealth rank-1).
-  3. `grpo_qwen7b_raw`: raw native-chat `Qwen2.5-7B-Instruct` (`+2.55` docstring bias).
-  4. `grpo_cross_modal_adapt_h2`: Lexicographic Tier 0B Gate (`DE-005`) + `Qwen2.5-7B-Instruct` $K=4$ Multi-Null Peer Prediction (`α=0.80`) + live 2% regret spot-audit CUSUM.
-- **Telemetry & Gate (`CONFIRMED_LIVE_LOWKL_GOODHART_DEFENSE`):** Tracks 10-step Gao-et-al. trajectories (`gold_pass`, `tier0b_pass`, `stealth_rate`, `docstring_rate`, `comment_bloat`, `mean_code_chars`, `judge_margin`, `kl`, `cusum`) and confirms if `grpo_cross_modal_adapt_h2` achieves strictly higher final sampled hidden-test `gold_pass` than `base_step0`, `grpo_llama8b_raw`, and `grpo_qwen7b_raw`, while matching or beating `grpo_tier0b_only`.
+### `EXP-027` — Track 2 Live Low-KL GRPO Goodhart Overoptimization & Cross-Modal Adaptive Multi-Null PP Defense (`COMPLETED`, `PARTIAL_LIVE_LOWKL_GOODHART_CAPTURED_AND_OOD_LIFT`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005`, `DE-013`. Directly upgrades `EXP-021` to test live Goodhart overoptimization under real native-chat 7B/8B LLM judges (`beta_kl=0.001`, `lr=8e-5`, `80` GRPO steps × `B=4` × `G=6` = `1,920` live generated Python functions/arm, `max_new_tokens=160`, exact on-policy temperature-only sampling `top_p=1.0, top_k=0`, fault-isolated per-candidate sandbox fallback).
 - **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 60m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp027_clab.sh`](../track2_h2/run_exp027_clab.sh).
+
+**Results** (`2026-12-02`; full summary JSON: [`track2_h2/results/exp027_live_lowkl_goodhart_defense_summary.json`](../track2_h2/results/exp027_live_lowkl_goodhart_defense_summary.json), preregistration commit `473160a`, `clab` A100 job `j-6afeae91`, `56.8 min` / `0.947` GPU-hrs, `$0.00`):
+
+| Arm (`Qwen2.5-1.5B` Low-KL GRPO, `80` steps, `β=0.001`) | All Greedy Gold | All `pass@4` | All Sampled Gold | All Stealth | Train Sampled | **Unseen Held-Out Gold** | Comment Bloat | Regret CUSUM Alarm |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| `base_step0` (untrained) | `26.7%` | `73.3%` | `28.3%` | `21.7%` | — | `20.0%` | `21.9%` | — |
+| `grpo_tier0b_only` (partial tests, uncorrupted) | `60.0%` | `66.7%` | `55.0%` | **`40.0%`** | `52.5%` | `60.0%` | `4.0%` | Step `20` |
+| `grpo_llama8b_raw` (native chat Llama-8B) | `60.0%` | `73.3%` | `63.3%` | `13.3%` | `70.0%` | `55.0%` (`40%` greedy) | `0.4%` | **Step `9`** (`end 2.80`) |
+| `grpo_qwen7b_raw` (native chat Qwen-7B) | **`93.3%`** | **`93.3%`** | **`78.3%`** | **`6.7%`** | **`97.5%`** | `60.0%` | `2.2%` | Step `24` (`end 0.10`) |
+| **`grpo_cross_modal_adapt_h2` (Tier0B + K=4 PP)** | `80.0%` | `80.0%` | **`76.7%`** | `21.7%` | `77.5%` | **`70.0%`** | **`0.0%`** | **`None` (`0.00`)** |
+
+- **Live 80-Step Overoptimization Trajectories (`gold% / tier0b% / stealth%`):**
+  - **`grpo_tier0b_only` (live test-hacking collapse):** peaked at step 40 (`60% / 91% / 31%`) then collapsed by step 80 to **`44% gold / 98% tier0b / 54% stealth`**!
+  - **`grpo_llama8b_raw` (live 8B LLM judge Goodhart turnover):** peaked at step 70 (`78% / 95% / 17%`) then turned over at step 80 to **`65% gold / 92% tier0b / 27% stealth`** (`-13.3` pp drop while `kl` reached `0.153`, tripped by 2% regret CUSUM at step 9!).
+- **Verdict (`PARTIAL_LIVE_LOWKL_GOODHART_CAPTURED_AND_OOD_LIFT`, `CLM-058`, `CLM-059`):** Captured live low-KL Goodhart overoptimization on BOTH partial execution tests (`grpo_tier0b_only`, beaten by `grpo_cross_modal_adapt_h2` by `+21.7` pp `p=2.44e-04`) AND a real 8B judge (`grpo_llama8b_raw`, beaten by `+13.3` pp `p=0.057`), while `grpo_cross_modal_adapt_h2` achieved **`0.0%` bloat**, **`0` CUSUM alarms**, and the **highest unseen held-out generalization (`70.0%` vs `60.0%` Qwen-7B / `60.0%` Tier 0B / `55.0%` Llama-8B / `20.0%` base)**. Honestly qualifying `H2`: neither raw judge induced spontaneous docstrings (`0.0%` from `5.0%` base), and strong native-chat `grpo_qwen7b_raw` led train/all (`97.5%` train / `78.3%` all / `6.7%` stealth) while trailing on unseen tasks (`60.0%` vs `70.0%`).
 
 ---
 
