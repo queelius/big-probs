@@ -820,6 +820,14 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Confirmation Gate (`CONFIRMED_ADAPTIVE_MULTI_NULL_PP`):** Simultaneously beats `cross_modal_cal_no_pp` (and matches `pp_k1`) on style-confounded pools AND beats `cross_modal_cal_pp_k1` (while matching `no_pp`) on style-balanced pools — eliminating the bias–variance penalty automatically.
 - **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (chained behind `EXP-024`, `--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 12m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp025_clab.sh`](../track2_h2/run_exp025_clab.sh).
 
+### `EXP-026` — Track 1 Self-Supervised Value-of-Thinking (`VoT`) Metacognitive Routing from `T2-self` & Small-Thinker / Big-Reader Co-Processor (`PREREGISTERED`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1b`, `H1c`, `DE-014`. Unifies Track 1's exact end-to-end iso-FLOPs Pareto (`H1b`) and teacher-free compute-elasticity (`H1c`), plus cross-model reasoning co-processing:
+  1. **Zero-Label Self-Supervised `VoT` Probe:** Trains `rl_prepend_log` on `Qwen2.5-1.5B` (120 steps × `B=4` × `G=8`, exact temperature-only sampling, zero gold rationales), then fits a closed-form ridge linear head on frozen base last-token hidden states `h(x)` (zero extra inference compute) predicting purely **self-supervised `T2-self` counterfactual gain** on an unlabeled 3-way calibration set (`100` GSM8K-train + `80` disjoint Cloze-train + `80` high-entropy symmetric Regime-3 aleatoric prompts).
+  2. **3-Way Exact End-to-End FLOPs Evaluation (`200` GSM8K + `100` Cloze + `100` held-out Regime-3 aleatoric):** Compares `B2_3B` dense (`1.000×` FLOPs), first-token entropy, random routing, and zero-label `VoT` probes on actionable accuracy, aleatoric waste rate, strict `< 1.00×` exact end-to-end FLOPs Pareto dominance, and strictly within-GSM8K routing.
+  3. **Small-Thinker (`1.5B` RL) / Big-Reader Co-Processor:** Prepends our trained `1.5B` thinker's 96-token notes (and final-answer-masked notes) to three completely **frozen** larger readers (`Qwen2.5-3B`, `Qwen2.5-7B-Instruct`, and cross-family `Meta-Llama-3.1-8B-Instruct`) on GSM8K (`n=200`) + OOD Pointers (`n=120`) vs. direct and zero-shot `1.5B` notes.
+- **Confirmation Gate (`CONFIRMED_ZEROLABEL_VOT_PARETO_AND_COPROCESSOR`):** Zero-label `VoT` achieves strict `≤ 1.00×` exact end-to-end FLOPs Pareto dominance over `B2_3B` by `> +5` pp actionable accuracy AND `1.5B` RL prepended notes significantly lift `≥ 2/3` frozen larger readers (`+5` pp, `p < 0.01`).
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (chained behind `EXP-025`, `--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp026_clab.sh`](../phase1_pilot/scripts/run_exp026_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
