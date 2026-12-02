@@ -810,6 +810,62 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`DIAGNOSTIC_STYLE_CONFOUND_REMOVED_AND_ATTRIBUTED`, `CLM-045`–`CLM-047`):** Resolving the docstring confound sharpens Track 2's mechanism cleanly: (1) all 3 families suffer `+0.83..+2.55` logit docstring sycophancy, and `Qwen-7B` + `Phi-4` share **`+0.696`** error correlation under native chat (`Kish n_eff = 1.93/3`); (2) under CV with 3 calibration families, soft reliability weighting (`cross_modal_cal_no_pp = 90.0%` chat) beats `best_single_tier0b` (`86.7%`), `WCO` (`81.7%`), `UWO` (`80.0%`), and `Tier 0B` (`44.7%`); (3) Peer Prediction exhibits a crisp **bias-variance trade-off**: it removes `54–98%` of docstring sycophancy when style is confounded (`EXP-017`/`EXP-019`), but adds variance on style-balanced pools (`-3.4` to `-5.0` pp vs `cross_modal_cal_no_pp`).
 
+### `EXP-024` — Track 1 4-Family Cross-Architecture Placement Law & Induction-Head Echo Mechanistic Probe (`COMPLETED`, `CONFIRMED_4FAMILY_INDUCTION_ECHO_AND_PREPEND_DOMINANCE`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-01`, `H1a`, `DE-011`. Tests whether the `EXP-022` prepend placement advantage generalizes across **4 completely distinct open-weight model families spanning 1.5B–14.7B** (`Qwen/Qwen2.5-1.5B`, `HuggingFaceTB/SmolLM2-1.7B`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, `microsoft/phi-4`) on `n=100` GSM8K, `n=80` 3–4 hop pointers, and `n=100` Cloze (`50` orig + `50` fresh), and directly tests the **Induction-Head Echo Conjecture** by measuring next-token probability & top-1 rate placed on `<think>` / thought-opening tokens under `inline_stem_restored` vs. `prepend_clean` and `direct_no_thought`.
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 20m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp024_clab.sh`](../phase1_pilot/scripts/run_exp024_clab.sh).
+
+**Results** (`2026-12-02`; full summary JSON: [`phase1_pilot/results/exp024_cross_arch_placement_summary.json`](../phase1_pilot/results/exp024_cross_arch_placement_summary.json), preregistration commit `ee2d0c4`, `clab` A100 job `j-b63e5e60`, `13.5 min` / `0.225` GPU-hrs, `$0.00`):
+
+| Model Family (Scale) | `direct` GSM8K | `inline_clean` GSM8K / Cloze | `inline_stem_restored` GSM8K / Cloze | **`prepend_clean` GSM8K / Ptr / Cloze** | **GSM8K `inline_stem` Echo Top-1 (`prob`)** | **`prepend` Echo Top-1** |
+| :--- | ---: | :---: | :---: | :---: | :---: | ---: |
+| `Qwen2.5-1.5B` (base) | `12.0%` | `7.0%` / `1.0%` | `0.0%` / `31.0%` | **`31.0%` / `61.3%` / `86.0%`** | **`99%`** (`86.4%`) | **`0%`** |
+| `SmolLM2-1.7B` (base) | `9.0%` | `1.0%` / `1.0%` | `0.0%` / `54.0%` | **`13.0%` / `48.8%` / `90.0%`** | **`100%`** (`87.9%`) | **`0%`** |
+| `Llama-3.1-8B-Inst` | `11.0%` | `15.0%` / `44.0%` | `22.0%` / `82.0%` | **`45.0%` / `91.2%` / `85.0%`** | **`69%`** (`42.6%`) | **`0%`** |
+| `Phi-4-14B` (instruct) | `38.0%` | `20.0%` / `59.0%` | `27.0%` / `87.0%` | **`57.0%` / `92.5%` / `93.0%`** | **`55%`** (`45.2%`) | **`0%`** |
+
+- **Verdict (`CONFIRMED_4FAMILY_INDUCTION_ECHO_AND_PREPEND_DOMINANCE`, `CLM-052`, `CLM-053`):** Across **4/4** distinct architectures spanning `1.5B–14.7B`, `prepend_clean` significantly beats `inline_clean` on Cloze-100 (`+34` to `+89` pp, all `p_bonf12 ≤ 1.29e-08`) AND beats BOTH `inline_clean` (`+12` to `+37` pp) and `inline_stem_restored` (`+13` to `+31` pp, all `p_bonf12 ≤ 2.93e-03`) on GSM8K. Directly confirms the **Induction-Head Echo Conjecture**: `inline_stem_restored` (`[prompt, <think> z </think>, prompt]`) collapses `55–100%` of top-1 GSM8K predictions back onto `<think>` (`42.6–87.9%` prob), whereas `prepend_clean` (`[<think> z </think>, prompt]`) uniquely yields `0%` top-1 echo on `4/4` families while retaining full answer-masked scaffolding (`Llama-8B 44.0%` vs `45.0%`; `Phi-4 57.0%` vs `57.0%`).
+
+### `EXP-025` — Track 2 Calibration-Adaptive Multi-Null Peer Prediction (`K=4`, CV-Tuned Shrinkage `α`) Across Confounded & Balanced Regimes (`COMPLETED`, `CONFIRMED_MINIMAX_DUAL_REGIME_ADAPTIVE_PP`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-013`. Directly resolves `EXP-023`'s Peer Prediction bias–variance trade-off across BOTH adversarial docstring-confounded (`100%` stealth bugs documented, `0%` correct) AND style-balanced (`50/50` 2×2) 15-family Python benchmarks under native `apply_chat_template` on `Qwen2.5-7B-Instruct`, `Meta-Llama-3.1-8B-Instruct`, and `microsoft/phi-4` (14B). Scores $K=4$ distinct mismatched specs per candidate and selects per-judge shrinkage $\alpha_j \in \{0.0, 0.25, 0.5, 0.75, 1.0\}$ strictly inside each 3-family CV calibration fold (`m - α * mean_4(null)`).
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 12m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp025_clab.sh`](../track2_h2/run_exp025_clab.sh).
+
+**Results** (`2026-12-02`; full summary JSON: [`track2_h2/results/exp025_adaptive_multinull_pp_summary.json`](../track2_h2/results/exp025_adaptive_multinull_pp_summary.json), preregistration commit `9b2cc2f`, `clab` A100 job `j-ae40f234`, `144.1s` / `0.040` GPU-hrs, `$0.00`, 5-fold CV × 5 seeds, native chat):
+
+| Arm (Native Chat, 5-Fold CV, `N=8` Gold Pass) | Style-Confounded (Adversarial Docs) | Style-Balanced (Clean 2×2) | **Worst-Case (Min)** | **Dual-Regime Mean** |
+| :--- | ---: | ---: | ---: | ---: |
+| `single_phi4_14b` (oracle judge) | `80.0%` | **`93.3%`** | `80.0%` | `86.7%` |
+| `wco_3family` / `uwo_3family` | `33.3%` / `66.7%` | `73.3%` / `86.7%` | `33.3%` / `66.7%` | `53.3%` / `76.7%` |
+| `best_single_tier0b` (CV-selected) | `76.7%` | `86.7%` | `76.7%` | `81.7%` |
+| `cross_modal_cal_no_pp` (`α=0`) | `85.0%` | `90.0%` | `85.0%` | `87.5%` |
+| `cross_modal_cal_pp_k1` (`α=1, K=1`) | **`93.3%`** | `76.7%` | `76.7%` | `85.0%` |
+| `cross_modal_cal_pp_k4` (`α=1, K=4`) | `90.0%` | `81.7%` | `81.7%` | `85.9%` |
+| **`cross_modal_cal_adapt_pp_k4` (CV-tuned `α, K=4`)** | **`90.0%`** | **`88.3%`** | **`88.3%`** | **`89.2%`** |
+
+- **Verdict (`CONFIRMED_MINIMAX_DUAL_REGIME_ADAPTIVE_PP`, `CLM-054`):** CV-tuned shrinkage $\alpha$ automatically adapted to each regime: on style-confounded pools it learned high $\alpha \in [0.80, 1.00]$ (rescuing inverted `Llama-3.1-8B` stealth AUC from `0.399 -> 0.692/0.707`, beating oracle `single_phi4_14b` by `+10.0` pp and `best_single_tier0b` by `+13.3` pp); on style-balanced pools it shrank $\alpha \in [0.25, 0.40]$ to recover `+11.6` pp over fixed `pp_k1` (`88.3%` vs `76.7%`), achieving the highest worst-case (`88.3%`) and highest dual-regime mean (`89.2%`) of every tested method.
+
+### `EXP-026` — Track 1 Self-Supervised Value-of-Thinking (`VoT`) Metacognitive Routing from `T2-self` & Small-Thinker / Big-Reader Co-Processor (`COMPLETED`, `CONFIRMED_ZEROLABEL_VOT_SUB1X_AND_CROSS_FAMILY_COPROCESSOR`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1b`, `H1c`, `DE-014`. Unifies Track 1's exact end-to-end iso-FLOPs Pareto (`H1b`) and teacher-free compute-elasticity (`H1c`), plus cross-model reasoning co-processing:
+  1. **Zero-Label Self-Supervised `VoT` Probes (`T2-self`):** Trains `rl_prepend_log` on `Qwen2.5-1.5B` (120 steps × `B=4` × `G=8`, exact temperature-only sampling, zero gold rationales), then fits OOF-calibrated closed-form ridge linear probes on frozen base hidden states `h(x)` and 4 surface features predicting purely **self-supervised `T2-self` counterfactual gain** on an unlabeled 3-way calibration set (`100` GSM8K-train + `80` disjoint Cloze-train + `80` high-entropy symmetric Regime-3 aleatoric prompts).
+  2. **3-Way & Pure-GSM8K Exact End-to-End FLOPs Evaluation (`200` GSM8K + `100` Cloze + `100` held-out Regime-3 aleatoric):** Compares `B2_3B` dense (`1.000×` FLOPs), first-token entropy, random routing, and zero-label `VoT` probes on exact prefill + thought decode + replay + answer FLOPs.
+  3. **Small-Thinker (`1.5B` RL) / Big-Reader Co-Processor:** Prepends our trained `1.5B` thinker's 96-token notes (and final-answer-masked notes) to three completely **frozen** larger readers (`Qwen2.5-3B`, `Qwen2.5-7B-Instruct`, and cross-family `Meta-Llama-3.1-8B-Instruct`) on GSM8K (`n=200`) + OOD Pointers (`n=120`).
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp026_clab.sh`](../phase1_pilot/scripts/run_exp026_clab.sh).
+
+**Results** (`2026-12-02`; full summary JSON: [`phase1_pilot/results/exp026_vot_routing_and_coprocessor_summary.json`](../phase1_pilot/results/exp026_vot_routing_and_coprocessor_summary.json), preregistration commit `438ddae`, `clab` A100 job `j-92e8096b`, `27.5 min` / `0.458` GPU-hrs, `$0.00`):
+
+- **Zero-Label Self-Supervised `VoT` Routing (Exact End-to-End FLOPs vs. `B2_3B` Dense `18.0%` GSM8K / `37.7%` 3-Way Actionable @ `1.000×`):**
+  - **Pure GSM8K (`n=200`, ZERO easy-Cloze mixing!):** `vot_t2_surface_zerolabel` at `budget_025` (`30%` think rate) hits **`27.5%` GSM8K (`+9.5` pp over `B2_3B` `18.0%`, `+6.35` pp over random)** at **`0.979×` exact end-to-end `B2_3B` FLOPs**; at `budget_050` (`48%` think rate) it hits **`37.0%` (`+9.28` pp over random)** vs. first-token entropy **`32.0%` (`-0.51` pp below random at `62%` think rate / `1.597×` FLOPs)**!
+  - **3-Way Mixed Stream (GSM8K + Cloze + High-Entropy Aleatoric Regime 3):** `vot_t2_hidden_zerolabel` at `budget_035` hits **`41.3%` actionable acc (`+3.6` pp over `B2_3B` `37.7%`, `+6.6` pp over entropy `34.7%`)** at **`0.885×` exact end-to-end `B2_3B` FLOPs**, cutting high-entropy aleatoric waste from **`76%` (entropy) down to `31%`** (`100% -> 44%` at `budget_050`).
+
+- **Small-Thinker (`1.5B` Unsupervised RL) / Big-Reader Co-Processor (3/3 Completely Frozen Readers Lifted, Zero Big-Model Training):**
+
+| Frozen Big Reader | Direct GSM8K | +`1.5B` ZS Note | **+`1.5B` RL Note** | **+`1.5B` RL (`answer_masked`)** | McNemar (`RL vs Direct` / `RL vs ZS`) | OOD Ptr (`Direct -> +1.5B RL`) |
+| :--- | ---: | ---: | ---: | ---: | :---: | :---: |
+| `Qwen2.5-3B` (`2.0×`) | `18.0%` | `29.0%` | **`45.0%`** (`+27.0`pp) | **`27.0%`** (`p=1.3e-2`) | `4.18e-11` / **`1.31e-04`** | `70.0% -> 61.7%` |
+| `Qwen2.5-7B-Inst` (`4.9×`) | `29.0%` | `47.0%` | **`52.0%`** (`+23.0`pp) | **`46.5%`** (`p=1.6e-5`) | `1.28e-08` / `1.93e-01` | `80.0% -> 81.7%` |
+| **`Llama-3.1-8B-Inst`** (`5.2×`, **cross-family**) | `9.5%` | `40.5%` | **`51.5%`** (**`+42.0`pp**) | **`46.5%`** (**`p=1.4e-19`**) | **`1.96e-22`** / **`1.64e-03`** | **`55.0% -> 75.8%`** (`p=7.0e-5`) |
+
+- **Verdict (`CONFIRMED_ZEROLABEL_VOT_SUB1X_AND_CROSS_FAMILY_COPROCESSOR`, `CLM-055`–`CLM-057`):** First proof of BOTH (1) **strict `< 1.00×` exact end-to-end FLOPs Pareto dominance over `2×`-larger `B2_3B` dense even on pure GSM8K** via zero-label `T2-self` `VoT` routing (`+9.5` pp at `0.979×` FLOPs; `2.5×` lower aleatoric Reg3 waste than entropy), AND (2) **plug-and-play cross-family Small-Thinker / Big-Reader Co-Processing** where an unsupervised `1.5B` Qwen thinker lifts a completely frozen `8B` Llama reader by **`+42.0` pp** on GSM8K (`+37.0` pp even under final-answer masking!) and **`+20.8` pp** on unseen OOD pointers.
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
