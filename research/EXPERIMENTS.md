@@ -810,6 +810,11 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`DIAGNOSTIC_STYLE_CONFOUND_REMOVED_AND_ATTRIBUTED`, `CLM-045`–`CLM-047`):** Resolving the docstring confound sharpens Track 2's mechanism cleanly: (1) all 3 families suffer `+0.83..+2.55` logit docstring sycophancy, and `Qwen-7B` + `Phi-4` share **`+0.696`** error correlation under native chat (`Kish n_eff = 1.93/3`); (2) under CV with 3 calibration families, soft reliability weighting (`cross_modal_cal_no_pp = 90.0%` chat) beats `best_single_tier0b` (`86.7%`), `WCO` (`81.7%`), `UWO` (`80.0%`), and `Tier 0B` (`44.7%`); (3) Peer Prediction exhibits a crisp **bias-variance trade-off**: it removes `54–98%` of docstring sycophancy when style is confounded (`EXP-017`/`EXP-019`), but adds variance on style-balanced pools (`-3.4` to `-5.0` pp vs `cross_modal_cal_no_pp`).
 
+### `EXP-024` — Track 1 4-Family Cross-Architecture Placement Law & Induction-Head Echo Mechanistic Probe (`PREREGISTERED`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-01`, `H1a`, `DE-011`. Tests whether the `EXP-022` prepend placement advantage generalizes across **4 completely distinct open-weight model families spanning 1.5B–14B** (`Qwen/Qwen2.5-1.5B`, `HuggingFaceTB/SmolLM2-1.7B`, `NousResearch/Meta-Llama-3.1-8B-Instruct`, `microsoft/phi-4`) on `n=100` GSM8K, `n=80` 3–4 hop pointers, and `n=100` Cloze (`50` orig + `50` fresh), and directly tests the **Induction-Head Echo Conjecture** by measuring next-token probability & top-1 rate placed on `<think>` / thought-opening tokens under `inline_stem_restored` vs. `prepend_clean` and `direct_no_thought`.
+- **Confirmation Gate (`CONFIRMED_UNIVERSAL_4FAMILY_PREPEND_LAW`):** `prepend_clean` significantly beats `inline_clean` on Cloze-100 across `4/4` families AND beats `inline_stem_restored` (Cloze-100) and `repeated_question` (GSM8K) across `≥ 3/4` families (`p_bonf12 < 0.05`).
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 20m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp024_clab.sh`](../phase1_pilot/scripts/run_exp024_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
