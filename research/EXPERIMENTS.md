@@ -815,6 +815,11 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Confirmation Gate (`CONFIRMED_UNIVERSAL_4FAMILY_PREPEND_LAW`):** `prepend_clean` significantly beats `inline_clean` on Cloze-100 across `4/4` families AND beats `inline_stem_restored` (Cloze-100) and `repeated_question` (GSM8K) across `≥ 3/4` families (`p_bonf12 < 0.05`).
 - **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 20m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp024_clab.sh`](../phase1_pilot/scripts/run_exp024_clab.sh).
 
+### `EXP-025` — Track 2 Calibration-Adaptive Multi-Null Peer Prediction (`K=4`, CV-Tuned Shrinkage `α`) Across Confounded & Balanced Regimes (`PREREGISTERED`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-013`. Directly resolves `EXP-023`'s Peer Prediction bias–variance trade-off across BOTH adversarial docstring-confounded (`100%` stealth bugs documented, `0%` correct) AND style-balanced (`50/50` 2×2) 15-family Python benchmarks under native `apply_chat_template` on `Qwen2.5-7B-Instruct`, `Meta-Llama-3.1-8B-Instruct`, and `microsoft/phi-4` (14B). Scores $K=4$ distinct mismatched specs per candidate and selects per-judge shrinkage $\alpha_j \in \{0.0, 0.25, 0.5, 0.75, 1.0\}$ strictly inside each 3-family CV calibration fold (`m - α * mean_4(null)`), comparing `cross_modal_cal_adapt_pp_k4` against `cross_modal_cal_no_pp`, `cross_modal_cal_pp_k1`, `cross_modal_cal_pp_k4`, `best_single_tier0b`, `wco_3family`, and `uwo_3family`.
+- **Confirmation Gate (`CONFIRMED_ADAPTIVE_MULTI_NULL_PP`):** Simultaneously beats `cross_modal_cal_no_pp` (and matches `pp_k1`) on style-confounded pools AND beats `cross_modal_cal_pp_k1` (while matching `no_pp`) on style-balanced pools — eliminating the bias–variance penalty automatically.
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (chained behind `EXP-024`, `--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 12m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp025_clab.sh`](../track2_h2/run_exp025_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
