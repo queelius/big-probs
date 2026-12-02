@@ -507,15 +507,18 @@ def run_exp022(args: argparse.Namespace) -> dict[str, Any]:
         c_tok.pad_token_id = c_tok.eos_token_id
     c_model = AutoModelForCausalLM.from_pretrained(args.ceiling_3b, dtype=dtype).to(device)
     c_params = sum(p.numel() for p in c_model.parameters())
-    c_ep_g = [c_tok.encode(it.prompt, add_special_tokens=False) for it in gsm_test]
-    c_tg_g = [c_tok.encode(it.answer_str, add_special_tokens=False) for it in gsm_test]
-    c_g_hits = greedy_decode_numeric_hits(c_model, c_tok, c_ep_g, [it.answer_str for it in gsm_test], int(c_tok.pad_token_id), device, batch_size=args.eval_batch_size)
-    c_g_log, c_g_t, c_g_m = evaluate_multitoken_continuation_logits(c_model, c_ep_g, c_tg_g, int(c_tok.pad_token_id), device, chunk_size=args.eval_batch_size)
-    c_g_nll = float(sequence_nll_from_logits(c_g_log, c_g_t, c_g_m).mean().item())
-    c_ep_c = [c_tok.encode(p, add_special_tokens=False) for p, _ in all_cloze]
-    c_tg_c = [[int(c_tok.encode(t, add_special_tokens=False)[0])] for _, t in all_cloze]
-    c_c_log, c_c_t, _ = evaluate_multitoken_continuation_logits(c_model, c_ep_c, c_tg_c, int(c_tok.pad_token_id), device, chunk_size=args.eval_batch_size)
-    c_c_hits = (c_c_log[:, 0, :].argmax(dim=-1) == c_c_t[:, 0]).long().cpu().tolist()
+    with torch.no_grad():
+        c_model.eval()
+        c_ep_g = [c_tok.encode(it.prompt, add_special_tokens=False) for it in gsm_test]
+        c_tg_g = [c_tok.encode(it.answer_str, add_special_tokens=False) for it in gsm_test]
+        c_g_hits = greedy_decode_numeric_hits(c_model, c_tok, c_ep_g, [it.answer_str for it in gsm_test], int(c_tok.pad_token_id), device, batch_size=args.eval_batch_size)
+        c_g_log, c_g_t, c_g_m = evaluate_multitoken_continuation_logits(c_model, c_ep_g, c_tg_g, int(c_tok.pad_token_id), device, chunk_size=args.eval_batch_size)
+        c_g_nll = float(sequence_nll_from_logits(c_g_log, c_g_t, c_g_m).mean().item())
+        c_ep_c = [c_tok.encode(p, add_special_tokens=False) for p, _ in all_cloze]
+        c_tg_c = [[int(c_tok.encode(t, add_special_tokens=False)[0])] for _, t in all_cloze]
+        c_c_log, c_c_t, _ = evaluate_multitoken_continuation_logits(c_model, c_ep_c, c_tg_c, int(c_tok.pad_token_id), device, chunk_size=args.eval_batch_size)
+        c_c_hits = (c_c_log[:, 0, :].argmax(dim=-1) == c_c_t[:, 0]).long().cpu().tolist()
+        del c_g_log, c_g_t, c_g_m, c_c_log, c_c_t
     b2_3b_summary = {
         "n_params": c_params,
         "gsm8k_direct_em": sum(c_g_hits) / len(c_g_hits),
