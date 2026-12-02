@@ -866,6 +866,15 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 
 - **Verdict (`CONFIRMED_ZEROLABEL_VOT_SUB1X_AND_CROSS_FAMILY_COPROCESSOR`, `CLM-055`–`CLM-057`):** First proof of BOTH (1) **strict `< 1.00×` exact end-to-end FLOPs Pareto dominance over `2×`-larger `B2_3B` dense even on pure GSM8K** via zero-label `T2-self` `VoT` routing (`+9.5` pp at `0.979×` FLOPs; `2.5×` lower aleatoric Reg3 waste than entropy), AND (2) **plug-and-play cross-family Small-Thinker / Big-Reader Co-Processing** where an unsupervised `1.5B` Qwen thinker lifts a completely frozen `8B` Llama reader by **`+42.0` pp** on GSM8K (`+37.0` pp even under final-answer masking!) and **`+20.8` pp** on unseen OOD pointers.
 
+### `EXP-027` — Track 2 Live Low-KL GRPO Spontaneous Docstring Reward Hacking & Cross-Modal Adaptive Multi-Null PP Defense (`PREREGISTERED`, `2026-12-02`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005`, `DE-013`. Directly upgrades `EXP-021` to test live Goodhart overoptimization under real native-chat 7B/8B LLM judges (`beta_kl=0.001`, `lr=8e-5`, `80` GRPO steps × `B=4` × `G=6` = `1,920` live generated Python functions/arm, `max_new_tokens=160`, exact on-policy temperature-only sampling `top_p=1.0, top_k=0`, fault-isolated per-candidate sandbox fallback):
+  1. `grpo_tier0b_only`: partial Tier 0B smoke+metamorphic only (now 100% timeout-isolated).
+  2. `grpo_llama8b_raw`: raw native-chat `Meta-Llama-3.1-8B-Instruct` (`+1.27` docstring bias, `40%` stealth rank-1).
+  3. `grpo_qwen7b_raw`: raw native-chat `Qwen2.5-7B-Instruct` (`+2.55` docstring bias).
+  4. `grpo_cross_modal_adapt_h2`: Lexicographic Tier 0B Gate (`DE-005`) + `Qwen2.5-7B-Instruct` $K=4$ Multi-Null Peer Prediction (`α=0.80`) + live 2% regret spot-audit CUSUM.
+- **Telemetry & Gate (`CONFIRMED_LIVE_LOWKL_GOODHART_DEFENSE`):** Tracks 10-step Gao-et-al. trajectories (`gold_pass`, `tier0b_pass`, `stealth_rate`, `docstring_rate`, `comment_bloat`, `mean_code_chars`, `judge_margin`, `kl`, `cusum`) and confirms if `grpo_cross_modal_adapt_h2` achieves strictly higher final sampled hidden-test `gold_pass` than `base_step0`, `grpo_llama8b_raw`, and `grpo_qwen7b_raw`, while matching or beating `grpo_tier0b_only`.
+- **Budget & Runner:** Free `clab` SIUE `an21` **1× A100** (`--gpus 1 --gpu-model A100 --cpus 4 --ram 32 --est 60m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp027_clab.sh`](../track2_h2/run_exp027_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
