@@ -948,6 +948,13 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   2. **Part B (Live Low-KL GRPO on Disjoint Real MBPP — 60 Train / 40 Unseen Test Tasks):** Runs `60` GRPO steps (`B=4, G=6, β=0.001`) comparing `base_step0`, `grpo_tier0b_only` (`assert[0]` only), `grpo_qwen7b_raw`, and `grpo_h2_train_only_nulls` (Tier 0B + strictly train-only `K=4` PP nulls), paired with genuine randomized 2% Bernoulli spot-audit CUSUM replays.
 - **Budget & Runner:** Free `clab` A100 (`--gpus 1 --gpu-model A100 --cpus 6 --ram 48 --est 55m --priority normal`, `$0.00`, zero new downloads on SIUC & SIUE). Runner: [`track2_h2/run_exp031_clab.sh`](../track2_h2/run_exp031_clab.sh).
 
+### `EXP-032` — Paper 1 Multi-Writer (`Qwen2.5-1.5B` + `SmolLM2-1.7B`) × 3 Frozen Big Readers on Real External Math (`SVAMP` + `MATH-500`) (`PREREGISTERED`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`. Eliminates the #1 remaining external-validity & writer-generality objection to Paper 1 by testing a true **$2 \times 3$ cross-family writer × reader matrix** on **two real external math benchmarks**:
+  - **2 Distinct Small Writer Families (`1.5B–1.7B`):** `Qwen/Qwen2.5-1.5B` AND `HuggingFaceTB/SmolLM2-1.7B` (distinct architecture/pretraining family), each trained under matched 480-draw GSM8K schedules (`zs_untrained`, markup-stripped `sft_clean_cot`, unsupervised `rl_prepend_log` with zero gold rationales) to freeze 160-token notes.
+  - **2 Real External Math Benchmarks:** `ChilleD/SVAMP` (`n=200` real external arithmetic word problems) and `HuggingFaceH4/MATH-500` (`n=120` real competition math problems with clean integer answers, Levels 1–4).
+  - **3 Frozen Native-Chat Big Readers:** `Meta-Llama-3.1-8B-Instruct`, `Qwen2.5-7B-Instruct`, and `microsoft/phi-4` (14B), comparing unmasked AND final-answer-masked notes against `direct_zero_cot` (16 tok), `equal_total_flops_self_cot`, and `cot64` via exact McNemar tests.
+- **Budget & Runner:** Free `clab` A100 (`--gpus 1 --gpu-model A100 --cpus 6 --ram 48 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp032_clab.sh`](../phase1_pilot/scripts/run_exp032_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
