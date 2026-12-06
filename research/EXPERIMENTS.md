@@ -968,6 +968,13 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   - **3 Frozen Native-Chat Big Readers:** `Meta-Llama-3.1-8B-Instruct`, `Qwen2.5-7B-Instruct`, and `microsoft/phi-4` (14B), comparing unmasked AND final-answer-masked notes against `direct_zero_cot` (16 tok), `equal_total_flops_self_cot`, and `cot64` via exact McNemar tests.
 - **Budget & Runner:** Free `clab` A100 (`--gpus 1 --gpu-model A100 --cpus 6 --ram 48 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp032_clab.sh`](../phase1_pilot/scripts/run_exp032_clab.sh).
 
+### `EXP-033` — Paper 1 Symmetric Un-Truncated Multi-Writer (`Qwen2.5-1.5B` + `SmolLM2-1.7B`) × 3 Frozen Big Readers on Un-Leakable Two-Stage + External `SVAMP` & `MATH-500` (`PREREGISTERED`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`. Fixes `EXP-032`'s `note_reader_max_new=32` prose-truncation asymmetry (`with_note` invited verification prose in 32 tokens while `direct16` demanded immediate integer output) by running TWO strictly symmetric, zero-truncation regimes on every external benchmark:
+  1. **Symmetric Direct-Extraction (`max_new=16`, identical instruction):** `direct16` vs `with_note_direct16` (both unmasked and answer-masked!).
+  2. **Un-Truncated Reasoning (`max_new=96` vs equal-FLOPs self-CoT):** `with_note_96` vs `cot96` vs `eq_flops_self_cot`.
+  - Also adds **`SmolLM2-1.7B` vs `Qwen2.5-1.5B` on Un-Leakable Two-Stage Arithmetic (`n=120`)** so we test whether a completely non-Qwen 1.7B writer family transfers to frozen `Llama-3.1-8B`, `Qwen2.5-7B`, and `Phi-4-14B` when final-answer leakage is mathematically impossible!
+- **Budget & Runner:** Free `clab` A100 (`--gpus 1 --gpu-model A100 --cpus 6 --ram 48 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp033_clab.sh`](../phase1_pilot/scripts/run_exp033_clab.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
