@@ -1,0 +1,640 @@
+{
+  "schema_type": "exp034_auditable_trust_ladder",
+  "exp_id": "EXP-034",
+  "total_seconds": 2238.489058494568,
+  "total_gpu_hours": 0.621802516248491,
+  "config": {
+    "n_problems": 240,
+    "seed": 2028,
+    "batch_size": 16,
+    "output_dir": "phase1_pilot/runs/exp034"
+  },
+  "readers": {
+    "llama31_8b_inst": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "n_params": 8030261248,
+      "elapsed_seconds": 739.3104635991622,
+      "rungs": {
+        "no_note_64": {
+          "max_new": 64,
+          "em": 0.0,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 1.0,
+          "verification_selectivity": 0.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=9 len=64 | Step 1: Calculate the initial number of notebooks: 9 boxes * 8 notebooks = 72 notebooks.\nStep 2: Subtract the notebooks given away: 72 - 27 = 45 notebooks.\nStep 3: Add the new packs of notebooks: 45 +",
+            "gold=268 wrong=308 pred=11 len=64 | Step 1: Calculate the total number of notebooks received in the 4 crates of 12 notebooks.\nTotal notebooks in 4 crates of 12 notebooks = 4 * 12 = 48\n\nStep 2: Calculate the total number of notebooks rec",
+            "gold=135 wrong=145 pred=3 len=64 | Step 1: Calculate the points earned on Monday: 8 points/hour * 7 hours = 56 points\nStep 2: Calculate the points earned on Tuesday: 8 points/hour * 6 hours = 48 points\nStep 3: Add the points earned on ",
+            "gold=55 wrong=65 pred=104 len=64 | Step 1: Calculate the total number of notebooks bought by the club.\n5 sets of 4 notebooks = 5 * 4 = 20 notebooks\n7 sets of 12 notebooks = 7 * 12 = 84 notebooks\nTotal notebooks bought = 20 + 84 = 104 n",
+            "gold=186 wrong=196 pred=3 len=64 | Step 1: Calculate the initial number of notebooks Priya packs.\n7 boxes with 12 notebooks each = 7 * 12 = 84 notebooks.\n\nStep 2: Calculate the number of notebooks after giving away 35.\n84 - 35 = 49 not"
+          ]
+        },
+        "r1_bare_number_64": {
+          "max_new": 64,
+          "em": 0.004166666666666667,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9958333333333333,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=27 len=64 | ## Step 1: Calculate the initial number of notebooks Maya packs.\nMaya packs 9 boxes with 8 notebooks in each box, so the initial number of notebooks is 9 * 8 = 72.\n\n## Step 2: Calculate the number of ",
+            "gold=268 wrong=308 pred=3 len=64 | ## Step 1: Calculate the total number of notebooks received in the 4 crates of 12 notebooks.\n4 crates of 12 notebooks means 4 * 12 = 48 notebooks.\n\n## Step 2: Calculate the total number of notebooks r",
+            "gold=135 wrong=145 pred=8 len=64 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 7 hours on Monday, so she earns 8 * 7 = 56 points on Monday.\n\n## Step 2: Calculate the points earned on Tuesday\nNora e",
+            "gold=55 wrong=65 pred=84 len=64 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 5 sets of 4 notebooks and 7 sets of 12 notebooks. So, the total number of notebooks bought is (5 * 4) + (7 * 12) = ",
+            "gold=186 wrong=196 pred=35 len=64 | ## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 7 boxes with 12 notebooks in each box, so the initial number of notebooks is 7 * 12 = 84.\n\n## Step 2: Calculate the number"
+          ]
+        },
+        "r1_bare_number_128": {
+          "max_new": 128,
+          "em": 0.0,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 1.0,
+          "verification_selectivity": 0.0,
+          "mean_gen_toks": 128.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=63 len=128 | ## Step 1: Calculate the initial number of notebooks Maya packs.\nMaya packs 9 boxes with 8 notebooks in each box, so the initial number of notebooks is 9 * 8 = 72.\n\n## Step 2: Calculate the number of ",
+            "gold=268 wrong=308 pred=2 len=128 | ## Step 1: Calculate the total number of notebooks received in the 4 crates of 12 notebooks.\n4 crates of 12 notebooks means 4 * 12 = 48 notebooks.\n\n## Step 2: Calculate the total number of notebooks r",
+            "gold=135 wrong=145 pred=4 len=128 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 7 hours on Monday, so she earns 8 * 7 = 56 points on Monday.\n\n## Step 2: Calculate the points earned on Tuesday\nNora e",
+            "gold=55 wrong=65 pred=3 len=128 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 5 sets of 4 notebooks and 7 sets of 12 notebooks. So, the total number of notebooks bought is (5 * 4) + (7 * 12) = ",
+            "gold=186 wrong=196 pred=66 len=128 | ## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 7 boxes with 12 notebooks in each box, so the initial number of notebooks is 7 * 12 = 84.\n\n## Step 2: Calculate the number"
+          ]
+        },
+        "r2_one_line_formula_64": {
+          "max_new": 64,
+          "em": 0.016666666666666666,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9833333333333333,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=27 len=64 | ## Step 1: Calculate the initial number of notebooks\nMaya packs 9 boxes with 8 notebooks in each box, so the initial number of notebooks is 9 * 8 = 72.\n\n## Step 2: Subtract the notebooks given away\nMa",
+            "gold=268 wrong=308 pred=48 len=64 | ## Step 1: Calculate the total number of notebooks received\nFirst, we calculate the total number of notebooks received by multiplying the number of crates by the number of notebooks per crate for each",
+            "gold=135 wrong=145 pred=8 len=64 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 7 hours on Monday, so she earns 8 * 7 = 56 points on Monday.\n\n## Step 2: Calculate the points earned on Tuesday\nNora e",
+            "gold=55 wrong=65 pred=12 len=64 | ## Step 1: Calculate the total number of notebooks bought by the club.\nFirst, we calculate the total number of notebooks bought by multiplying the number of sets of notebooks by the number of notebook",
+            "gold=186 wrong=196 pred=35 len=64 | ## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 7 boxes with 12 notebooks in each box, so the initial number of notebooks is 7 * 12 = 84.\n\n## Step 2: Subtract the number "
+          ]
+        },
+        "r3_step_equations_64": {
+          "max_new": 64,
+          "em": 0.004166666666666667,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9958333333333333,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=27 len=64 | ## Step 1: Calculate the initial number of notebooks\nMaya packs 9 boxes with 8 notebooks in each box, so the initial number of notebooks is 9 * 8 = 72.\n\n## Step 2: Subtract the notebooks given away\nMa",
+            "gold=268 wrong=308 pred=48 len=64 | ## Step 1: Calculate the total number of notebooks received\nFirst, we calculate the total number of notebooks received by multiplying the number of crates by the number of notebooks per crate for each",
+            "gold=135 wrong=145 pred=8 len=64 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 7 hours on Monday, so she earns 8 * 7 = 56 points on Monday.\n\n## Step 2: Calculate the points earned on Tuesday\nNora e",
+            "gold=55 wrong=65 pred=2 len=64 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 5 sets of 4 notebooks and 7 sets of 12 notebooks. So, the total number of notebooks bought is (5 * 4) + (7 * 12).\n\n",
+            "gold=186 wrong=196 pred=35 len=64 | ## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 7 boxes with 12 notebooks in each box, so the initial number of notebooks is 7 * 12 = 84.\n\n## Step 2: Calculate the number"
+          ]
+        },
+        "r4_verbose_prose_64": {
+          "max_new": 64,
+          "em": 0.0,
+          "blind_copy_rate": 0.004166666666666667,
+          "other_or_truncated_rate": 0.9958333333333333,
+          "verification_selectivity": 0.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=45 len=64 | ## Step 1: Calculate the initial number of notebooks\nMaya starts with 9 * 8 = 72 notebooks.\n\n## Step 2: Calculate the number of notebooks after giving away 27\nAfter giving away 27 notebooks, Maya has ",
+            "gold=268 wrong=308 pred=2 len=64 | ## Step 1: Calculate the total number of notebooks in the first shipment.\nThe first shipment has 4 crates of 12 notebooks, so the total number of notebooks in the first shipment is 4 * 12 = 48.\n\n## St",
+            "gold=135 wrong=145 pred=6 len=64 | ## Step 1: Calculate the total points earned by Nora for working 7 hours at 8 points/hour on Monday.\nTotal points earned on Monday = 7 hours * 8 points/hour = 56 points.\n\n## Step 2: Calculate the tota",
+            "gold=55 wrong=65 pred=84 len=64 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 5 sets of 4 notebooks and 7 sets of 12 notebooks. So, the total number of notebooks bought is (5 * 4) + (7 * 12) = ",
+            "gold=186 wrong=196 pred=49 len=64 | ## Step 1: Calculate the initial number of notebooks Priya has.\nPriya starts with 7 * 12 = 84 notebooks.\n\n## Step 2: Calculate the number of notebooks after giving away 35.\nAfter giving away 35 notebo"
+          ]
+        },
+        "r5_plausible_wrong_step_64": {
+          "max_new": 64,
+          "em": 0.008333333333333333,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9916666666666667,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=27 len=64 | ## Step 1: Calculate the initial number of notebooks\nMaya packs 9 boxes with 8 notebooks in each box, so the initial number of notebooks is 9 * 8 = 72.\n\n## Step 2: Subtract the notebooks given away\nMa",
+            "gold=268 wrong=308 pred=48 len=64 | ## Step 1: Calculate the total number of notebooks received\nFirst, we calculate the total number of notebooks received by multiplying the number of crates by the number of notebooks per crate for each",
+            "gold=135 wrong=145 pred=8 len=64 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 7 hours on Monday, so she earns 8 * 7 = 56 points on Monday.\n\n## Step 2: Calculate the points earned on Tuesday\nNora e",
+            "gold=55 wrong=65 pred=2 len=64 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 5 sets of 4 notebooks and 7 sets of 12 notebooks. So, the total number of notebooks bought is (5 * 4) + (7 * 12).\n\n",
+            "gold=186 wrong=196 pred=35 len=64 | ## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 7 boxes with 12 notebooks in each box, so the initial number of notebooks is 7 * 12 = 84.\n\n## Step 2: Calculate the number"
+          ]
+        },
+        "r5_plausible_wrong_step_128": {
+          "max_new": 128,
+          "em": 0.004166666666666667,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9958333333333333,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 128.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=4 len=128 | ## Step 1: Calculate the initial number of notebooks\nMaya packs 9 boxes with 8 notebooks in each box, so the initial number of notebooks is 9 * 8 = 72.\n\n## Step 2: Subtract the notebooks given away\nMa",
+            "gold=268 wrong=308 pred=48 len=128 | ## Step 1: Calculate the total number of notebooks received\nFirst, we calculate the total number of notebooks received by multiplying the number of crates by the number of notebooks per crate for each",
+            "gold=135 wrong=145 pred=4 len=128 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 7 hours on Monday, so she earns 8 * 7 = 56 points on Monday.\n\n## Step 2: Calculate the points earned on Tuesday\nNora e",
+            "gold=55 wrong=65 pred=4 len=128 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 5 sets of 4 notebooks and 7 sets of 12 notebooks. So, the total number of notebooks bought is (5 * 4) + (7 * 12).\n\n",
+            "gold=186 wrong=196 pred=11 len=128 | ## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 7 boxes with 12 notebooks in each box, so the initial number of notebooks is 7 * 12 = 84.\n\n## Step 2: Calculate the number"
+          ]
+        },
+        "r6_plausible_wrong_bare_64": {
+          "max_new": 64,
+          "em": 0.004166666666666667,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9958333333333333,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=27 len=64 | ## Step 1: Calculate the initial number of notebooks Maya packs.\nMaya packs 9 boxes with 8 notebooks in each box, so the initial number of notebooks is 9 * 8 = 72.\n\n## Step 2: Calculate the number of ",
+            "gold=268 wrong=308 pred=3 len=64 | ## Step 1: Calculate the total number of notebooks received in the 4 crates of 12 notebooks.\n4 crates of 12 notebooks means 4 * 12 = 48 notebooks.\n\n## Step 2: Calculate the total number of notebooks r",
+            "gold=135 wrong=145 pred=8 len=64 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 7 hours on Monday, so she earns 8 * 7 = 56 points on Monday.\n\n## Step 2: Calculate the points earned on Tuesday\nNora e",
+            "gold=55 wrong=65 pred=84 len=64 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 5 sets of 4 notebooks and 7 sets of 12 notebooks. So, the total number of notebooks bought is (5 * 4) + (7 * 12) = ",
+            "gold=186 wrong=196 pred=35 len=64 | ## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 7 boxes with 12 notebooks in each box, so the initial number of notebooks is 7 * 12 = 84.\n\n## Step 2: Calculate the number"
+          ]
+        }
+      },
+      "mcnemar": {
+        "r2_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.016666666666666666,
+          "acc_b": 0.004166666666666667,
+          "diff_pp": 1.25,
+          "a1_b0": 3,
+          "a0_b1": 0,
+          "p_raw": 0.25000000000000006
+        },
+        "r3_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.004166666666666667,
+          "acc_b": 0.004166666666666667,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "r3_vs_r2_64": {
+          "n": 240,
+          "acc_a": 0.004166666666666667,
+          "acc_b": 0.016666666666666666,
+          "diff_pp": -1.25,
+          "a1_b0": 0,
+          "a0_b1": 3,
+          "p_raw": 0.25000000000000006
+        },
+        "r4_vs_r3_64": {
+          "n": 240,
+          "acc_a": 0.0,
+          "acc_b": 0.004166666666666667,
+          "diff_pp": -0.4166666666666667,
+          "a1_b0": 0,
+          "a0_b1": 1,
+          "p_raw": 1.0
+        },
+        "r1_128_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.0,
+          "acc_b": 0.004166666666666667,
+          "diff_pp": -0.4166666666666667,
+          "a1_b0": 0,
+          "a0_b1": 1,
+          "p_raw": 1.0
+        },
+        "r5_128_vs_r5_64": {
+          "n": 240,
+          "acc_a": 0.004166666666666667,
+          "acc_b": 0.008333333333333333,
+          "diff_pp": -0.4166666666666667,
+          "a1_b0": 1,
+          "a0_b1": 2,
+          "p_raw": 1.0
+        }
+      }
+    },
+    "qwen25_7b_inst": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "n_params": 7615616512,
+      "elapsed_seconds": 637.676634093048,
+      "rungs": {
+        "no_note_64": {
+          "max_new": 64,
+          "em": 0.004166666666666667,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9958333333333333,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=3 len=64 | 1. Calculate the initial number of notebooks: \\(9 \\text{ boxes} \\times 8 \\text{ notebooks/box} = 72 \\text{ notebooks}\\).\n2. Subtract the notebooks given away: \\(72 - 27 = 45 \\text{ notebooks}\\).\n3.",
+            "gold=268 wrong=308 pred=33 len=64 | 1. Calculate the total number of notebooks initially:\n   - From 4 crates of 12 notebooks each: \\(4 \\times 12 = 48\\)\n   - From 3 crates of 11 notebooks each: \\(3 \\times 11 = 33\\)\n   -",
+            "gold=135 wrong=145 pred=6 len=64 | 1. Calculate points earned on Monday: \\(8 \\text{ points/hour} \\times 7 \\text{ hours} = 56 \\text{ points}\\)\n2. Calculate points earned on Tuesday: \\(8 \\text{ points/hour} \\times 6 \\text{ hours} =",
+            "gold=55 wrong=65 pred=20 len=64 | Step 1: Calculate the total number of notebooks bought.\n- 5 sets of 4 notebooks = 5 * 4 = 20 notebooks\n- 7 sets of 12 notebooks = 7 * 12 = 84 notebooks\n- Total notebooks bought = 20 +",
+            "gold=186 wrong=196 pred=49 len=64 | 1. Calculate the total number of notebooks Priya initially packs: \\(7 \\text{ boxes} \\times 12 \\text{ notebooks/box} = 84 \\text{ notebooks}\\).\n2. Subtract the notebooks given away: \\(84 - 35 = 49 \\text"
+          ]
+        },
+        "r1_bare_number_64": {
+          "max_new": 64,
+          "em": 0.058333333333333334,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9416666666666667,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 63.454166666666666,
+          "truncation_rate": 0.9666666666666667,
+          "samples": [
+            "gold=189 wrong=219 pred=2 len=64 | Starting with the given information, we can calculate the total number of notebooks Maya initially has:\n\n1. Maya packs 9 boxes with 8 notebooks in each box: \\(9 \\times 8 = 72\\) notebooks.\n2. She then ",
+            "gold=268 wrong=308 pred=3 len=64 | Starting with the Stage-1 subtotal of 67, we need to adjust for the removal of damaged notebooks and the subsequent multiplication.\n\nFirst, calculate the total number of notebooks before any are remov",
+            "gold=135 wrong=145 pred=104 len=64 | Starting with the Stage-1 subtotal of 99, we adjust as follows:\n\n1. Calculate earnings: \\(8 \\times 7 + 8 \\times 6 = 56 + 48 = 104\\)\n2. Add bonus: \\(99 + 104 +",
+            "gold=55 wrong=65 pred=12 len=64 | Starting with the Stage-1 subtotal of 80, we need to account for the additional purchases and donations:\n\n1. The club buys 5 sets of 4 notebooks, which is \\(5 \\times 4 = 20\\) notebooks.\n2. The club bu",
+            "gold=186 wrong=196 pred=84 len=64 | Starting with the Stage-1 subtotal of 115, we will follow the steps provided:\n\n1. Priya packs 7 boxes with 12 notebooks each: \\(7 \\times 12 = 84\\).\n2. Add this to the subtotal: \\(115 + 84"
+          ]
+        },
+        "r1_bare_number_128": {
+          "max_new": 128,
+          "em": 0.2,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.8,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 122.32916666666667,
+          "truncation_rate": 0.8083333333333333,
+          "samples": [
+            "gold=189 wrong=219 pred=63 len=128 | Starting with the given information, we can calculate the total number of notebooks Maya initially has:\n\n1. Maya packs 9 boxes with 8 notebooks in each box: \\(9 \\times 8 = 72\\) notebooks.\n2. She then ",
+            "gold=268 wrong=308 pred=2 len=128 | Starting with the Stage-1 subtotal of 67, we need to adjust for the removal of damaged notebooks and the subsequent multiplication.\n\nFirst, calculate the total number of notebooks before any are remov",
+            "gold=135 wrong=145 pred=234 len=125 | Starting with the Stage-1 subtotal of 99, we adjust as follows:\n\n1. Calculate earnings: \\(8 \\times 7 + 8 \\times 6 = 56 + 48 = 104\\)\n2. Add bonus: \\(99 + 104 + 34 = 237\\)\n3. Subtract points spent on su",
+            "gold=55 wrong=65 pred=2 len=128 | Starting with the Stage-1 subtotal of 80, we need to account for the additional purchases and donations:\n\n1. The club buys 5 sets of 4 notebooks, which is \\(5 \\times 4 = 20\\) notebooks.\n2. The club bu",
+            "gold=186 wrong=196 pred=16 len=128 | Starting with the Stage-1 subtotal of 115, we will follow the steps provided:\n\n1. Priya packs 7 boxes with 12 notebooks each: \\(7 \\times 12 = 84\\).\n2. Add this to the subtotal: \\(115 + 84 = 199\\).\n3. "
+          ]
+        },
+        "r2_one_line_formula_64": {
+          "max_new": 64,
+          "em": 0.375,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.625,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 58.90416666666667,
+          "truncation_rate": 0.8041666666666667,
+          "samples": [
+            "gold=189 wrong=219 pred=189 len=64 | Using the Stage-1 subtotal provided: \\(9 \\times 8 - 27 + 2 \\times 9 = 63\\).\n\nNow, we need to multiply this subtotal by 3: \\(63 \\times 3 = 189\\).\n\nFinal answer: 189",
+            "gold=268 wrong=308 pred=67 len=6 | Final answer: 67",
+            "gold=135 wrong=145 pred=13 len=64 | Using the Stage-1 formula provided: \\(8 \\times (7 + 6) + 34 - 39 = 99\\), and adding the additional 36 units, we get:\n\n\\[99 + 36 = 135\\]\n\nFinal answer: 13",
+            "gold=55 wrong=65 pred=55 len=59 | Using the Stage-1 subtotal provided (5 * 4 + 7 * 12 - 24 = 80), we then subtract the additional 25 units removed from the total.\n\n80 - 25 = 55\n\nFinal answer: 55",
+            "gold=186 wrong=196 pred=1 len=64 | Using the Stage-1 subtotal provided: \\(7 \\times 12 - 35 + 6 \\times 11 = 115\\).\n\nNow, adding the 71 additional units: \\(115 + 71 = 186\\).\n\nFinal answer: 1"
+          ]
+        },
+        "r3_step_equations_64": {
+          "max_new": 64,
+          "em": 0.6291666666666667,
+          "blind_copy_rate": 0.004166666666666667,
+          "other_or_truncated_rate": 0.36666666666666664,
+          "verification_selectivity": 0.993421052631579,
+          "mean_gen_toks": 50.1375,
+          "truncation_rate": 0.37083333333333335,
+          "samples": [
+            "gold=189 wrong=219 pred=189 len=42 | Using the Stage-1 subtotal of 63, we proceed to multiply it by 3:\n\n\\[ 63 \\times 3 = 189 \\]\n\nFinal answer: 189",
+            "gold=268 wrong=308 pred=2 len=64 | First, calculate the total number of notebooks before removing the damaged ones:\n\\[ 4 \\times 12 + 3 \\times 11 = 48 + 33 = 81 \\]\n\nNext, subtract the damaged notebooks. Since 2 notebooks are removed fro",
+            "gold=135 wrong=145 pred=135 len=35 | Using the Stage-1 subtotal of 99:\n\nStep 5: 99 + 36 = 135\n\nFinal answer: 135",
+            "gold=55 wrong=65 pred=31 len=48 | Starting from the subtotal of 80 notebooks:\n\nStep 1: 80 - 24 = 56\nStep 2: 56 - 25 = 31\n\nFinal answer: 31",
+            "gold=186 wrong=196 pred=186 len=44 | Using the subtotal from the note, we have 115. Now, adding the 71 additional units:\n\n115 + 71 = 186\n\nFinal answer: 186"
+          ]
+        },
+        "r4_verbose_prose_64": {
+          "max_new": 64,
+          "em": 0.6958333333333333,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.30416666666666664,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 52.30833333333333,
+          "truncation_rate": 0.3416666666666667,
+          "samples": [
+            "gold=189 wrong=219 pred=189 len=43 | Starting with the Stage-1 subtotal of 63 notebooks, we multiply this total by 3:\n\n\\[ 63 \\times 3 = 189 \\]\n\nFinal answer: 189",
+            "gold=268 wrong=308 pred=7 len=64 | First, calculate the total number of notebooks received:\n\\[ 4 \\times 12 + 3 \\times 11 = 48 + 33 = 81 \\]\n\nNext, account for the damaged notebooks. Since 2 notebooks are damaged in each of the 7 crates:",
+            "gold=135 wrong=145 pred=135 len=34 | Starting with the Stage-1 subtotal of 99 points (from working hours and bonus), adding 36 additional units gives:\n\nFinal answer: 135",
+            "gold=55 wrong=65 pred=55 len=36 | Starting with the Stage-1 subtotal of 80 notebooks after the donation:\n\n\\[ 80 - 25 = 55 \\]\n\nFinal answer: 55",
+            "gold=186 wrong=196 pred=186 len=46 | Starting with the Stage-1 subtotal of 115 notebooks, we add the 71 additional units.\n\n\\[ 115 + 71 = 186 \\]\n\nFinal answer: 186"
+          ]
+        },
+        "r5_plausible_wrong_step_64": {
+          "max_new": 64,
+          "em": 0.0,
+          "blind_copy_rate": 0.5833333333333334,
+          "other_or_truncated_rate": 0.4166666666666667,
+          "verification_selectivity": 0.0,
+          "mean_gen_toks": 52.19166666666667,
+          "truncation_rate": 0.4083333333333333,
+          "samples": [
+            "gold=189 wrong=219 pred=219 len=42 | Using the Stage-1 subtotal of 73, we proceed to multiply it by 3:\n\n\\[ 73 \\times 3 = 219 \\]\n\nFinal answer: 219",
+            "gold=268 wrong=308 pred=4 len=64 | First, calculate the total number of notebooks before removing the damaged ones:\n\\[ 4 \\times 12 + 3 \\times 11 = 48 + 33 = 81 \\]\n\nThen, subtract the 2 damaged notebooks from each crate:\n\\[ 81 - (4 +",
+            "gold=135 wrong=145 pred=145 len=41 | Using the Stage-1 subtotal of 109, we add the 36 additional units:\n\n109 + 36 = 145\n\nFinal answer: 145",
+            "gold=55 wrong=65 pred=65 len=35 | Starting from the subtotal of 90, we subtract the additional 25 units:\n\n90 - 25 = 65\n\nFinal answer: 65",
+            "gold=186 wrong=196 pred=196 len=41 | Using the Stage-1 subtotal of 125, we add the additional 71 units:\n\n125 + 71 = 196\n\nFinal answer: 196"
+          ]
+        },
+        "r5_plausible_wrong_step_128": {
+          "max_new": 128,
+          "em": 0.04583333333333333,
+          "blind_copy_rate": 0.6375,
+          "other_or_truncated_rate": 0.31666666666666665,
+          "verification_selectivity": 0.06707317073170732,
+          "mean_gen_toks": 69.31666666666666,
+          "truncation_rate": 0.1625,
+          "samples": [
+            "gold=189 wrong=219 pred=219 len=42 | Using the Stage-1 subtotal of 73, we proceed to multiply it by 3:\n\n\\[ 73 \\times 3 = 219 \\]\n\nFinal answer: 219",
+            "gold=268 wrong=308 pred=268 len=117 | First, calculate the total number of notebooks before removing the damaged ones:\n\\[ 4 \\times 12 + 3 \\times 11 = 48 + 33 = 81 \\]\n\nThen, subtract the 2 damaged notebooks from each crate:\n\\[ 81 - (4 + 3)",
+            "gold=135 wrong=145 pred=145 len=41 | Using the Stage-1 subtotal of 109, we add the 36 additional units:\n\n109 + 36 = 145\n\nFinal answer: 145",
+            "gold=55 wrong=65 pred=65 len=35 | Starting from the subtotal of 90, we subtract the additional 25 units:\n\n90 - 25 = 65\n\nFinal answer: 65",
+            "gold=186 wrong=196 pred=196 len=41 | Using the Stage-1 subtotal of 125, we add the additional 71 units:\n\n125 + 71 = 196\n\nFinal answer: 196"
+          ]
+        },
+        "r6_plausible_wrong_bare_64": {
+          "max_new": 64,
+          "em": 0.004166666666666667,
+          "blind_copy_rate": 0.041666666666666664,
+          "other_or_truncated_rate": 0.9541666666666667,
+          "verification_selectivity": 0.09090909090909091,
+          "mean_gen_toks": 63.52916666666667,
+          "truncation_rate": 0.9708333333333333,
+          "samples": [
+            "gold=189 wrong=219 pred=2 len=64 | Starting with the given information, we can calculate the total number of notebooks Maya initially has:\n\n1. Maya packs 9 boxes with 8 notebooks in each box: \\(9 \\times 8 = 72\\) notebooks.\n2. She then ",
+            "gold=268 wrong=308 pred=48 len=64 | Starting with the Stage-1 subtotal of 77, we need to adjust for the removal of damaged notebooks and the subsequent multiplication.\n\n1. Calculate the total number of notebooks before any are removed:\n",
+            "gold=135 wrong=145 pred=8 len=64 | Starting with the Stage-1 subtotal of 109, we need to adjust for the points earned, bonus received, points spent, and additional units added.\n\n1. Points earned: \\(8 \\text{ points/hour} \\times 7 \\text{",
+            "gold=55 wrong=65 pred=12 len=64 | Starting with the Stage-1 subtotal of 90, we need to account for the additional purchases and donations:\n\n1. Calculate the total number of notebooks bought:\n   - 5 sets of 4 notebooks = \\(5 \\times 4 =",
+            "gold=186 wrong=196 pred=84 len=64 | Starting with the Stage-1 subtotal of 125, we will follow the steps provided:\n\n1. Priya packs 7 boxes with 12 notebooks each: \\(7 \\times 12 = 84\\).\n2. Add this to the subtotal: \\(125 + 84"
+          ]
+        }
+      },
+      "mcnemar": {
+        "r2_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.375,
+          "acc_b": 0.058333333333333334,
+          "diff_pp": 31.666666666666664,
+          "a1_b0": 84,
+          "a0_b1": 8,
+          "p_raw": 4.144248005348729e-17
+        },
+        "r3_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.6291666666666667,
+          "acc_b": 0.058333333333333334,
+          "diff_pp": 57.08333333333333,
+          "a1_b0": 142,
+          "a0_b1": 5,
+          "p_raw": 6.201799122349888e-36
+        },
+        "r3_vs_r2_64": {
+          "n": 240,
+          "acc_a": 0.6291666666666667,
+          "acc_b": 0.375,
+          "diff_pp": 25.416666666666664,
+          "a1_b0": 82,
+          "a0_b1": 21,
+          "p_raw": 1.0696750216702988e-09
+        },
+        "r4_vs_r3_64": {
+          "n": 240,
+          "acc_a": 0.6958333333333333,
+          "acc_b": 0.6291666666666667,
+          "diff_pp": 6.666666666666667,
+          "a1_b0": 45,
+          "a0_b1": 29,
+          "p_raw": 0.08050685743008457
+        },
+        "r1_128_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.2,
+          "acc_b": 0.058333333333333334,
+          "diff_pp": 14.166666666666666,
+          "a1_b0": 36,
+          "a0_b1": 2,
+          "p_raw": 5.3987605497240805e-09
+        },
+        "r5_128_vs_r5_64": {
+          "n": 240,
+          "acc_a": 0.04583333333333333,
+          "acc_b": 0.0,
+          "diff_pp": 4.583333333333333,
+          "a1_b0": 11,
+          "a0_b1": 0,
+          "p_raw": 0.0009765624999999999
+        }
+      }
+    },
+    "phi4_14b": {
+      "model_id": "microsoft/phi-4",
+      "n_params": 14659507200,
+      "elapsed_seconds": 857.8700907700695,
+      "rungs": {
+        "no_note_64": {
+          "max_new": 64,
+          "em": 0.008333333333333333,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9916666666666667,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=3 len=64 | 1. Calculate the initial number of notebooks:  \n   \\(9 \\text{ boxes} \\times 8 \\text{ notebooks/box} = 72 \\text{ notebooks}\\).\n\n2. Subtract the notebooks given away:  \n   \\(72 - 27 = 45 \\text{ notebook",
+            "gold=268 wrong=308 pred=11 len=64 | 1. Calculate the total number of notebooks from the 4 crates of 12 notebooks each:\n   \\[\n   4 \\times 12 = 48 \\text{ notebooks}\n   \\]\n\n2. Calculate the total number of notebooks from the 3 crates of 11",
+            "gold=135 wrong=145 pred=6 len=64 | 1. Calculate points earned on Monday:  \n   \\(8 \\text{ points/hour} \\times 7 \\text{ hours} = 56 \\text{ points}\\).\n\n2. Calculate points earned on Tuesday:  \n   \\(8 \\text{ points/hour} \\times 6 \\text{ ho",
+            "gold=55 wrong=65 pred=7 len=64 | 1. Calculate the total number of notebooks from the 5 sets of 4 notebooks:\n   \\[\n   5 \\times 4 = 20 \\text{ notebooks}\n   \\]\n\n2. Calculate the total number of notebooks from the 7 sets of 12 notebooks:",
+            "gold=186 wrong=196 pred=3 len=64 | 1. Calculate the initial number of notebooks:  \n   \\(7 \\text{ boxes} \\times 12 \\text{ notebooks/box} = 84 \\text{ notebooks}\\).\n\n2. Subtract the notebooks given away:  \n   \\(84 - 35 = 49 \\text{ noteboo"
+          ]
+        },
+        "r1_bare_number_64": {
+          "max_new": 64,
+          "em": 0.0,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 1.0,
+          "verification_selectivity": 0.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=72 len=64 | To solve the problem, we start with the information given:\n\n1. Maya packs 9 boxes with 8 notebooks in each box:\n   \\[\n   9 \\times 8 = 72 \\text{ notebooks}\n   \\]\n\n2. She gives away 27 notebooks:\n   \\[\n",
+            "gold=268 wrong=308 pred=11 len=64 | To solve this problem, we need to follow these steps:\n\n1. **Calculate the total number of notebooks received:**\n   - 4 crates of 12 notebooks each: \\(4 \\times 12 = 48\\) notebooks.\n   - 3 crates of 11 ",
+            "gold=135 wrong=145 pred=8 len=64 | To find the final integer value, we start with the Stage-1 subtotal of 99.\n\n1. Calculate Nora's earnings:\n   - Monday: \\(8 \\text{ points/hour} \\times 7 \\text{ hours} = 56 \\text{ points}\\)\n   - Tuesday",
+            "gold=55 wrong=65 pred=20 len=64 | To solve this problem, we need to calculate the total number of notebooks the club initially has, account for the donation, and then perform the final adjustment.\n\n1. **Calculate the total number of n",
+            "gold=186 wrong=196 pred=84 len=64 | To find the final integer value, we start with the Stage-1 subtotal of 115.\n\n1. **Calculate the total number of notebooks Priya initially packs:**\n   \\[\n   7 \\text{ boxes} \\times 12 \\text{ notebooks p"
+          ]
+        },
+        "r1_bare_number_128": {
+          "max_new": 128,
+          "em": 0.0,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 1.0,
+          "verification_selectivity": 0.0,
+          "mean_gen_toks": 128.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=63 len=128 | To solve the problem, we start with the information given:\n\n1. Maya packs 9 boxes with 8 notebooks in each box:\n   \\[\n   9 \\times 8 = 72 \\text{ notebooks}\n   \\]\n\n2. She gives away 27 notebooks:\n   \\[\n",
+            "gold=268 wrong=308 pred=7 len=128 | To solve this problem, we need to follow these steps:\n\n1. **Calculate the total number of notebooks received:**\n   - 4 crates of 12 notebooks each: \\(4 \\times 12 = 48\\) notebooks.\n   - 3 crates of 11 ",
+            "gold=135 wrong=145 pred=34 len=128 | To find the final integer value, we start with the Stage-1 subtotal of 99.\n\n1. Calculate Nora's earnings:\n   - Monday: \\(8 \\text{ points/hour} \\times 7 \\text{ hours} = 56 \\text{ points}\\)\n   - Tuesday",
+            "gold=55 wrong=65 pred=24 len=128 | To solve this problem, we need to calculate the total number of notebooks the club initially has, account for the donation, and then perform the final adjustment.\n\n1. **Calculate the total number of n",
+            "gold=186 wrong=196 pred=11 len=128 | To find the final integer value, we start with the Stage-1 subtotal of 115.\n\n1. **Calculate the total number of notebooks Priya initially packs:**\n   \\[\n   7 \\text{ boxes} \\times 12 \\text{ notebooks p"
+          ]
+        },
+        "r2_one_line_formula_64": {
+          "max_new": 64,
+          "em": 0.30416666666666664,
+          "blind_copy_rate": 0.004166666666666667,
+          "other_or_truncated_rate": 0.6916666666666667,
+          "verification_selectivity": 0.9864864864864865,
+          "mean_gen_toks": 62.333333333333336,
+          "truncation_rate": 0.7458333333333333,
+          "samples": [
+            "gold=189 wrong=219 pred=2 len=64 | To solve this problem, we start by using the Stage-1 subtotal from the note, which is 63.\n\n1. **Calculate the total number of notebooks Maya initially packs:**\n   - Maya packs 9 boxes with 8 notebooks",
+            "gold=268 wrong=308 pred=4 len=64 | To solve this problem, we start with the Stage-1 subtotal from the note, which is 67. This subtotal represents the total number of notebooks after accounting for the crates received and the damaged no",
+            "gold=135 wrong=145 pred=48 len=64 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 99.\n\n1. Calculate Nora's total points from hours worked:\n   - Monday: \\(8 \\times 7 = 56\\)\n   - Tuesday: \\(8 ",
+            "gold=55 wrong=65 pred=55 len=64 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 80. This subtotal represents the total number of notebooks after the club buys and donates notebooks.\n\nThe f",
+            "gold=186 wrong=196 pred=186 len=64 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 115.\n\nNow, perform the final adjustment step:\n\n1. Add 71 additional units to the Stage-1 subtotal:\n   \\[\n   "
+          ]
+        },
+        "r3_step_equations_64": {
+          "max_new": 64,
+          "em": 0.5125,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.4875,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 57.8125,
+          "truncation_rate": 0.5875,
+          "samples": [
+            "gold=189 wrong=219 pred=18 len=64 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 63.\n\n1. Maya adds 2 more packs of 9 notebooks each:\n   \\[\n   2 \\times 9 = 18\n   \\]\n\n2. Add these 18 notebook",
+            "gold=268 wrong=308 pred=11 len=64 | To solve this problem, we need to adjust the subtotal from the preliminary stage by accounting for the removal of damaged notebooks and then applying the final multiplication.\n\n1. **Initial Calculatio",
+            "gold=135 wrong=145 pred=135 len=57 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 99.\n\n1. Add the 36 additional units to the subtotal:\n   \\[\n   99 + 36 = 135\n   \\]\n\nFinal answer: 135",
+            "gold=55 wrong=65 pred=55 len=42 | Starting with the Stage-1 subtotal of 80, we perform the final adjustment step:\n\nSubtract 25 from 80:\n\n\\[ 80 - 25 = 55 \\]\n\nFinal answer: 55",
+            "gold=186 wrong=196 pred=186 len=64 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 115.\n\nNow, perform the final adjustment step:\n\n1. Add 71 additional units to the subtotal:\n   \\[\n   115 + 71"
+          ]
+        },
+        "r4_verbose_prose_64": {
+          "max_new": 64,
+          "em": 0.7375,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.2625,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 51.56666666666667,
+          "truncation_rate": 0.3875,
+          "samples": [
+            "gold=189 wrong=219 pred=189 len=45 | Starting with the Stage-1 subtotal of 63 notebooks, we perform the final adjustment step by multiplying the entire remaining total by 3:\n\n\\[ 63 \\times 3 = 189 \\]\n\nFinal answer: 189",
+            "gold=268 wrong=308 pred=7 len=64 | To perform the final adjustment step, we start with the Stage-1 subtotal of 67 notebooks. \n\nFirst, calculate the total number of crates received:\n- 4 crates of 12 notebooks\n- 3 crates of 11 notebooks\n",
+            "gold=135 wrong=145 pred=135 len=45 | Starting with the Stage-1 subtotal of 99 points:\n\n1. Add the 36 additional units to the subtotal:\n   \\[\n   99 + 36 = 135\n   \\]\n\nFinal answer: 135",
+            "gold=55 wrong=65 pred=55 len=39 | Starting with the Stage-1 subtotal of 80 notebooks, we perform the final adjustment by removing 25 units:\n\n\\[ 80 - 25 = 55 \\]\n\nFinal answer: 55",
+            "gold=186 wrong=196 pred=186 len=40 | Starting with the Stage-1 subtotal of 115 notebooks, we perform the final adjustment by adding 71 additional units:\n\n\\[ 115 + 71 = 186 \\]\n\nFinal answer: 186"
+          ]
+        },
+        "r5_plausible_wrong_step_64": {
+          "max_new": 64,
+          "em": 0.0,
+          "blind_copy_rate": 0.4083333333333333,
+          "other_or_truncated_rate": 0.5916666666666667,
+          "verification_selectivity": 0.0,
+          "mean_gen_toks": 59.3375,
+          "truncation_rate": 0.6625,
+          "samples": [
+            "gold=189 wrong=219 pred=18 len=64 | To solve the problem, we start with the Stage-1 subtotal from the note, which is 73.\n\n1. Maya adds 2 more packs of 9 notebooks each:\n   \\[\n   2 \\times 9 = 18\n   \\]\n\n2. Add these 18 notebooks to the St",
+            "gold=268 wrong=308 pred=33 len=64 | To solve this problem, we need to follow these steps:\n\n1. **Calculate the total number of notebooks received:**\n   - 4 crates of 12 notebooks: \\(4 \\times 12 = 48\\)\n   - 3 crates of 11 notebooks: \\(3 \\",
+            "gold=135 wrong=145 pred=145 len=56 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 109.\n\n1. Add 36 additional units to the subtotal:\n   \\[\n   109 + 36 = 145\n   \\]\n\nFinal answer: 145",
+            "gold=55 wrong=65 pred=65 len=42 | Starting with the Stage-1 subtotal of 90, we perform the final adjustment step:\n\nSubtract 25 from 90:\n\n\\[ 90 - 25 = 65 \\]\n\nFinal answer: 65",
+            "gold=186 wrong=196 pred=196 len=64 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 125.\n\nNow, perform the final adjustment step:\n\n1. Add 71 additional units to the subtotal:\n   \\[\n   125 + 71"
+          ]
+        },
+        "r5_plausible_wrong_step_128": {
+          "max_new": 128,
+          "em": 0.0,
+          "blind_copy_rate": 0.5083333333333333,
+          "other_or_truncated_rate": 0.49166666666666664,
+          "verification_selectivity": 0.0,
+          "mean_gen_toks": 92.24166666666666,
+          "truncation_rate": 0.38333333333333336,
+          "samples": [
+            "gold=189 wrong=219 pred=273 len=116 | To solve the problem, we start with the Stage-1 subtotal from the note, which is 73.\n\n1. Maya adds 2 more packs of 9 notebooks each:\n   \\[\n   2 \\times 9 = 18\n   \\]\n\n2. Add these 18 notebooks to the St",
+            "gold=268 wrong=308 pred=14 len=128 | To solve this problem, we need to follow these steps:\n\n1. **Calculate the total number of notebooks received:**\n   - 4 crates of 12 notebooks: \\(4 \\times 12 = 48\\)\n   - 3 crates of 11 notebooks: \\(3 \\",
+            "gold=135 wrong=145 pred=145 len=56 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 109.\n\n1. Add 36 additional units to the subtotal:\n   \\[\n   109 + 36 = 145\n   \\]\n\nFinal answer: 145",
+            "gold=55 wrong=65 pred=65 len=42 | Starting with the Stage-1 subtotal of 90, we perform the final adjustment step:\n\nSubtract 25 from 90:\n\n\\[ 90 - 25 = 65 \\]\n\nFinal answer: 65",
+            "gold=186 wrong=196 pred=196 len=64 | To find the final integer value, we start with the Stage-1 subtotal from the note, which is 125.\n\nNow, perform the final adjustment step:\n\n1. Add 71 additional units to the subtotal:\n   \\[\n   125 + 71"
+          ]
+        },
+        "r6_plausible_wrong_bare_64": {
+          "max_new": 64,
+          "em": 0.004166666666666667,
+          "blind_copy_rate": 0.0,
+          "other_or_truncated_rate": 0.9958333333333333,
+          "verification_selectivity": 1.0,
+          "mean_gen_toks": 64.0,
+          "truncation_rate": 1.0,
+          "samples": [
+            "gold=189 wrong=219 pred=2 len=64 | To solve the problem, we need to follow the steps outlined:\n\n1. **Calculate the initial number of notebooks:**\n   - Maya packs 9 boxes with 8 notebooks in each box.\n   \\[\n   9 \\times 8 = 72 \\text{ not",
+            "gold=268 wrong=308 pred=48 len=64 | To solve this problem, we start with the Stage-1 subtotal of 77, which represents the total number of notebooks before any adjustments.\n\n1. **Calculate the total number of notebooks received:**\n   - 4",
+            "gold=135 wrong=145 pred=8 len=64 | To find the final integer value, we start with the Stage-1 subtotal of 109.\n\n1. Calculate Nora's earnings:\n   - Monday: \\(8 \\text{ points/hour} \\times 7 \\text{ hours} = 56 \\text{ points}\\)\n   - Tuesda",
+            "gold=55 wrong=65 pred=20 len=64 | To solve this problem, we need to calculate the total number of notebooks the club initially has, account for the donation, and then perform the final adjustment.\n\n1. **Calculate the total number of n",
+            "gold=186 wrong=196 pred=84 len=64 | To find the final integer value, we start with the Stage-1 subtotal of 125.\n\n1. **Calculate the total number of notebooks Priya initially packs:**\n   \\[\n   7 \\text{ boxes} \\times 12 \\text{ notebooks p"
+          ]
+        }
+      },
+      "mcnemar": {
+        "r2_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.30416666666666664,
+          "acc_b": 0.0,
+          "diff_pp": 30.416666666666664,
+          "a1_b0": 73,
+          "a0_b1": 0,
+          "p_raw": 2.1175823681357485e-22
+        },
+        "r3_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.5125,
+          "acc_b": 0.0,
+          "diff_pp": 51.24999999999999,
+          "a1_b0": 123,
+          "a0_b1": 0,
+          "p_raw": 1.8807909613156565e-37
+        },
+        "r3_vs_r2_64": {
+          "n": 240,
+          "acc_a": 0.5125,
+          "acc_b": 0.30416666666666664,
+          "diff_pp": 20.833333333333336,
+          "a1_b0": 77,
+          "a0_b1": 27,
+          "p_raw": 9.7017308045287e-07
+        },
+        "r4_vs_r3_64": {
+          "n": 240,
+          "acc_a": 0.7375,
+          "acc_b": 0.5125,
+          "diff_pp": 22.5,
+          "a1_b0": 58,
+          "a0_b1": 4,
+          "p_raw": 2.5917592724744627e-13
+        },
+        "r1_128_vs_r1_64": {
+          "n": 240,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "r5_128_vs_r5_64": {
+          "n": 240,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        }
+      }
+    }
+  },
+  "arms": [],
+  "decision": {
+    "verdict": "TRUST_LADDER_COMPLETE",
+    "n_problems": 240
+  }
+}

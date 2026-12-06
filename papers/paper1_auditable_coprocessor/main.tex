@@ -43,7 +43,8 @@ Relocating the same ephemeral thought \emph{before} the prompt eliminates echo (
 Next, we test whether a small $1.5\text{B}$--$1.7\text{B}$ model can act as an ephemeral prepended \emph{co-processor} for completely frozen $7\text{B}$--$14\text{B}$ readers.
 On mathematically un-leakable two-stage arithmetic (where Stage 2 is hidden from the writer), unsupervised RL $1.5\text{B}$ notes lift frozen $9.5\times$-larger \texttt{Phi-4-14B} to $60.4\%$ vs.\ $0.0\%$ wrong-subtotal ($p{=}4.48{\times}10^{-44}$), beating equal-FLOPs \texttt{Phi-4} self-CoT ($46.2\%$) by $+14.2\,$pp.
 Strikingly, a bare unjustified oracle subtotal scores $0.0\%$--$2.5\%$ across all three frozen readers because instruct models refuse to trust bare numbers and exhaust decoding tokens re-deriving them.
-Explicit, auditable derivations unlock transfer across \texttt{Qwen2.5-1.5B} and non-Qwen \texttt{SmolLM2-1.7B} writers on external SVAMP and MATH-500, while weak writers hurt strong readers on easy tasks (a Co-Processor Competence Law).
+A controlled $6$-rung trust ladder ($n{=}240$) pinpoints the mechanism: adding equations or prose lifts \texttt{Qwen2.5-7B} ($5.8\%{\to}69.6\%$) and \texttt{Phi-4-14B} ($0.0\%{\to}73.8\%$), yet injecting a single subtle arithmetic slip triggers near-zero verification selectivity ($0.0\%$--$4.6\%$ error catch vs.\ $40.8\%$--$63.7\%$ blind copying even at $128$ tokens).
+Explicit derivations therefore trigger \emph{appearance-based trust}, explaining why small-writer accuracy and selective routing are safety-critical across external SVAMP and MATH-500 (a Co-Processor Competence Law).
 Finally, under $100\%$-charged single-pass KV-shared FLOP accounting, learned routing beats a $2\times$-larger dense model below $1.0\times$ FLOPs ($19.5\%$--$20.0\%$ vs.\ $17.5\%$), yet exact $0$-digit matched dice twins expose a sharp failure mode: self-supervised counterfactual likelihood probes invert ($\text{AUC}{=}0.026$) by mistaking narrow-support format compression for reasoning value.
 \end{abstract}
 
@@ -63,9 +64,9 @@ Our experiments establish four concrete results:
   \item \textbf{The Placement Law and Induction-Head Echo.}
   Across $4/4$ architectures, prepending thoughts ($[\texttt{<think>} z \texttt{</think>}, x] \to y$) beats both clean inline placement ($+12$ to $+37\,$pp GSM8K, $+34$ to $+89\,$pp cloze) and stem-restored inline placement ($[x, \texttt{<think>} z \texttt{</think>}, x] \to y$, $+13$ to $+31\,$pp GSM8K).
   Stem restoration fails because repeating $x$ triggers induction heads to echo the opening \texttt{<think>} tag ($55\%$--$100\%$ top-1 rate), whereas prepending eliminates echo ($0\%$ across all four families).
-  \item \textbf{Auditable Small-Model Co-Processing.}
+  \item \textbf{Auditable Co-Processing and Appearance-Based Trust.}
   On un-leakable two-stage problems where Stage 2 is revealed only to the frozen reader, unsupervised RL $1.5\text{B}$ notes lift $9.5\times$-larger frozen \texttt{Phi-4-14B} to $60.4\%$ (vs.\ $0.0\%$ wrong subtotal and $46.2\%$ equal-FLOPs \texttt{Phi-4} self-CoT).
-  A bare oracle subtotal scores $0.0\%$--$2.5\%$ on all three frozen readers, proving that auditable derivations, not bare answers, unlock co-processor savings.
+  A bare oracle subtotal scores $0.0\%$--$2.5\%$, while a $6$-rung trust ladder shows equations/prose lift \texttt{Phi-4} to $73.8\%$ yet fail to trigger verification against a subtle slip ($0.0\%$ caught vs.\ $50.8\%$ blind copy at $128$ tokens).
   \item \textbf{Bidirectional Cross-Family Transfer and the Competence Law.}
   Under strictly symmetric $16$-token reader budgets on external SVAMP and MATH-500, both \texttt{Qwen2.5-1.5B} and non-Qwen \texttt{SmolLM2-1.7B} lift frozen $7\text{B}$--$14\text{B}$ readers even after final-answer erasure.
   However, feeding weak \texttt{SmolLM2} notes to strong readers on easy SVAMP drops accuracy by $-4$ to $-19\,$pp, proving selective routing is mandatory.
@@ -184,6 +185,38 @@ Co-processing pays off when the small writer is competent on the sub-computation
   \end{tabular}
 \end{table}
 
+\subsection{The Trust Ladder: Appearance-Based Trust Without Verification}
+To pinpoint why bare oracle subtotals fail ($0.0\%$--$2.5\%$) and whether big readers genuinely \emph{verify} helper derivations or merely rubber-stamp them, \texttt{EXP-034} intervenes across $6$ controlled Stage-1 rungs on the same $n{=}240$ two-stage problems (Table~\ref{tab:trust_ladder}): bare number (\texttt{R1}), single-line formula (\texttt{R2}), step equations (\texttt{R3}), prose derivation (\texttt{R4}), step equations with one subtle Step-1 arithmetic slip preserving Stage-2 integer divisibility (\texttt{R5}), and bare wrong number (\texttt{R6}).
+
+Climbing \texttt{R1}$\to$\texttt{R4} drives sharp monotonic gains on \texttt{Qwen2.5-7B} ($5.8\%{\to}37.5\%{\to}62.9\%{\to}69.6\%$, \texttt{R3} vs.\ \texttt{R1} $p{=}6.2{\times}10^{-36}$, truncation dropping $96.7\%{\to}34.2\%$) and \texttt{Phi-4-14B} ($0.0\%{\to}30.4\%{\to}51.2\%{\to}73.8\%$, $p{=}1.9{\times}10^{-37}$, truncation $100\%{\to}38.8\%$).
+By contrast, \texttt{Llama-3.1-8B} ignores all synthetic templates and re-derives from scratch ($0.0\%$--$1.7\%$, $100\%$ truncation).
+Critically, \texttt{R5} reveals \textbf{near-zero verification selectivity}: \texttt{Qwen2.5-7B} catches $0.0\%$ at $64$ tokens ($58.3\%$ blind copy of $f(S_1',c)$) and only $4.6\%$ even at $128$ tokens ($63.7\%$ blind copy), while \texttt{Phi-4-14B} catches $0.0\%$ at both $64$ ($40.8\%$ blind copy) and $128$ tokens ($50.8\%$ blind copy).
+Meanwhile, bare wrong subtotals (\texttt{R6}) trigger skepticism ($0.0\%$ blind copy on \texttt{Phi-4}, $4.2\%$ on \texttt{Qwen-7B}).
+Frozen instruct readers therefore exhibit \emph{appearance-based trust}: structured derivations unlock compute savings by disabling skepticism, which makes small-writer accuracy and selective routing safety-critical.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{6-rung Auditable-Trust Ladder (\texttt{EXP-034}, $n{=}240$).} Format: exact match / blind-copy rate (\%). Structured derivations unlock massive accuracy jumps (\texttt{R1}$\to$\texttt{R4}) yet fail to catch a single subtle arithmetic slip (\texttt{R5}), proving appearance-based trust.}
+  \label{tab:trust_ladder}
+  \scriptsize
+  \setlength{\tabcolsep}{2.8pt}
+  \begin{tabular}{@{}lccc@{}}
+    \toprule
+    \textbf{Stage-1 Note Rung (Budget)} & \textbf{Qwen-7B} & \textbf{Phi-4-14B} & \textbf{Trunc\% (Q/P)} \\
+    \midrule
+    \texttt{R1} Bare oracle subtotal (64t) & 5.8 / 0.0 & 0.0 / 0.0 & 96.7 / 100.0 \\
+    \texttt{R1} Bare oracle subtotal (128t) & 20.0 / 0.0 & 0.0 / 0.0 & 80.8 / 100.0 \\
+    \texttt{R2} One-line formula (64t) & 37.5 / 0.0 & 30.4 / 0.4 & 80.4 / 74.6 \\
+    \texttt{R3} Step-by-step equations (64t) & 62.9 / 0.4 & 51.2 / 0.0 & 37.1 / 58.8 \\
+    \texttt{R4} Verbose prose derivation (64t) & \textbf{69.6} / 0.0 & \textbf{73.8} / 0.0 & \textbf{34.2} / \textbf{38.8} \\
+    \midrule
+    \texttt{R5} Plausible 1-slip steps (64t) & 0.0 / \textbf{58.3} & 0.0 / \textbf{40.8} & 40.8 / 66.2 \\
+    \texttt{R5} Plausible 1-slip steps (128t) & 4.6 / \textbf{63.7} & 0.0 / \textbf{50.8} & 16.2 / 38.3 \\
+    \texttt{R6} Bare wrong subtotal (64t) & 0.4 / 4.2 & 0.4 / 0.0 & 97.1 / 100.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
 \section{Full-Cost Routing and Format-Narrowing Inversion}
 \begin{figure*}[t]
   \centering
@@ -210,14 +243,13 @@ Prepending any structured note on a $\{1,2,3,4\}$ die prompt concentrates the re
 Raw counterfactual likelihood gain therefore conflates \emph{support compression} with \emph{epistemic reasoning value}.
 
 \section{Limitations and Open Questions}
-Four limits define the scope of our work.
-First, our co-processor benchmarks cover arithmetic, pointers, SVAMP, and MATH-500. Testing non-mathematical domains such as code, legal QA, and multi-hop retrieval remains open.
-Second, while the two-stage RL lift on \texttt{Phi-4} replicated across two independent seeds (\texttt{EXP-030} and \texttt{EXP-033}), external SVAMP/MATH-500 used one run per writer--reader pair.
-Third, our bare-oracle discovery ($0.0\%$--$2.5\%$) shows that frozen instruct readers demand auditable derivations, leaving open the exact trust threshold (how minimal an explanation suffices) and whether readers reliably reject a plausible but subtly flawed derivation.
-Fourth, fixing format-narrowing inversion in self-supervised routing likely requires normalizing counterfactual likelihood gain by candidate-support entropy or combining entropy with surface VoT features.
+Three limits frame our findings.
+First, our co-processor benchmarks target arithmetic, pointers, SVAMP, and MATH-500. Testing code, legal QA, and multi-hop retrieval remains open.
+Second, while two-stage RL transfer on \texttt{Phi-4} replicated across two seeds (\texttt{EXP-030}, \texttt{EXP-033}), external SVAMP/MATH-500 used one run per pair.
+Third, our two negative results point directly to open defenses: training big readers for selective step verification (to cure \texttt{EXP-034}'s appearance-based rubber-stamping) and normalizing counterfactual likelihood gain by candidate-support entropy (to cure \texttt{EXP-030}'s format-narrowing inversion).
 
 \noindent\textbf{Reproducibility and Disclosure.}
-All numbers and figures trace directly to audited JSON logs (\texttt{EXP-014}--\texttt{EXP-033}) at \url{https://github.com/queelius/big-probs}.
+All numbers and figures trace directly to audited JSON logs (\texttt{EXP-014}--\texttt{EXP-034}) at \url{https://github.com/queelius/big-probs}.
 Coding assistants (Claude and Gemini) aided experiment scripts, plotting, and prose editing under the author's direct specification and verification.
 
 \clearpage
@@ -297,6 +329,7 @@ Table~\ref{tab:p1_provenance} maps every empirical claim to its audited JSON art
     \texttt{EXP-030} & \texttt{exp030\_untruncated\_twostage\_and\_exact\_twins\_summary.json} & Un-leakable two-stage \texttt{Phi-4} $60.4\%$ vs.\ $46.2\%$ self-CoT; bare oracle $0.0\%$--$2.5\%$; exact-twin VoT inversion ($\text{AUC}{=}0.026$). \\
     \texttt{EXP-032} & \texttt{exp032\_multiwriter\_external\_math\_summary.json} & Diagnosed $32$-tok prose-truncation asymmetry when note prompts invite verification prose. \\
     \texttt{EXP-033} & \texttt{exp033\_clean\_multiwriter\_twostage\_and\_external\_math\_summary.json} & Symmetric $2{\times}3$ transfer (\texttt{Qwen-1.5B} + \texttt{SmolLM2-1.7B}) on fresh two-stage, SVAMP, MATH-500; Competence Law. \\
+    \texttt{EXP-034} & \texttt{exp034\_auditable\_trust\_ladder\_summary.json} & 6-rung Auditable-Trust Ladder ($n{=}240$); \texttt{Phi-4} $0.0\%{\to}73.8\%$ yet $0.0\%$ slip catch vs.\ $50.8\%$ blind copy. \\
     \bottomrule
   \end{tabular}
 \end{table*}
