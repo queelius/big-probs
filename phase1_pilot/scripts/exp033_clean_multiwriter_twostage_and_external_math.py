@@ -33,6 +33,7 @@ import sys
 import time
 from typing import Any
 
+import numpy as np
 import torch
 
 PILOT_DIR = Path(__file__).resolve().parents[1]
