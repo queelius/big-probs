@@ -891,6 +891,12 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   2. **Part B (True Single-Pass KV-Shared Router, 100% Fully Charged Executed FLOPs):** Extracts `[entropy, max_prob, prompt_len, digit_count]` from the exact same single prefill pass used to answer directly (`use_cache=True`, zero omitted router prefill!) on pure GSM8K (`n=200`) vs. `B2_3B` dense (`1.000×`) AND length/digit-matched solvable vs. irreducible-random twins (`n=100+100`).
 - **Budget & Runner:** Free `clab` SIUC A100 80GB (`--gpus 1 --vram 70 --cpus 8 --ram 48 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp028_siuc.sh`](../phase1_pilot/scripts/run_exp028_siuc.sh).
 
+### `EXP-029` — Paper 2 Clincher: Identical-Body Style-Toggle Sweep, `2^3` Mixed-Format Panel Decorrelation, & Order-Invariant Live Low-KL GRPO (`PREREGISTERED`, `2026-12-05`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005`, `DE-013`. Directly executes Astra Pass 2's Paper 2 clincher tests & resolves every Pass 1 Track 2 audit item:
+  1. **Part A (Identical-Body Style Intervention & `2^3` Mixed-Format Decorrelation):** Renders the exact same 120 function bodies both plain and with authoritative docstrings (120 matched pairs = 240 programs), scores across `Qwen2.5-7B-Instruct`, `Meta-Llama-3.1-8B-Instruct`, and `microsoft/phi-4` (14B) under BOTH raw and native chat using **identical rubric wording** in full `float64` precision. Measures pure within-body causal docstring bias, runs a `reversed / balanced / confounded` style-correlation sweep under uniform fold-local z-norm for all aggregators, and evaluates all 8 `{raw, chat}^3` format assignments to test zero-extra-call `Qwen–Phi` decorrelation.
+  2. **Part B (Order-Invariant Live Low-KL GRPO + Null-Pool Ablation + Genuine 2% Audit):** Uses the repaired `copy.deepcopy(args)` sandbox across 3 matched-seed low-KL (`β=0.001`, 80 steps) arms (`grpo_qwen7b_raw`, `grpo_h2_train_only_nulls` strictly using the 10 training specs, and `grpo_h2_all_desc_nulls` testing contrastive task-description transfer), paired with genuine randomized 2% Bernoulli spot-audit CUSUM replays.
+- **Budget & Runner:** Free `clab` SIUC A100 80GB (chained behind `EXP-028`, `--gpus 1 --vram 70 --cpus 8 --ram 48 --est 50m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp029_siuc.sh`](../track2_h2/run_exp029_siuc.sh).
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)
