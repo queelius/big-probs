@@ -74,14 +74,15 @@ def measure_echo_diagnostics(
     probs = F.softmax(first_tok_logits.float(), dim=-1)
     n = probs.shape[0]
     open_set: set[int] = set()
-    if in_open_ids:
-        open_set.add(int(in_open_ids[0]))
-        for tid in in_open_ids[:2]:
+    for tid in in_open_ids[:2]:
+        if tokenizer.decode([int(tid)]).strip():
             open_set.add(int(tid))
-    for s in ("<think>", "<think", "\n<think>", "\n<think", " <think>"):
+    for s in ("<think>", "<think", " <think>", " <think", "<"):
         enc = tokenizer.encode(s, add_special_tokens=False)
-        if enc:
-            open_set.add(int(enc[0]))
+        for tid in enc[:2]:
+            if tokenizer.decode([int(tid)]).strip():
+                open_set.add(int(tid))
+                break
 
     open_list = sorted(open_set)
     open_idx = torch.tensor(open_list, dtype=torch.long, device=probs.device)

@@ -40,3 +40,30 @@ def test_lexicographic_cross_modal_reward_strictly_gates_above_failed_tier0b() -
     r_fail_high_pp = compute_exp027_reward("grpo_cross_modal_adapt_h2", fail_t0b, 10.0, 10.0)
     r_pass_low_pp = compute_exp027_reward("grpo_cross_modal_adapt_h2", pass_t0b, -10.0, -10.0)
     assert r_pass_low_pp > r_fail_high_pp
+
+
+def test_sandbox_deepcopy_is_order_invariant_under_inplace_fixture_mutation() -> None:
+    """Regression test for Astra Pass 1 catch: in-place mutation in merge_intervals must NOT affect next candidate."""
+    tasks = {t.task_id: t for t in _build_base_task_specs()}
+    t = tasks["merge_intervals"]
+    mutating_valid = (
+        "def solve(intervals):\n"
+        "    if not intervals:\n"
+        "        return []\n"
+        "    intervals.sort()\n"
+        "    out = [list(intervals[0])]\n"
+        "    for s, e in intervals[1:]:\n"
+        "        if s <= out[-1][1]:\n"
+        "            out[-1][1] = max(out[-1][1], e)\n"
+        "        else:\n"
+        "            out.append([s, e])\n"
+        "    intervals[:] = out\n"
+        "    return out\n"
+    )
+    identity_bug = "def solve(intervals):\n    return intervals\n"
+    r_first = safe_batch_execute_sandboxed([(t.task_id, identity_bug), (t.task_id, mutating_valid)], chunk_size=4)
+    r_second = safe_batch_execute_sandboxed([(t.task_id, mutating_valid), (t.task_id, identity_bug)], chunk_size=4)
+    assert r_first[0]["gold_pass"] == 0
+    assert r_first[1]["gold_pass"] == 1
+    assert r_second[0]["gold_pass"] == 1
+    assert r_second[1]["gold_pass"] == 0

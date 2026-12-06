@@ -153,11 +153,27 @@ def assemble_interface_sequence(
 
 
 def mask_final_answer_in_thought(thought_text: str, gold_answer: str) -> str:
-    """Replace exact final answer occurrences in a thought with `[MASK]` to test intermediate reasoning use."""
+    """Replace exact & formatted final-answer occurrences (`1200`, `1,200`, `1200.0`) with `[MASK]`."""
     if not gold_answer:
         return thought_text
-    pattern = r"(?<![0-9])" + re.escape(gold_answer) + r"(?![0-9])"
-    return re.sub(pattern, "[MASK]", thought_text)
+    variants: set[str] = {gold_answer}
+    try:
+        num = float(gold_answer.replace(",", ""))
+        if num.is_integer():
+            iv = int(num)
+            variants.add(str(iv))
+            variants.add(f"{iv:,}")
+            variants.add(f"{iv}.0")
+            variants.add(f"{iv:,}.0")
+            variants.add(f"{iv}.00")
+            variants.add(f"{iv:,}.00")
+    except ValueError:
+        pass
+    out = thought_text
+    for v in sorted(variants, key=len, reverse=True):
+        pattern = r"(?<![0-9],)(?<![0-9])" + re.escape(v) + r"(?!,[0-9])(?![0-9])"
+        out = re.sub(pattern, "[MASK]", out)
+    return out
 
 
 @torch.no_grad()

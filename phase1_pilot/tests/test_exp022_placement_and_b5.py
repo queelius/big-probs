@@ -65,6 +65,12 @@ def test_mask_final_answer_preserves_other_numbers() -> None:
     masked = mask_final_answer_in_thought(txt, "18")
     assert "180" in masked and "118" in masked
     assert masked.count("[MASK]") == 2
+    # Regression test: also mask comma-formatted and .0 variants (Astra Pass 1 catch)
+    txt2 = "Total is $1,200 (or 1200.00 and 1200), not 12000 or 11,200."
+    masked2 = mask_final_answer_in_thought(txt2, "1200")
+    assert "$[MASK]" in masked2 and "1200.00" not in masked2
+    assert "12000" in masked2 and "11,200" in masked2
+    assert masked2.count("[MASK]") == 3
 
 
 def test_exact_flops_includes_replay_and_benefit_gate_beats_anti_correlated_entropy() -> None:
