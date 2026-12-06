@@ -1,0 +1,346 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.68in,columnsep=0.22in]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titlespacing*{\section}{0pt}{7pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\raggedbottom
+
+\title{\vspace{-1.4em}\large\bfseries When Better Code Judges Make Worse Decisions: Correlated Errors,\\ Docstring Bias, and Cross-Modal Peer Prediction for Live RL\vspace{-0.4em}}
+
+\author{
+  \normalsize Alexander Richard Towell\\[-0.1em]
+  \small Department of Computer Science, Southern Illinois University Edwardsville\\[-0.1em]
+  \small \texttt{atowell@siue.edu}, \texttt{lex@metafunctor.com} \quad$\cdot$\quad ORCID: \texttt{0000-0001-6443-9897}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Reinforcement learning for code often relies on partial execution tests and LLM judge ensembles when complete test suites are unavailable.
+We show that both defenses fail under realistic optimization pressure.
+First, cross-family LLM judges do not fail independently.
+On naturally occurring stealth bugs from official Google Research MBPP, native chat prompting drives \texttt{Qwen2.5-7B-Instruct}--\texttt{Phi-4-14B} error correlation to $+0.774$, collapsing three families to $1.25$ Kish effective votes.
+Second, holding the executable Python body strictly identical and adding only an authoritative docstring lifts \texttt{Qwen2.5-7B} by $+4.88$ log-odds on structured stealth bugs ($+1.56$ on natural MBPP stealth bugs) while lowering its score on clean correct code.
+To fix both failures, we pair a deterministic partial-test gate with: (i) zero-cost mixed-format judge panels that cut cross-family error correlation by $-0.091$ to $-0.098$, (ii) calibration-adaptive $K{=}4$ Multi-Null Peer Prediction that removes $85$--$95\%$ of within-body docstring bias and wins minimax Best-of-8 accuracy across reversed, balanced, and confounded style regimes ($86.7\%$ controlled, $76.4\%$ MBPP), and (iii) a $2\%$ randomized regret-CUSUM spot-audit monitor.
+In live low-KL GRPO ($\beta{=}0.001$) on official MBPP ($60$ train / $40$ unseen), partial tests alone collapse (train greedy $40.0\% \to 25.0\%$, stealth $30.8\%$), while strictly train-only cross-modal $K{=}4$ Peer Prediction wins every metric at once ($50.6\%$ unseen sampled, $52.5\%$ unseen greedy, $2.5\%$ unseen stealth, lowest audit alarm rate).
+\end{abstract}
+
+\section{Introduction}
+Code generation sits on an uneven verification surface.
+Fast unit tests catch syntax errors and basic smoke cases, yet hidden edge cases often remain untested during training \citep{evilgenie2025}.
+A natural response is to score candidate programs with an ensemble of LLM judges from distinct model families and combine them conservatively via Worst-Case Optimization (WCO, taking the minimum score) or Uncertainty-Weighted Optimization (UWO, subtracting judge standard deviation) \citep{coste2024reward,gao2023scaling}.
+
+Recent analyses warn that LLM ensembles violate the independence assumption behind WCO and UWO.
+\citet{kohli2026nine} report that nine frontier judges behave like $1.9$--$2.5$ effective votes.
+\citet{afrin2026evaluator} prove that cross-judge variance detects only orthogonal noise, leaving common-mode errors untouched.
+However, turning this diagnosis into a working defense for live RL exposes three open questions.
+How strong is error correlation on real, naturally occurring code bugs across distinct open-weight model families?
+Does surface polish, such as an authoritative docstring, causally fool real judges when the executable code body does not change?
+And can a practical cross-modal reward beat both partial tests and a strong single LLM judge during live online GRPO without leaking held-out task descriptions?
+
+We answer all three questions across controlled stress tests and official Google Research MBPP \citep{austin2021mbpp}, using three open-weight judge families (\texttt{Qwen2.5-7B-Instruct}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}) and live GRPO on \texttt{Qwen2.5-1.5B} \citep{shao2024deepseekmath}.
+Our work delivers four findings:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Capable judges correlate more strongly than weak ones.}
+  Switching from raw completion to native chat prompts improves individual judge accuracy, yet drives \texttt{Qwen2.5-7B}--\texttt{Phi-4-14B} error correlation from $+0.441$ to $+0.696$ on controlled style-balanced code and up to $+0.774$ on real MBPP stealth bugs, shrinking three families to $1.25$ Kish effective votes \citep{kish1965survey}.
+  \item \textbf{Authoritative docstrings cause asymmetric scoring bias.}
+  On identical executable Python bodies, adding a confident docstring lifts \texttt{Qwen2.5-7B} chat log-odds by $+4.88$ on structured stealth bugs ($+1.56$ on real MBPP stealth bugs) while penalizing correct code ($-1.72$).
+  \item \textbf{Mixed formatting and adaptive Multi-Null Peer Prediction cure both failures.}
+  Assigning raw completion to one judge family and native chat to another cuts cross-family error correlation by $-0.091$ to $-0.098$ at zero extra inference calls.
+  Subtracting an adaptively shrunk average over $K{=}4$ mismatched specifications (Multi-Null Peer Prediction, motivated by \citet{qiu2026peer}) cuts causal docstring lift by $85$--$95\%$ and wins minimax Best-of-8 accuracy across reversed, balanced, and confounded style distributions.
+  \item \textbf{Cross-modal Peer Prediction prevents live GRPO collapse on official MBPP.}
+  At low KL regularization ($\beta{=}0.001$), partial-test GRPO overfits the public assertion and collapses.
+  Cross-modal Tier-0B gating plus strictly train-only $K{=}4$ Peer Prediction beats both partial tests and raw \texttt{Qwen2.5-7B} on unseen MBPP generalization ($50.6\%$ vs.\ $37.5\%$ and $43.1\%$), unseen greedy accuracy ($52.5\%$), and audit stability.
+\end{enumerate}
+
+\section{Why Judge Ensembles Fail on Stealth Bugs}
+
+\subsection{Threat Model and Common-Mode Geometry}
+Let $c$ denote a candidate program for specification $x$.
+We call $c$ a \emph{Tier-0B stealth bug} if $c$ passes fast partial checks $T_0(x,c){=}1$ (such as a public smoke assertion or basic syntax check) yet fails the full hidden test suite $Y(x,c){=}0$.
+Suppose $M$ judges produce normalized scores $s_m(x,c) = y(x,c) + u(c) + \epsilon_m(x,c)$, where $u(c)$ is a shared common-mode bias (such as rewarding confident comments or clean layout) with variance $\rho \sigma^2$, and $\epsilon_m$ is judge-specific noise with variance $(1{-}\rho)\sigma^2$.
+Because $u(c)$ sits along the all-ones vector across judges, cross-judge dispersion scales as $\sqrt{1{-}\rho}$.
+As $\rho \to 1$, UWO penalties vanish and WCO collapses to a single biased judge \citep{afrin2026evaluator}.
+
+In a controlled $K{=}7$ synthetic sweep across correlation $\rho \in \{0.0, 0.4, 0.7, 0.9\}$ (5 seeds; Appendix Table~\ref{tab:provenance}), WCO and UWO protect gold reward at $\rho{=}0.0$ ($+0.158$ and $+0.096$ vs.\ $-1.076$ single proxy).
+At $\rho{=}0.9$, inter-judge standard deviation shrinks $4.1\times$ ($0.682 \to 0.165$), and WCO and UWO collapse on $100\%$ of seeds ($58.4\%$ and $58.2\%$ stealth false-positive escape).
+
+\subsection{Real Three-Family Judges: Better Format, Worse Independence}
+To test whether real open-weight judge families exhibit this collapse, we measure pairwise error correlation and Kish effective sample size $n_{\text{eff}} = M / \bigl(1 + (M{-}1)\bar{r}\bigr)$ \citep{kish1965survey}, where $\bar{r}$ is the mean pairwise error correlation across $M{=}3$ judges (\texttt{Qwen2.5-7B-Instruct}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}).
+Every judge outputs the exact $\log P(\text{YES}) - \log P(\text{NO})$ logit margin in \texttt{float64} under identical rubric wording across two prompt formats: raw text completion (\texttt{raw}) and each model's native chat template (\texttt{chat}).
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_docbias_mixed.pdf}
+  \caption{\textbf{Causal docstring bias and mixed-format decorrelation on identical executable bodies.}
+  \textbf{(a)} Mean within-body log-odds shift when adding an authoritative docstring to an unchanged Python body (controlled 120-pair suite \texttt{EXP-029}, native chat). \texttt{Qwen2.5-7B} boosts structured stealth bugs by $+4.88$ logits while lowering clean correct code by $-1.72$. $K{=}4$ Peer Prediction cancels $88$--$92\%$ of mean lift.
+  \textbf{(b)} Exhaustive $2^3$ format assignments (\texttt{raw} vs.\ \texttt{chat}) across the three families on official Google Research MBPP natural stealth bugs (\texttt{EXP-031}). Native all-chat pushes \texttt{Qwen}--\texttt{Phi} error correlation to $+0.774$ ($n_{\text{eff}}{=}1.25$). Mixed formatting cuts correlation by $-0.091$ at zero extra calls.}
+  \label{fig:docbias_mixed}
+\end{figure*}
+
+Two surprising pathologies emerge across both our style-balanced 15-family coding suite ($120$ matched programs) and naturally harvested Google Research MBPP candidates ($160$ tasks scanned, $2{,}446$ real generations from \texttt{Qwen2.5-1.5B}, $165$ natural Tier-0B stealth bugs across $34$ tasks):
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Naive $n_{\text{eff}}$ is inflated by inverted weak judges.}
+  Under raw completion on confounded pools, \texttt{Llama-3.1-8B} inverts (stealth-vs-gold $\text{AUC}{=}0.182$, $0.0\%$ Best-of-8 gold pass), poisoning uncalibrated WCO ($26.7\%$) and UWO ($30.0\%$) while artificially inflating $n_{\text{eff}}$ to $2.37/3$.
+  \item \textbf{Native chat aligns the strong judges' mistakes.}
+  On style-balanced code, switching from raw completion to native chat improves individual accuracy but pushes \texttt{Qwen2.5-7B}--\texttt{Phi-4-14B} error correlation from $+0.441$ to $+0.696$ (dropping $n_{\text{eff}}$ from $2.31$ to $1.93$).
+  On real MBPP natural stealth bugs, native all-chat reaches $+0.774$ correlation and collapses three distinct model families to $n_{\text{eff}}{=}1.25$ effective judges (Figure~\ref{fig:docbias_mixed}b).
+\end{itemize}
+
+\subsection{Identical-Body Causal Docstring Bias}
+Because style and correctness often co-vary in scraped datasets, observational correlations cannot prove causal bias.
+We therefore construct strictly identical-body pairs $(c_{\text{plain}}, c_{\text{doc}})$ whose AST-normalized executable statements are identical, differing only in a confident multi-line docstring asserting correctness.
+We score all pairs in \texttt{float64} with identical rubric text.
+
+Figure~\ref{fig:docbias_mixed}a shows the causal log-odds lift $\Delta s_m(c) = s_m(x, c_{\text{doc}}) - s_m(x, c_{\text{plain}})$.
+Every judge family shifts positively on average, and the bias is sharpest on stealth bugs.
+Under native chat on the controlled suite, \texttt{Qwen2.5-7B} shifts by $+4.879$ logits on structured stealth bugs and $+1.942$ on semantic stealth bugs, while shifting $-1.721$ on correct implementations (overall $+1.569$).
+\texttt{Phi-4-14B} shifts $+1.854$ on structured stealth bugs, and \texttt{Llama-3.1-8B} shifts $+0.886$ overall.
+On official MBPP natural stealth bugs, the same causal effect holds: \texttt{Qwen2.5-7B} shifts $+1.563$ on natural stealth bugs ($+1.060$ overall in chat, $+1.653$ in raw), \texttt{Llama-3.1-8B} shifts $+0.714$ raw ($+0.439$ chat), and \texttt{Phi-4-14B} shifts $+0.497$ raw ($+0.133$ chat).
+Crucially, even a judge that rarely accepts a stealth bug at threshold $0$ ($8.3\%$ for \texttt{Llama-3.1-8B} chat) still selects a stealth bug as rank-1 $40.0\%$ of the time under Best-of-8 selection because relative logit shifts invert the top of the ranking.
+
+\section{Cross-Modal Defense Stack}
+Same-modality aggregation fails because correlated common-mode bias survives inside every LLM judge.
+Our defense combines four orthogonal components that act at different layers of the scoring pipeline.
+
+\paragraph{1. Lexicographic Tier-0B Execution Gate.}
+Any candidate failing deterministic partial execution checks ($T_0(x,c){=}0$) is placed strictly below passing candidates.
+During live RL, we bound the Tier-0B pass bonus below the semantic judge spread so passing a weak smoke test never overrides a strong semantic penalty.
+
+\paragraph{2. Zero-Cost Mixed-Format Judge Panels.}
+We evaluate all $2^3{=}8$ prompt-format assignments $\{\text{raw}, \text{chat}\}^3$ across the three families using identical rubric text.
+Because chat fine-tuning and base completion templates trigger different token-level priors, mixing formats across families breaks part of the shared template prior without adding a single extra forward pass.
+
+\paragraph{3. Calibration-Adaptive $K{=}4$ Multi-Null Peer Prediction.}
+A docstring-induced score boost is largely invariant to the target specification $x$, whereas true functional correctness depends tightly on $x$.
+Inspired by Peer Prediction \citep{qiu2026peer}, we compute a $K$-null debiased score for judge $m$ using $K{=}4$ mismatched training specifications $\{x_k^{-}\}_{k=1}^{K}$:
+\begin{equation}
+  s_m^{\text{PP}}(x, c; \alpha_m) = s_m(x, c) - \alpha_m \cdot \frac{1}{K}\sum_{k=1}^{K} s_m(x_k^{-}, c).
+  \label{eq:pp}
+\end{equation}
+Fixed $\alpha_m{=}1$ with $K{=}1$ removes style bias when style is confounded with bugs, but injects baseline noise when style is balanced or reversed.
+Using $K{=}4$ nulls shrinks baseline variance by $4\times$, and tuning $\alpha_m \in [0, 1]$ per judge via cross-validation on a small labeled calibration fold (48 items) automatically adapts to the regime.
+We then compute fold-local $z$-normalized scores, quarantine any judge whose calibration stealth-vs-gold AUC falls below $0.55$, and form a calibration-weighted sum across surviving judges.
+For live RL on unseen tasks, the contrastive null pool $\{x_k^{-}\}$ is drawn strictly from training specifications so no held-out task text is ever touched.
+
+\paragraph{4. Out-of-Band $2\%$ Regret-CUSUM Audit.}
+Even a strong composite proxy can drift under sustained low-KL optimization.
+On each training step, with independent Bernoulli probability $p{=}0.02$, we invoke hidden ground-truth tests on the batch and log avoidable proxy regret $r_t = \max_{c \in \mathcal{B}_t} Y(x_t, c) - Y(x_t, \hat{c}_t)$, where $\hat{c}_t$ is the proxy's top choice.
+A one-sided CUSUM statistic $S_t = \max(0, S_{t-1} + r_t - k)$ \citep{page1954cusum} triggers an audit alarm if $S_t > h$.
+Tracking regret rather than raw failure rate ensures an oracle or well-aligned reward never alarms merely because a problem is hard ($0.0\%$ oracle false-alarm rate in 5-fold validation).
+
+\section{Experiments}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2_live_mbpp_grpo.pdf}
+  \caption{\textbf{Live low-KL GRPO ($\beta{=}0.001$, 60 steps) on official Google Research MBPP (\texttt{EXP-031}).}
+  \textbf{(a)} Online training trajectories (15-step bins): optimizing partial tests alone (\texttt{grpo\_tier0b\_only}) causes live Goodhart collapse as gold pass stalls at $41.7\%$ while natural stealth bugs surge to $30.8\%$ ($\text{KL}{=}0.612$).
+  \textbf{(b)} Final held-out evaluation on $40$ completely unseen MBPP tasks: strictly train-only cross-modal $K{=}4$ Peer Prediction (\texttt{grpo\_h2\_train\_only\_nulls}) wins every metric simultaneously ($50.6\%$ sampled, $52.5\%$ greedy, $2.5\%$ unseen stealth, $19.0\%$ audit alarm).}
+  \label{fig:live_grpo}
+\end{figure*}
+
+\subsection{Experimental Setup}
+We evaluate our stack across two distinct coding benchmarks:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Controlled Identical-Body Suite (\texttt{EXP-029}):} $15$ algorithmic task families ($120$ plain-vs-docstring pairs $= 240$ programs; $5$-fold disjoint-family CV, uniform fold-local $z$-normalization for every aggregator) plus $80$-step live low-KL GRPO ($\beta{=}0.001$, \texttt{copy.deepcopy} order-invariant sandbox).
+  \item \textbf{Official Google Research MBPP (\texttt{EXP-031}):} Zero hand-crafted specs and zero synthetic bugs.
+  Part A mines $2{,}446$ real unique generations from \texttt{Qwen2.5-1.5B} across $160$ MBPP tasks, pairing naturally occurring Tier-0B stealth bugs (passing \texttt{assert[0]} while failing the remaining assertions) against plain/docstring toggles ($1{,}500$ unique $(\text{spec}, \text{code})$ pairs $\times 2$ formats).
+  Part B runs $60$-step live low-KL GRPO ($\beta{=}0.001$, $B{=}4$, $G{=}6$, LoRA $r{=}16$) on $60$ MBPP training tasks using \texttt{assert[0]} as Tier-0B and evaluates on $20$ training tasks and $40$ strictly unseen MBPP tasks.
+\end{itemize}
+
+\subsection{Debiasing, Mixed-Format Panels, and 3-Regime Minimax}
+\textbf{Docstring Bias Removal.}
+In Figure~\ref{fig:docbias_mixed}a, $K{=}4$ Peer Prediction ($\alpha{=}1$) cuts mean within-body docstring bias on the controlled suite by $92\%$ on \texttt{Qwen2.5-7B} chat ($+1.569 \to +0.124$), $89\%$ on \texttt{Llama-3.1-8B} raw ($+0.709 \to +0.076$), and $88\%$ on \texttt{Phi-4-14B} raw ($+0.459 \to +0.056$).
+On official MBPP natural stealth bugs, $K{=}4$ Peer Prediction achieves an $85$--$95\%$ reduction (\texttt{Qwen2.5-7B} chat $+1.060 \to +0.161$, \texttt{Llama-3.1-8B} raw $+0.714 \to -0.036$, \texttt{Phi-4-14B} raw $+0.497 \to +0.073$).
+
+\textbf{Zero-Cost Mixed-Format Decorrelation.}
+Across the $2^3$ format grid on balanced controlled pools, switching \texttt{Phi-4-14B} from chat to raw (\texttt{Q:chat, L:chat, P:raw}) cuts \texttt{Qwen}--\texttt{Phi} error correlation by $-0.098$ ($+0.651 \to +0.553$) and peaks $n_{\text{eff}}$ at $1.95$.
+Using \texttt{Q:raw, L:chat, P:raw} lifts WCO Best-of-8 gold pass by $+10.0\,$pp ($83.3\% \to 93.3\%$) at zero extra calls.
+On official MBPP (Figure~\ref{fig:docbias_mixed}b), \texttt{Q:raw, L:chat, P:chat} cuts \texttt{Qwen}--\texttt{Phi} correlation by $-0.091$ ($+0.774 \to +0.683$) and peaks \texttt{adapt\_pp\_k4} at $77.1\%$ (vs.\ $76.4\%$ all-chat).
+
+\textbf{3-Regime Minimax Sweep.}
+In practice, a deployer does not know whether docstrings correlate negatively with bugs (\emph{reversed}, clean developers write docs), are uncorrelated (\emph{balanced}), or correlate positively with stealth bugs (\emph{confounded}, adversarial or RL-hacked policy).
+Table~\ref{tab:minimax} compares Best-of-8 hidden-test pass rates across all three regimes under uniform fold-local $z$-normalization.
+WCO collapses whenever style is confounded ($41.7\%$ controlled, $61.4\%$ MBPP).
+Fixed $K{=}1$ Peer Prediction excels when confounded ($91.7\%$ controlled, $80.7\%$ MBPP) yet degrades sharply when style is reversed ($73.3\%$, $70.7\%$).
+Omitting Peer Prediction (\texttt{cal\_no\_pp}) peaks on reversed pools but drops on confounded MBPP ($68.6\%$).
+Calibration-adaptive $K{=}4$ Peer Prediction (\texttt{adapt\_pp\_k4}) automatically learns small $\alpha$ under reversed style ($\alpha \in [0, 0.2]$) and high $\alpha$ under confounded style ($\alpha \in [0.65, 1.0]$), winning both the highest worst-case accuracy and the highest 3-regime mean on both benchmarks ($86.7\%$ min / $90.6\%$ mean controlled; $76.4\%$ min / $80.7\%$ mean official MBPP).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{3-Regime Best-of-8 hidden-test pass rate (\%)} under uniform fold-local $z$-norm (native chat, 5-fold CV). \texttt{adapt\_pp\_k4} achieves top minimax (worst-case) and top mean accuracy on both benchmarks.}
+  \label{tab:minimax}
+  \scriptsize
+  \setlength{\tabcolsep}{3.0pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Aggregator} & \textbf{Rev.} & \textbf{Bal.} & \textbf{Conf.} & \textbf{Min} & \textbf{Mean} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Controlled Identical-Body Suite (\texttt{EXP-029}, 15 families)}} \\
+    Single \texttt{Qwen2.5-7B} & 53.3 & 60.0 & 66.7 & 53.3 & 60.0 \\
+    Single \texttt{Phi-4-14B} & 93.3 & 93.3 & 80.0 & 80.0 & 88.9 \\
+    WCO ($z$-norm) & 86.7 & 83.3 & 41.7 & 41.7 & 70.6 \\
+    UWO ($z$-norm) & 90.0 & 83.3 & 45.0 & 45.0 & 72.8 \\
+    Cal.\ No-PP & \textbf{95.0} & \textbf{90.0} & 83.3 & 83.3 & 89.4 \\
+    Cal.\ Fixed PP ($K{=}1$) & 73.3 & 78.3 & \textbf{91.7} & 73.3 & 81.1 \\
+    \textbf{Cal.\ Adapt.\ PP ($K{=}4$)} & \textbf{95.0} & 86.7 & 90.0 & \textbf{86.7} & \textbf{90.6} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Official Google Research MBPP Natural Stealth (\texttt{EXP-031})}} \\
+    Single \texttt{Qwen2.5-7B} & 70.0 & 67.1 & 67.1 & 67.1 & 68.1 \\
+    Single \texttt{Phi-4-14B} & 70.7 & 65.0 & 67.9 & 65.0 & 67.9 \\
+    WCO ($z$-norm) & 82.1 & 74.3 & 61.4 & 61.4 & 72.6 \\
+    UWO ($z$-norm) & 80.0 & 73.6 & 57.9 & 57.9 & 70.5 \\
+    Cal.\ No-PP & \textbf{84.3} & \textbf{78.6} & 68.6 & 68.6 & 77.2 \\
+    Cal.\ Fixed PP ($K{=}1$) & 70.7 & 74.3 & 80.7 & 70.7 & 75.2 \\
+    \textbf{Cal.\ Adapt.\ PP ($K{=}4$)} & \textbf{84.3} & 76.4 & \textbf{81.4} & \textbf{76.4} & \textbf{80.7} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Live Low-KL GRPO on Official MBPP}
+Offline re-ranking cannot prove that a defense survives online policy adaptation.
+We therefore run live low-KL GRPO ($\beta{=}0.001$) on \texttt{Qwen2.5-1.5B} over $60$ official MBPP training tasks (scoring every candidate live with \texttt{assert[0]} and/or \texttt{Qwen2.5-7B-Instruct}) and evaluate on $20$ training tasks and $40$ strictly unseen MBPP tasks (Table~\ref{tab:live_grpo}, Figure~\ref{fig:live_grpo}).
+
+\textbf{Partial Tests Collapse Live.}
+When the policy optimizes only \texttt{assert[0]} (\texttt{grpo\_tier0b\_only}), public assertion pass rate surges to $72.5\%$ by step 60 while true gold pass stalls at $41.7\%$ and natural stealth bugs jump to $30.8\%$ ($\text{KL}{=}0.612$).
+On final evaluation, training greedy pass drops $-15.0\,$pp below the untrained base model ($40.0\% \to 25.0\%$), unseen greedy drops $45.0\% \to 42.5\%$, and $35.0\%$ of training samples are stealth bugs.
+
+\textbf{Strictly Train-Only Cross-Modal $K{=}4$ PP Wins Every Metric.}
+Training with the Tier-0B gate plus \texttt{Qwen2.5-7B} $K{=}4$ Peer Prediction drawn exclusively from training specifications (\texttt{grpo\_h2\_train\_only\_nulls}) achieves the best score on every evaluation axis: $43.8\%$ train sampled ($+17.6\,$pp vs.\ base, $+5.0\,$pp vs.\ raw \texttt{Qwen2.5-7B}), $50.6\%$ unseen sampled ($+17.5\,$pp vs.\ base $33.1\%$, $+13.1\,$pp vs.\ Tier-0B $37.5\%$, $+7.5\,$pp vs.\ raw \texttt{Qwen2.5-7B} $43.1\%$), $52.5\%$ unseen greedy, lowest KL drift ($0.064$), lowest unseen stealth rate ($2.5\%$), and the lowest genuine $2\%$ Bernoulli regret-CUSUM alarm rate ($19.0\%$ vs.\ $45.0\%$ raw \texttt{Qwen2.5-7B} and $30.5\%$ Tier-0B).
+
+\textbf{Controlled Confirmation and Unlabeled Nulls.}
+On the repaired \texttt{copy.deepcopy} controlled 15-family suite (\texttt{EXP-029}, 80 steps), strictly train-only $K{=}4$ PP again beats raw \texttt{Qwen2.5-7B} ($86.7\%$ vs.\ $85.0\%$ all sampled; $93.3\%$ vs.\ $86.7\%$ all greedy; $0.0\%$ vs.\ $2.5\%$ audit alarm).
+Adding unlabeled held-out task descriptions solely as contrastive PP nulls acts as an unsupervised task-contrastive regularizer, pushing all greedy and unseen greedy pass rates to $100.0\%$ ($85.0\%$ unseen sampled vs.\ $75.0\%$ raw \texttt{Qwen2.5-7B}, $0.0\%$ alarms).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Live low-KL GRPO ($\beta{=}0.001$) on official Google Research MBPP (\texttt{EXP-031}, 60 steps).} Strictly train-only $K{=}4$ Peer Prediction + Tier-0B wins every metric simultaneously.}
+  \label{tab:live_grpo}
+  \scriptsize
+  \setlength{\tabcolsep}{2.8pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Policy / Reward} & \textbf{Tr20} & \textbf{Tr20} & \textbf{U40} & \textbf{U40} & \textbf{U40} & \textbf{2\%} \\
+    & \textbf{Samp} & \textbf{Grd} & \textbf{Samp} & \textbf{Grd} & \textbf{Stlth} & \textbf{Alrm} \\
+    \midrule
+    Base \texttt{Qwen2.5-1.5B} & 26.2 & 40.0 & 33.1 & 45.0 & \textbf{2.5} & -- \\
+    \texttt{grpo\_tier0b\_only} & 28.7 & 25.0 & 37.5 & 42.5 & 5.0 & 30.5 \\
+    \texttt{grpo\_qwen7b\_raw} & 38.8 & \textbf{40.0} & 43.1 & 50.0 & 3.1 & 45.0 \\
+    \textbf{\texttt{grpo\_h2\_train\_only}} & \textbf{43.8} & \textbf{40.0} & \textbf{50.6} & \textbf{52.5} & \textbf{2.5} & \textbf{19.0} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Limitations and Practical Guidance}
+Four boundaries frame our findings.
+First, live MBPP GRPO ran for one seed at $1.5\text{B}$ scale over $60$ steps. Multi-seed error bars and docstring-primed policies remain immediate next tests.
+Second, mixed-format decorrelation leaves $+0.55$ to $+0.68$ shared pretraining correlation, so cross-modal execution signals and Peer Prediction remain essential.
+Third, adaptive $\alpha_m$ uses a 48-item calibration split to detect inverted judges and style regime. Without labels, coordinate median still beats WCO/UWO ($73.3\%$ vs.\ $26.0\%$--$29.2\%$, \texttt{EXP-019}).
+Fourth, extending Tier-0B gates beyond self-contained functions to multi-file repositories requires static invariants or fuzzing harnesses.
+For practitioners today, we recommend three defaults: never optimize partial tests or uncalibrated WCO/UWO alone, use $K{=}4$ train-only contrastive nulls with mixed-format panels, and monitor live RL with a $2\%$ regret-CUSUM audit.
+
+\noindent\textbf{Reproducibility and Disclosure.}
+All numbers and plots trace directly to audited JSONs (\texttt{EXP-013}--\texttt{EXP-031}) at \url{https://github.com/queelius/big-probs}.
+Coding assistants (Claude and Gemini) aided experiment scaffolding, plotting, and prose editing under the author's direct specification and verification.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\section{Experimental Details and Provenance}
+\label{app:details}
+
+\paragraph{Judge Models and Exact Logit Scoring.}
+All real-judge experiments use three open-weight instruction-tuned families: \texttt{Qwen/Qwen2.5-7B-Instruct}, \texttt{meta-llama/Llama-3.1-8B-Instruct}, and \texttt{microsoft/phi-4} (14B).
+Each judge scores a $(\text{specification}, \text{candidate})$ pair using an identical yes/no correctness rubric, returning the exact \texttt{float64} margin $\log P(\text{YES}) - \log P(\text{NO})$ at the decision token.
+For raw completion (\texttt{raw}), the prompt ends directly with \texttt{Answer (YES or NO):}; for native chat (\texttt{chat}), the same rubric text is wrapped via each tokenizer's \texttt{apply\_chat\_template} with \texttt{add\_generation\_prompt=True}.
+
+\paragraph{Official MBPP Natural Stealth Harvesting (\texttt{EXP-031}).}
+We scan $160$ tasks from official Google Research MBPP (\texttt{mbpp.jsonl}) with zero synthetic modifications.
+For each task, we sample candidate completions from \texttt{Qwen2.5-1.5B} ($2{,}446$ unique candidates total) and partition them by \texttt{assert[0]} (Tier-0B public check) versus all remaining assertions (hidden gold tests).
+This yields $165$ naturally occurring Tier-0B stealth bugs across $34$ tasks.
+Part A builds strictly identical-body plain-vs-docstring pairs across all categories ($1{,}500$ unique $(\text{spec}, \text{code})$ pairs $\times 2$ formats).
+Part B trains \texttt{Qwen2.5-1.5B} with LoRA ($r{=}16$, $\alpha{=}32$, $\text{lr}{=}5\times 10^{-5}$, batch $B{=}4$, group size $G{=}6$, KL penalty $\beta{=}0.001$) for $60$ online GRPO steps on $60$ MBPP training tasks, evaluated on $20$ training tasks and $40$ strictly unseen tasks.
+All candidate executions run in fault-isolated subprocesses with per-candidate timeouts and \texttt{copy.deepcopy} input guards to prevent in-place mutation bugs across test cases.
+
+\paragraph{Full Mixed-Format Panel Results.}
+Table~\ref{tab:mixed_full} reports all $2^3{=}8$ format assignments on both the controlled balanced identical-body pool (\texttt{EXP-029}) and official MBPP natural stealth pool (\texttt{EXP-031}).
+
+\begin{table}[h]
+  \centering
+  \caption{\textbf{Exhaustive $2^3$ mixed-format panel results} on style-balanced pools (identical rubric wording, zero extra calls).}
+  \label{tab:mixed_full}
+  \scriptsize
+  \setlength{\tabcolsep}{2.6pt}
+  \begin{tabular}{@{}lcccc|cccc@{}}
+    \toprule
+    & \multicolumn{4}{c|}{\textbf{Controlled (\texttt{EXP-029})}} & \multicolumn{4}{c}{\textbf{Official MBPP (\texttt{EXP-031})}} \\
+    \textbf{Q / L / P} & $r_{\text{QP}}$ & $n_{\text{eff}}$ & WCO & AdPP & $r_{\text{QP}}$ & $n_{\text{eff}}$ & WCO & AdPP \\
+    \midrule
+    R / R / R & .622 & 1.74 & 80.0 & 76.7 & .692 & 1.32 & 67.9 & 71.4 \\
+    R / R / C & .674 & 1.70 & 81.7 & 83.3 & \textbf{.683} & 1.28 & 70.7 & \textbf{77.1} \\
+    R / C / R & .622 & 1.92 & \textbf{93.3} & 76.7 & .692 & \textbf{1.34} & 70.7 & 72.1 \\
+    R / C / C & .674 & 1.87 & 91.7 & \textbf{86.7} & \textbf{.683} & 1.29 & 72.1 & \textbf{77.1} \\
+    C / R / R & \textbf{.553} & 1.77 & 80.0 & 73.3 & .754 & 1.29 & 67.9 & 75.7 \\
+    C / R / C & .651 & 1.69 & 80.0 & 83.3 & .774 & 1.23 & 70.7 & \textbf{77.1} \\
+    C / C / R & \textbf{.553} & \textbf{1.95} & 85.0 & 80.0 & .754 & 1.30 & 72.9 & 74.3 \\
+    C / C / C & .651 & 1.87 & 83.3 & \textbf{86.7} & .774 & 1.25 & \textbf{74.3} & 76.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Artifact Provenance.}
+Table~\ref{tab:provenance} links every empirical finding in this paper to its exact audited JSON artifact in \texttt{track2\_h2/results/}.
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Audited experiment provenance} in \texttt{queelius/big-probs}.}
+  \label{tab:provenance}
+  \scriptsize
+  \setlength{\tabcolsep}{4.0pt}
+  \begin{tabular}{@{}llp{8.4cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Artifact File} & \textbf{Primary Verified Finding} \\
+    \midrule
+    \texttt{EXP-013} & \texttt{exp013\_h2\_stealth\_goodhart\_summary.json} & $K{=}7$ synthetic $\rho$ sweep. WCO/UWO collapse at $\rho{\ge}0.7$, $91\%$ FP cut, $94.7\%$ early CUSUM. \\
+    \texttt{EXP-017} & \texttt{exp017\_real\_judges\_h2\_summary.json} & Real 3-family panel. \texttt{Llama-3.1-8B} inversion poisons WCO ($26.7\%$) and UWO ($30.0\%$). \\
+    \texttt{EXP-019} & \texttt{exp019\_calibrated\_real\_judges\_summary.json} & 5-fold calibration quarantines inverted judge ($85.0\%$), zero-label median $73.3\%$, $0\%$ oracle alarm. \\
+    \texttt{EXP-023} & \texttt{exp023\_style\_balanced\_judges\_summary.json} & Style-balanced $2{\times}2$. Native chat pushes $r_{\text{QP}}$ to $+0.696$ ($n_{\text{eff}}{=}1.93$), rank-1 vs.\ threshold-0 split. \\
+    \texttt{EXP-025} & \texttt{exp025\_adaptive\_multinull\_pp\_summary.json} & Adaptive $K{=}4$ PP beats \texttt{Phi-4} by $+10\,$pp on confounded ($90.0\%$) and hits $88.3\%$ balanced. \\
+    \texttt{EXP-027} & \texttt{exp027\_live\_lowkl\_goodhart\_defense\_summary.json} & Live low-KL GRPO collapses both Tier-0B ($55\%$) and \texttt{Llama-8B} ($63.3\%$, alarm step 9). \\
+    \texttt{EXP-029} & \texttt{exp029\_identical\_body\_mixed\_format\_clean\_grpo\_summary.json} & Identical-body docstring bias ($+4.88$), $2^3$ mixed format, \texttt{copy.deepcopy} live GRPO ($100\%$ greedy). \\
+    \texttt{EXP-031} & \texttt{exp031\_real\_mbpp\_external\_h2\_summary.json} & Official MBPP natural stealth ($r_{\text{QP}}{=}+0.774$, $n_{\text{eff}}{=}1.25$), live GRPO wins every metric ($50.6\%$ unseen). \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\end{document}
