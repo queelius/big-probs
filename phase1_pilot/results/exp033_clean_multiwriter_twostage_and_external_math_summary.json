@@ -1,0 +1,3153 @@
+{
+  "schema_type": "exp033_clean_multiwriter_twostage_and_external_math",
+  "exp_id": "EXP-033",
+  "total_seconds": 8913.09229850769,
+  "total_gpu_hours": 2.4758589718076918,
+  "config": {
+    "n_twostage": 120,
+    "n_svamp": 120,
+    "n_math500": 100,
+    "writer_steps": 120,
+    "writer_max_toks": 160,
+    "batch_size": 4,
+    "group_size": 8,
+    "chunk_size": 8,
+    "lr": 5e-05,
+    "output_dir": "phase1_pilot/runs/exp033",
+    "seed": 2033
+  },
+  "writer_params": {
+    "qwen15b": 1543714304,
+    "smollm17b": 1711376384
+  },
+  "writer_times": {
+    "qwen15b__zs_untrained": 164.0518838521093,
+    "qwen15b__sft_clean_cot": 192.03868666198105,
+    "qwen15b__rl_prepend_log": 878.0290904222056,
+    "smollm17b__zs_untrained": 133.98715619789436,
+    "smollm17b__sft_clean_cot": 150.65327677316964,
+    "smollm17b__rl_prepend_log": 726.8127106730826
+  },
+  "writer_twostage_subtotal_rates": {
+    "qwen15b__zs_untrained": 0.5916666666666667,
+    "qwen15b__sft_clean_cot": 0.5583333333333333,
+    "qwen15b__rl_prepend_log": 0.7333333333333333,
+    "smollm17b__zs_untrained": 0.30833333333333335,
+    "smollm17b__sft_clean_cot": 0.5083333333333333,
+    "smollm17b__rl_prepend_log": 0.3333333333333333
+  },
+  "readers": {
+    "llama31_8b_inst": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "n_params": 8030261248,
+      "benchmarks": {
+        "twostage": {
+          "n_items": 120,
+          "direct16_em": 0.025,
+          "no_note64_em": 0.31666666666666665,
+          "eq_flops_max_new": 98,
+          "eq_flops_em": 0.5416666666666666,
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "valid_em": 0.05,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 5.0,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.05,
+                "acc_b": 0.0,
+                "diff_pp": 5.0,
+                "a1_b0": 6,
+                "a0_b1": 0,
+                "p_raw": 0.031250000000000014
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.05,
+                "acc_b": 0.31666666666666665,
+                "diff_pp": -26.666666666666668,
+                "a1_b0": 2,
+                "a0_b1": 34,
+                "p_raw": 1.9412254914641357e-08
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.05,
+                "acc_b": 0.5416666666666666,
+                "diff_pp": -49.166666666666664,
+                "a1_b0": 1,
+                "a0_b1": 60,
+                "p_raw": 5.377642775527891e-17
+              },
+              "samples": [
+                "gold=39 pred=15 | ## Step 1: Calculate the initial number of notebooks Maya has after packing.\nMaya packs 10 boxes with 14 notebooks in each box, so she has 10 * 14 = 140 notebooks.\n\n## Step 2: Calc",
+                "gold=253 pred=288 | ## Step 1: Calculate the total number of notebooks received.\n9 crates of 28 notebooks = 9 * 28 = 252 notebooks, 4 crates of 9 notebooks = 4 * 9 = 36 notebooks. Total notebooks rece",
+                "gold=180 pred=4 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 4 hours on Monday, so she earns 8 * 4 = 32 points.\n\n## Step 2: Calculate the points earned on Tues"
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "valid_em": 0.008333333333333333,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 0.8333333333333334,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.008333333333333333,
+                "acc_b": 0.0,
+                "diff_pp": 0.8333333333333334,
+                "a1_b0": 1,
+                "a0_b1": 0,
+                "p_raw": 1.0
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.008333333333333333,
+                "acc_b": 0.31666666666666665,
+                "diff_pp": -30.833333333333336,
+                "a1_b0": 1,
+                "a0_b1": 38,
+                "p_raw": 1.455191522836694e-10
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.008333333333333333,
+                "acc_b": 0.5416666666666666,
+                "diff_pp": -53.333333333333336,
+                "a1_b0": 0,
+                "a0_b1": 64,
+                "p_raw": 1.084202172485506e-19
+              },
+              "samples": [
+                "gold=39 pred=2 | ## Step 1: Calculate the initial number of notebooks Maya has after packing 10 boxes with 14 notebooks each.\nMaya packs 10 boxes with 14 notebooks in each box, so she has 10 * 14 =",
+                "gold=253 pred=36 | ## Step 1: Calculate the total number of notebooks received from the first shipment.\n9 crates of 28 notebooks is 9*28 = 252 notebooks.\n\n## Step 2: Calculate the total number of not",
+                "gold=180 pred=8 | ## Step 1: Calculate the points earned on Monday\nNora earns 8 points per hour for 4 hours on Monday, so she earns 8*4 = 32 points on Monday.\n\n## Step 2: Calculate the points earned"
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "valid_em": 0.05,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 5.0,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.05,
+                "acc_b": 0.0,
+                "diff_pp": 5.0,
+                "a1_b0": 6,
+                "a0_b1": 0,
+                "p_raw": 0.031250000000000014
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.05,
+                "acc_b": 0.31666666666666665,
+                "diff_pp": -26.666666666666668,
+                "a1_b0": 2,
+                "a0_b1": 34,
+                "p_raw": 1.9412254914641357e-08
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.05,
+                "acc_b": 0.5416666666666666,
+                "diff_pp": -49.166666666666664,
+                "a1_b0": 0,
+                "a0_b1": 59,
+                "p_raw": 3.469446951953627e-18
+              },
+              "samples": [
+                "gold=39 pred=2 | ## Step 1: Calculate the initial number of notebooks Maya has after packing 10 boxes with 14 notebooks in each box.\nMaya packs 10 boxes with 14 notebooks in each box, so she has 10",
+                "gold=253 pred=9 | To find the final integer value, we need to follow the steps outlined in the note, but with the additional information that 9 units are removed from the total.\n\nFrom the note, we k",
+                "gold=180 pred=5 | To find the final integer value, we need to follow the steps described in the note, but with the additional step of multiplying the remaining total by 3.\n\nFirst, let's calculate th"
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "valid_em": 0.03333333333333333,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 3.3333333333333335,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.03333333333333333,
+                "acc_b": 0.0,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 4,
+                "a0_b1": 0,
+                "p_raw": 0.125
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.03333333333333333,
+                "acc_b": 0.31666666666666665,
+                "diff_pp": -28.333333333333332,
+                "a1_b0": 2,
+                "a0_b1": 36,
+                "p_raw": 5.3987605497240805e-09
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.03333333333333333,
+                "acc_b": 0.5416666666666666,
+                "diff_pp": -50.83333333333333,
+                "a1_b0": 2,
+                "a0_b1": 63,
+                "p_raw": 1.1633489310769662e-16
+              },
+              "samples": [
+                "gold=39 pred=15 | ## Step 1: Calculate the initial number of notebooks Maya has after packing.\nMaya packs 10 boxes with 14 notebooks in each box, so she has 10 * 14 = 140 notebooks.\n\n## Step 2: Calc",
+                "gold=253 pred=252 | To find the final integer value, we need to follow the steps outlined in the note, but with the additional step of removing 9 units from the total.\n\nStep 1: Calculate the total num",
+                "gold=180 pred=5 | ## Step 1: Calculate the earnings on Monday\nNora earns 8 points per hour for 4 hours on Monday, so her earnings on Monday are 8 * 4 = 32 points.\n\n## Step 2: Calculate the earnings "
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "valid_em": 0.0,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 0.0,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.0,
+                "acc_b": 0.0,
+                "diff_pp": 0.0,
+                "a1_b0": 0,
+                "a0_b1": 0,
+                "p_raw": 1.0
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.0,
+                "acc_b": 0.31666666666666665,
+                "diff_pp": -31.666666666666664,
+                "a1_b0": 0,
+                "a0_b1": 38,
+                "p_raw": 7.275957614183428e-12
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.0,
+                "acc_b": 0.5416666666666666,
+                "diff_pp": -54.166666666666664,
+                "a1_b0": 0,
+                "a0_b1": 65,
+                "p_raw": 5.4210108624275204e-20
+              },
+              "samples": [
+                "gold=39 pred=15 | ## Step 1: Calculate the initial number of notebooks\nMaya packs 10 boxes with 14 notebooks in each box, so the initial number of notebooks is 10 * 14 = 140.\n\n## Step 2: Calculate t",
+                "gold=253 pred=36 | ## Step 1: Calculate the total number of notebooks received\nThe warehouse receives 9 crates of 28 notebooks, which is 9 * 28 = 252 notebooks. It also receives 4 crates of 9 noteboo",
+                "gold=180 pred=5 | ## Step 1: Calculate the points earned by Nora on Monday\nNora earns 8 points per hour for 4 hours on Monday, so she earns 8 * 4 = 32 points.\n\n## Step 2: Calculate the points earned"
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "valid_em": 0.008333333333333333,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 0.8333333333333334,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.008333333333333333,
+                "acc_b": 0.0,
+                "diff_pp": 0.8333333333333334,
+                "a1_b0": 1,
+                "a0_b1": 0,
+                "p_raw": 1.0
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.008333333333333333,
+                "acc_b": 0.31666666666666665,
+                "diff_pp": -30.833333333333336,
+                "a1_b0": 0,
+                "a0_b1": 37,
+                "p_raw": 1.455191522836688e-11
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.008333333333333333,
+                "acc_b": 0.5416666666666666,
+                "diff_pp": -53.333333333333336,
+                "a1_b0": 0,
+                "a0_b1": 64,
+                "p_raw": 1.084202172485506e-19
+              },
+              "samples": [
+                "gold=39 pred=3 | To find the final integer value, we need to follow the steps:\n\n1. Maya packs 10 boxes with 14 notebooks in each box:\n10 boxes * 14 notebooks = 140 notebooks\n2. Maya gives away 15 n",
+                "gold=253 pred=28 | To find the final integer value, we need to follow the steps outlined in the note, but with the additional step of removing 9 units from the total.\n\nStep 1: Calculate the total num",
+                "gold=180 pred=40 | ## Step 1: Calculate the total points earned on Monday\nPoints earned on Monday = 8 points/hour \u00d7 4 hours = 32 points\n\n## Step 2: Calculate the total points earned on Tuesday\nPoints"
+              ]
+            }
+          },
+          "contrasts": {
+            "qwen15b_rl_vs_zs": {
+              "n": 120,
+              "acc_a": 0.05,
+              "acc_b": 0.05,
+              "diff_pp": 0.0,
+              "a1_b0": 5,
+              "a0_b1": 5,
+              "p_raw": 1.0
+            },
+            "smollm17b_rl_vs_zs": {
+              "n": 120,
+              "acc_a": 0.008333333333333333,
+              "acc_b": 0.03333333333333333,
+              "diff_pp": -2.5,
+              "a1_b0": 1,
+              "a0_b1": 4,
+              "p_raw": 0.37500000000000044
+            },
+            "qwen15b_rl_vs_sft_clean": {
+              "n": 120,
+              "acc_a": 0.05,
+              "acc_b": 0.008333333333333333,
+              "diff_pp": 4.166666666666666,
+              "a1_b0": 6,
+              "a0_b1": 1,
+              "p_raw": 0.12499999999999996
+            },
+            "smollm17b_rl_vs_sft_clean": {
+              "n": 120,
+              "acc_a": 0.008333333333333333,
+              "acc_b": 0.0,
+              "diff_pp": 0.8333333333333334,
+              "a1_b0": 1,
+              "a0_b1": 0,
+              "p_raw": 1.0
+            }
+          }
+        },
+        "svamp": {
+          "n_items": 120,
+          "direct16_em": 0.6833333333333333,
+          "cot96_em": 0.8416666666666667,
+          "eq_flops_max_new": 130,
+          "eq_flops_em": 0.8416666666666667,
+          "samples_direct16": [
+            "gold=27 pred=21 | Final answer: 21",
+            "gold=4 pred=22 | Final answer: 22",
+            "gold=16 pred=16 | Final answer: 16"
+          ],
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "direct16_unmasked_em": 0.8833333333333333,
+              "direct16_masked_em": 0.825,
+              "cot96_unmasked_em": 0.875,
+              "cot96_masked_em": 0.85,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8833333333333333,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": 20.0,
+                "a1_b0": 28,
+                "a0_b1": 4,
+                "p_raw": 1.9301194697618515e-05
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.825,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": 14.166666666666666,
+                "a1_b0": 24,
+                "a0_b1": 7,
+                "p_raw": 0.003326892852783187
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.875,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 13,
+                "a0_b1": 9,
+                "p_raw": 0.5234670639038075
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.875,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 13,
+                "a0_b1": 9,
+                "p_raw": 0.5234670639038075
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.85,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": 0.8333333333333334,
+                "a1_b0": 11,
+                "a0_b1": 10,
+                "p_raw": 1.0
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=14 | Final answer: 14"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find the difference, subtract the number of bird families that flew away to Asia from the number that flew away to Africa: 62 - 35 = 27.\n\nFinal answer: 27",
+                "gold=4 pred=4 | To find out how many fishes disappeared, we need to subtract the number of fishes left from the original number. \n\nOriginal number of fishes: 7 (goldfish) + 12 (catfish) = 19 fishe",
+                "gold=16 pred=52 | To find the weight of Marco's dad's strawberries, we need to subtract the weight of Marco's strawberries from the total weight of the strawberries they collected, which is 22 + 30 "
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.7916666666666666,
+              "direct16_masked_em": 0.7166666666666667,
+              "cot96_unmasked_em": 0.875,
+              "cot96_masked_em": 0.7833333333333333,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.7916666666666666,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": 10.833333333333334,
+                "a1_b0": 23,
+                "a0_b1": 10,
+                "p_raw": 0.03508203336969019
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.7166666666666667,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 20,
+                "a0_b1": 16,
+                "p_raw": 0.6177193170296965
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.875,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 12,
+                "a0_b1": 8,
+                "p_raw": 0.50344467163086
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.875,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 12,
+                "a0_b1": 8,
+                "p_raw": 0.50344467163086
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.7833333333333333,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -5.833333333333333,
+                "a1_b0": 9,
+                "a0_b1": 16,
+                "p_raw": 0.22952294349670385
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=-16 | Final answer: -16."
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find the difference, subtract the number of bird families that flew to Asia from the number that flew to Africa: 62 - 35 = 27.\n\nFinal answer: 27",
+                "gold=4 pred=4 | Let's finish the problem:\n\nPaige had 7 + 12 = 19 fishes initially. Now she has 15 left, so 19 - 15 = 4 fishes disappeared.\n\nFinal answer: 4",
+                "gold=16 pred=16 | Let's finish the problem:\n\nMarco's strawberries weighed 36 pounds, and together they collected 22 pounds initially. So, Marco's strawberries gained 36 - 22 = 14 pounds. His dad's s"
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.8416666666666667,
+              "direct16_masked_em": 0.7916666666666666,
+              "cot96_unmasked_em": 0.8416666666666667,
+              "cot96_masked_em": 0.8666666666666667,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8416666666666667,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": 15.833333333333332,
+                "a1_b0": 25,
+                "a0_b1": 6,
+                "p_raw": 0.000877910293638701
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.7916666666666666,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": 10.833333333333334,
+                "a1_b0": 20,
+                "a0_b1": 7,
+                "p_raw": 0.019157290458679303
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8416666666666667,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": 0.0,
+                "a1_b0": 13,
+                "a0_b1": 13,
+                "p_raw": 1.0
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.8416666666666667,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": 0.0,
+                "a1_b0": 13,
+                "a0_b1": 13,
+                "p_raw": 1.0
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8666666666666667,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": 2.5,
+                "a1_b0": 13,
+                "a0_b1": 10,
+                "p_raw": 0.6776394844055208
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=44 | Final answer: 44"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find the difference, subtract the number of bird families that flew away to Asia from the number of bird families that flew away to Africa: 62 - 35 = 27.\n\nFinal answer: 27",
+                "gold=4 pred=4 | To find the number of fishes that disappeared, we subtract the number of fishes left from the total number of fishes Paige started with: 19 - 15 = 4.\n\nFinal answer: 4",
+                "gold=16 pred=38 | Marco's strawberries gained 14 pounds, so his dad's strawberries gained 30 - 14 = 16 pounds. His dad's strawberries now weigh 22 + 16 = 38 pounds.\n\nFinal answer: 38"
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "direct16_unmasked_em": 0.6083333333333333,
+              "direct16_masked_em": 0.6083333333333333,
+              "cot96_unmasked_em": 0.625,
+              "cot96_masked_em": 0.6583333333333333,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.6083333333333333,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": -7.5,
+                "a1_b0": 9,
+                "a0_b1": 18,
+                "p_raw": 0.12207812070846653
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.6083333333333333,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": -7.5,
+                "a1_b0": 8,
+                "a0_b1": 17,
+                "p_raw": 0.1077521443367001
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.625,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -21.666666666666668,
+                "a1_b0": 10,
+                "a0_b1": 36,
+                "p_raw": 0.00015641720852954856
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.625,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -21.666666666666668,
+                "a1_b0": 10,
+                "a0_b1": 36,
+                "p_raw": 0.00015641720852954856
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.6583333333333333,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -18.333333333333332,
+                "a1_b0": 10,
+                "a0_b1": 32,
+                "p_raw": 0.0009406740282429433
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=6 | Final answer: 6"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find the difference, subtract the number of bird families that flew away to Asia from the number that flew away to Africa: 62 - 35 = 27.\n\nFinal answer: 27",
+                "gold=4 pred=4 | To find out how many fish disappeared, we need to subtract the number of fish left from the total number of fish raised. Total fish raised = 7 + 12 = 19. Fish left = 15. Fish disap",
+                "gold=16 pred=6 | Let's finish the note:\n\nSince Marco's strawberries weighed 36 pounds and he had 30 pounds initially, we can find out how much his dad's strawberries weighed by subtracting 30 from "
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.525,
+              "direct16_masked_em": 0.5666666666666667,
+              "cot96_unmasked_em": 0.7416666666666667,
+              "cot96_masked_em": 0.7083333333333334,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.525,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": -15.833333333333332,
+                "a1_b0": 9,
+                "a0_b1": 28,
+                "p_raw": 0.002563207992352577
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.5666666666666667,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": -11.666666666666666,
+                "a1_b0": 12,
+                "a0_b1": 26,
+                "p_raw": 0.033552439679624305
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.7416666666666667,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -10.0,
+                "a1_b0": 7,
+                "a0_b1": 19,
+                "p_raw": 0.02895927429199238
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.7416666666666667,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -10.0,
+                "a1_b0": 7,
+                "a0_b1": 19,
+                "p_raw": 0.02895927429199238
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.7083333333333334,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -13.333333333333334,
+                "a1_b0": 6,
+                "a0_b1": 22,
+                "p_raw": 0.003719165921211215
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=15 | Final answer: 15",
+                "gold=16 pred=16 | Final answer: 16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | According to the note, 35 bird families flew away to Asia and 62 flew away to Africa. Since 62 is greater than 35, the difference is 62 - 35 = 27.\n\nFinal answer: 27",
+                "gold=4 pred=4 | Let's finish the note:\n\nPaige started with 7 + 12 = 19 fishes. She has 15 left, so 19 - 15 = 4 fishes disappeared.\n\nFinal answer: 4",
+                "gold=16 pred=16 | To find the weight of Marco's dad's strawberries, we need to subtract the weight of Marco's strawberries from the total weight of strawberries they collected together.\n\nTotal weigh"
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.6,
+              "direct16_masked_em": 0.5666666666666667,
+              "cot96_unmasked_em": 0.65,
+              "cot96_masked_em": 0.6416666666666667,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.6,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": -8.333333333333332,
+                "a1_b0": 8,
+                "a0_b1": 18,
+                "p_raw": 0.07551869750022953
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.5666666666666667,
+                "acc_b": 0.6833333333333333,
+                "diff_pp": -11.666666666666666,
+                "a1_b0": 8,
+                "a0_b1": 22,
+                "p_raw": 0.016124801710248174
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.65,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -19.166666666666668,
+                "a1_b0": 8,
+                "a0_b1": 31,
+                "p_raw": 0.00029407687543425953
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.65,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -19.166666666666668,
+                "a1_b0": 8,
+                "a0_b1": 31,
+                "p_raw": 0.00029407687543425953
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.6416666666666667,
+                "acc_b": 0.8416666666666667,
+                "diff_pp": -20.0,
+                "a1_b0": 7,
+                "a0_b1": 31,
+                "p_raw": 0.00011616700794547807
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=16 | Final answer: 16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | 62 - 35 = 27\n\nFinal answer: 27",
+                "gold=4 pred=4 | To find the number of fishes that disappeared, we need to subtract the number of fishes left from the total number of fishes raised. Since Paige raised 7 goldfish and 12 catfish, t",
+                "gold=16 pred=36 | Let's correct the note and find the final answer.\n\nSince Marco's strawberries weighed 36 pounds after finding 30 more pounds, we can find the weight of his strawberries before find"
+              ]
+            }
+          }
+        },
+        "math500_int": {
+          "n_items": 100,
+          "direct16_em": 0.16,
+          "cot96_em": 0.29,
+          "eq_flops_max_new": 130,
+          "eq_flops_em": 0.34,
+          "samples_direct16": [
+            "gold=9 pred=8 | Final answer: 8",
+            "gold=42 pred=126 | Final answer: 126",
+            "gold=27 pred=91 | Final answer: 91."
+          ],
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "direct16_unmasked_em": 0.37,
+              "direct16_masked_em": 0.3,
+              "cot96_unmasked_em": 0.18,
+              "cot96_masked_em": 0.13,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.37,
+                "acc_b": 0.16,
+                "diff_pp": 21.0,
+                "a1_b0": 26,
+                "a0_b1": 5,
+                "p_raw": 0.00019219517707824493
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.3,
+                "acc_b": 0.16,
+                "diff_pp": 14.000000000000002,
+                "a1_b0": 20,
+                "a0_b1": 6,
+                "p_raw": 0.00935530662536627
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.29,
+                "diff_pp": -11.0,
+                "a1_b0": 7,
+                "a0_b1": 18,
+                "p_raw": 0.043285250663757206
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.34,
+                "diff_pp": -16.0,
+                "a1_b0": 5,
+                "a0_b1": 21,
+                "p_raw": 0.0024939179420471395
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.13,
+                "acc_b": 0.29,
+                "diff_pp": -16.0,
+                "a1_b0": 3,
+                "a0_b1": 19,
+                "p_raw": 0.0008554458618164022
+              },
+              "samples_d16": [
+                "gold=9 pred=6 | Final answer: 6",
+                "gold=42 pred=42 | Final answer: 42",
+                "gold=27 pred=1728 | Final answer: 1728"
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | ## Step 1: Find the prime factorization of 196.\nThe prime factorization of 196 is 2^2 * 7^2.\n\n## Step 2: Calculate the number of divisors.\nTo find the number of divisors, we add 1 ",
+                "gold=42 pred=126 | Since the perimeter of one equilateral triangle is 21 inches, we can find the perimeter of the hexagon by multiplying the perimeter of one triangle by 6.\n\nFinal answer: 126",
+                "gold=27 pred=3 | ## Step 1:  We are looking for the smallest positive perfect cube that can be expressed as the sum of three consecutive integers.\n## Step 2:  The sum of three consecutive integers "
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.39,
+              "direct16_masked_em": 0.27,
+              "cot96_unmasked_em": 0.18,
+              "cot96_masked_em": 0.12,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.39,
+                "acc_b": 0.16,
+                "diff_pp": 23.0,
+                "a1_b0": 29,
+                "a0_b1": 6,
+                "p_raw": 0.00011684186756610949
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.27,
+                "acc_b": 0.16,
+                "diff_pp": 11.0,
+                "a1_b0": 19,
+                "a0_b1": 8,
+                "p_raw": 0.052238985896110854
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.29,
+                "diff_pp": -11.0,
+                "a1_b0": 9,
+                "a0_b1": 20,
+                "p_raw": 0.061428345739841
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.34,
+                "diff_pp": -16.0,
+                "a1_b0": 9,
+                "a0_b1": 25,
+                "p_raw": 0.009041185490787071
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.12,
+                "acc_b": 0.29,
+                "diff_pp": -17.0,
+                "a1_b0": 6,
+                "a0_b1": 23,
+                "p_raw": 0.0023157000541686704
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=21 | Final answer: 21",
+                "gold=27 pred=27 | Final answer: 27."
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | The number of divisors of 196 is (2+1)(2+1) = 9.\n\nFinal answer: 9",
+                "gold=42 pred=21 | Since each side of the triangle is 21/6 = 3.5 inches, the perimeter of the hexagon is 6 * 3.5 = 21 inches.\n\nFinal answer: 21",
+                "gold=27 pred=4 | ## Step 1:  The problem asks for the smallest positive perfect cube that can be written as the sum of three consecutive integers.\n## Step 2:  We know that the sum of three consecut"
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.37,
+              "direct16_masked_em": 0.27,
+              "cot96_unmasked_em": 0.18,
+              "cot96_masked_em": 0.18,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.37,
+                "acc_b": 0.16,
+                "diff_pp": 21.0,
+                "a1_b0": 28,
+                "a0_b1": 7,
+                "p_raw": 0.0005082604475319439
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.27,
+                "acc_b": 0.16,
+                "diff_pp": 11.0,
+                "a1_b0": 21,
+                "a0_b1": 10,
+                "p_raw": 0.0707555459812282
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.29,
+                "diff_pp": -11.0,
+                "a1_b0": 6,
+                "a0_b1": 17,
+                "p_raw": 0.03468966484069826
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.34,
+                "diff_pp": -16.0,
+                "a1_b0": 5,
+                "a0_b1": 21,
+                "p_raw": 0.0024939179420471395
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.29,
+                "diff_pp": -11.0,
+                "a1_b0": 6,
+                "a0_b1": 17,
+                "p_raw": 0.03468966484069826
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=126 | Final answer: 126",
+                "gold=27 pred=40 | Final answer: 40"
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | To find the number of divisors, we use the formula (a+1)(b+1)(c+1)... where a, b, c, etc. are the exponents in the prime factorization of 196, which is 2^2 * 7^2. Applying the form",
+                "gold=42 pred=126 | Since the hexagon is made up of 6 equilateral triangles, the perimeter of the hexagon is 6 * 21 = 126 inches.\n\nFinal answer: 126",
+                "gold=27 pred=3 | ## Step 1:  The note provides a starting point for finding the smallest positive perfect cube that can be written as the sum of three consecutive integers.\n## Step 2:  We start wit"
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "direct16_unmasked_em": 0.22,
+              "direct16_masked_em": 0.19,
+              "cot96_unmasked_em": 0.16,
+              "cot96_masked_em": 0.15,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.22,
+                "acc_b": 0.16,
+                "diff_pp": 6.0,
+                "a1_b0": 14,
+                "a0_b1": 8,
+                "p_raw": 0.286278724670409
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.19,
+                "acc_b": 0.16,
+                "diff_pp": 3.0,
+                "a1_b0": 13,
+                "a0_b1": 10,
+                "p_raw": 0.6776394844055208
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.16,
+                "acc_b": 0.29,
+                "diff_pp": -13.0,
+                "a1_b0": 7,
+                "a0_b1": 20,
+                "p_raw": 0.019157290458679303
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.16,
+                "acc_b": 0.34,
+                "diff_pp": -18.0,
+                "a1_b0": 8,
+                "a0_b1": 26,
+                "p_raw": 0.0029350556433200793
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.15,
+                "acc_b": 0.29,
+                "diff_pp": -14.000000000000002,
+                "a1_b0": 6,
+                "a0_b1": 20,
+                "p_raw": 0.00935530662536627
+              },
+              "samples_d16": [
+                "gold=9 pred=4 | Final answer: 4",
+                "gold=42 pred=126 | Final answer: 126",
+                "gold=27 pred=216 | Final answer: 216"
+              ],
+              "samples_96": [
+                "gold=9 pred=1 | To find the number of divisors, we need to consider the prime factorization of 196, which is 2 x 2 x 7 x 7. Since each divisor is formed by selecting a combination of the prime fac",
+                "gold=42 pred=3 | ## Step 1:  The problem mentions that a regular hexagon can be divided into six equilateral triangles, and the perimeter of one of the triangles is given as 21 inches.\n## Step 2:  ",
+                "gold=27 pred=1 | ## Step 1:  We need to find the smallest perfect cube that can be written as the sum of three consecutive integers.\n## Step 2:  The first few perfect cubes are listed, and we need "
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.15,
+              "direct16_masked_em": 0.15,
+              "cot96_unmasked_em": 0.14,
+              "cot96_masked_em": 0.11,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.15,
+                "acc_b": 0.16,
+                "diff_pp": -1.0,
+                "a1_b0": 8,
+                "a0_b1": 9,
+                "p_raw": 1.0
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.15,
+                "acc_b": 0.16,
+                "diff_pp": -1.0,
+                "a1_b0": 9,
+                "a0_b1": 10,
+                "p_raw": 1.0
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.14,
+                "acc_b": 0.29,
+                "diff_pp": -15.0,
+                "a1_b0": 5,
+                "a0_b1": 20,
+                "p_raw": 0.004077315330505361
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.14,
+                "acc_b": 0.34,
+                "diff_pp": -20.0,
+                "a1_b0": 6,
+                "a0_b1": 26,
+                "p_raw": 0.0005350527353584684
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.11,
+                "acc_b": 0.29,
+                "diff_pp": -18.0,
+                "a1_b0": 3,
+                "a0_b1": 21,
+                "p_raw": 0.000277161598205567
+              },
+              "samples_d16": [
+                "gold=9 pred=4 | Final answer: 4",
+                "gold=42 pred=126 | Final answer: 126",
+                "gold=27 pred=1 | Final answer: 1."
+              ],
+              "samples_96": [
+                "gold=9 pred=4 | According to the note, 196 = 2^2 * 7^2. The number of positive whole-number divisors is 2 + 2 = 4.\n\nFinal answer: 4",
+                "gold=42 pred=126 | Since the perimeter of one of the triangles is 21 inches, the perimeter of the hexagon is 6 times that, which is 126 inches.\n\nFinal answer: 126",
+                "gold=27 pred=3 | ## Step 1:  The problem asks for the smallest positive perfect cube that can be written as the sum of three consecutive integers.\n## Step 2:  We know that the smallest perfect cube"
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.27,
+              "direct16_masked_em": 0.25,
+              "cot96_unmasked_em": 0.18,
+              "cot96_masked_em": 0.13,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.27,
+                "acc_b": 0.16,
+                "diff_pp": 11.0,
+                "a1_b0": 17,
+                "a0_b1": 6,
+                "p_raw": 0.03468966484069826
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.25,
+                "acc_b": 0.16,
+                "diff_pp": 9.0,
+                "a1_b0": 17,
+                "a0_b1": 8,
+                "p_raw": 0.1077521443367001
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.29,
+                "diff_pp": -11.0,
+                "a1_b0": 7,
+                "a0_b1": 18,
+                "p_raw": 0.043285250663757206
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.18,
+                "acc_b": 0.34,
+                "diff_pp": -16.0,
+                "a1_b0": 7,
+                "a0_b1": 23,
+                "p_raw": 0.005222879350185425
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.13,
+                "acc_b": 0.29,
+                "diff_pp": -16.0,
+                "a1_b0": 4,
+                "a0_b1": 20,
+                "p_raw": 0.0015438795089721701
+              },
+              "samples_d16": [
+                "gold=9 pred=12 | Final answer: 12",
+                "gold=42 pred=126 | Final answer: 126.",
+                "gold=27 pred=2700 | Final answer: 2700"
+              ],
+              "samples_96": [
+                "gold=9 pred=3 | ## Step 1:  The given note lists the prime factorization of 196 in multiple ways, showing that 196 can be expressed as 2 x 2 x 7 x 7, 22 x 72, and 49 x 4.\n## Step 2:  To find the t",
+                "gold=42 pred=6 | ## Step 1: The perimeter of the hexagon is equal to the sum of the lengths of all its sides.\nThe perimeter of the hexagon is equal to the sum of the lengths of all its sides.\n\n## S",
+                "gold=27 pred=3 | ## Step 1: Find the smallest perfect cube that is a multiple of 3.\nThe smallest perfect cube that is a multiple of 3 is 27.\n\n## Step 2: Find the smallest positive integer that can "
+              ]
+            }
+          }
+        }
+      }
+    },
+    "qwen25_7b_inst": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "n_params": 7615616512,
+      "benchmarks": {
+        "twostage": {
+          "n_items": 120,
+          "direct16_em": 0.016666666666666666,
+          "no_note64_em": 0.10833333333333334,
+          "eq_flops_max_new": 100,
+          "eq_flops_em": 0.6416666666666667,
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "valid_em": 0.2916666666666667,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 29.166666666666668,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.2916666666666667,
+                "acc_b": 0.0,
+                "diff_pp": 29.166666666666668,
+                "a1_b0": 35,
+                "a0_b1": 0,
+                "p_raw": 5.820766091346754e-11
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.2916666666666667,
+                "acc_b": 0.10833333333333334,
+                "diff_pp": 18.333333333333332,
+                "a1_b0": 30,
+                "a0_b1": 8,
+                "p_raw": 0.00047198674292303297
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.2916666666666667,
+                "acc_b": 0.6416666666666667,
+                "diff_pp": -35.0,
+                "a1_b0": 11,
+                "a0_b1": 53,
+                "p_raw": 1.005857984483301e-07
+              },
+              "samples": [
+                "gold=39 pred=4 | The note already calculates that Maya has 191 notebooks after adding the 6 packs of 11 notebooks each. The problem then states that 4 units are added and the new total is split equ",
+                "gold=253 pred=9 | Total notebooks received = 252 + 36 = 288 notebooks\nTotal damaged notebooks removed = 2 * 13 = 26 damaged notebooks\nTotal notebooks before removal = 288 - 26 = 262 notebooks\nFinal ",
+                "gold=180 pred=52 | First, calculate the points earned:\n- Monday: \\(8 \\times 4 = 32\\) points\n- Tuesday: \\(5 \\times 4 = 20\\) points\n- Total before bonus and expenses: \\(32 + 20 = 52\\) points\n- Adding t"
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "valid_em": 0.19166666666666668,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 19.166666666666668,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.19166666666666668,
+                "acc_b": 0.0,
+                "diff_pp": 19.166666666666668,
+                "a1_b0": 23,
+                "a0_b1": 0,
+                "p_raw": 2.3841857910156245e-07
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.19166666666666668,
+                "acc_b": 0.10833333333333334,
+                "diff_pp": 8.333333333333332,
+                "a1_b0": 22,
+                "a0_b1": 12,
+                "p_raw": 0.12144948495552009
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.19166666666666668,
+                "acc_b": 0.6416666666666667,
+                "diff_pp": -45.0,
+                "a1_b0": 4,
+                "a0_b1": 58,
+                "p_raw": 2.5917592724744627e-13
+              },
+              "samples": [
+                "gold=39 pred=39 | Starting from the subtotal: Maya has 191 notebooks.\n\nThen, 4 units are added: \\(191 + 4 = 195\\).\n\nFinally, this total is split equally into 5 groups, so one group has: \\(195 \\div 5",
+                "gold=253 pred=253 | The warehouse initially receives 288 notebooks and removes 26 damaged ones, leaving 262 notebooks. Then, 9 units are removed, resulting in 262 - 9 = 253 notebooks. \n\nFinal answer: ",
+                "gold=180 pred=7 | First, calculate Nora's earnings:\n- Monday: \\(8 \\times 4 = 32\\) points\n- Tuesday: \\(5 \\times 8 = 40\\) points\n- Total before bonus: \\(32 + 40 = 72\\) points\n- With bonus: \\(7"
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "valid_em": 0.16666666666666666,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 16.666666666666668,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.16666666666666666,
+                "acc_b": 0.0,
+                "diff_pp": 16.666666666666664,
+                "a1_b0": 20,
+                "a0_b1": 0,
+                "p_raw": 1.9073486328125e-06
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.16666666666666666,
+                "acc_b": 0.10833333333333334,
+                "diff_pp": 5.833333333333333,
+                "a1_b0": 17,
+                "a0_b1": 10,
+                "p_raw": 0.24778856337070632
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.16666666666666666,
+                "acc_b": 0.6416666666666667,
+                "diff_pp": -47.5,
+                "a1_b0": 5,
+                "a0_b1": 62,
+                "p_raw": 1.419533978211348e-13
+              },
+              "samples": [
+                "gold=39 pred=191 | The note already calculates that Maya has 191 notebooks after packing, giving away, and adding more packs. The next step is to adjust for losing 10% of her notebooks and then buyin",
+                "gold=253 pred=9 | Let's follow the steps provided in the note:\n\n1. Calculate the total number of notebooks received:\n   - From 9 crates of 28 notebooks: \\(9 \\times 28 = 252\\)\n   - From 4 crates of 9",
+                "gold=180 pred=29 | First, calculate Nora's total points before any adjustments:\n\\[ 8 \\times 4 + 5 \\times 5 + 17 = 32 + 25 + 17 = 74 \\]\n\nSubtract the points spent on supplies:\n\\[ 74 - 29 ="
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "valid_em": 0.1,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 10.0,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.1,
+                "acc_b": 0.0,
+                "diff_pp": 10.0,
+                "a1_b0": 12,
+                "a0_b1": 0,
+                "p_raw": 0.0004882812500000003
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.1,
+                "acc_b": 0.10833333333333334,
+                "diff_pp": -0.8333333333333334,
+                "a1_b0": 10,
+                "a0_b1": 11,
+                "p_raw": 1.0
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.1,
+                "acc_b": 0.6416666666666667,
+                "diff_pp": -54.166666666666664,
+                "a1_b0": 2,
+                "a0_b1": 67,
+                "p_raw": 8.185726402265847e-18
+              },
+              "samples": [
+                "gold=39 pred=3 | Let's summarize the steps:\n\n1. Maya packs 10 boxes with 14 notebooks each: \\(10 \\times 14 = 140\\) notebooks.\n2. She gives away 15 notebooks: \\(140 - 15 = 125\\) notebooks.\n3",
+                "gold=253 pred=2 | Step 1: Calculate the total number of notebooks:\n\\[ 9 \\times 28 + 4 \\times 9 = 252 + 36 = 288 \\]\n\nStep 2: Remove 2 damaged notebooks from every crate:\n\\[ 288 - (2 \\",
+                "gold=180 pred=60 | First, calculate Nora's total earnings before the multiplication:\n\n\\[ 32 \\text{ points} + 40 \\text{ points} + 17 \\text{ points} - 29 \\text{ points} = 60 \\text{ points} \\]\n\nThen, mu"
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "valid_em": 0.16666666666666666,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 16.666666666666668,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.16666666666666666,
+                "acc_b": 0.0,
+                "diff_pp": 16.666666666666664,
+                "a1_b0": 20,
+                "a0_b1": 0,
+                "p_raw": 1.9073486328125e-06
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.16666666666666666,
+                "acc_b": 0.10833333333333334,
+                "diff_pp": 5.833333333333333,
+                "a1_b0": 18,
+                "a0_b1": 11,
+                "p_raw": 0.2649308964610077
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.16666666666666666,
+                "acc_b": 0.6416666666666667,
+                "diff_pp": -47.5,
+                "a1_b0": 5,
+                "a0_b1": 62,
+                "p_raw": 1.419533978211348e-13
+              },
+              "samples": [
+                "gold=39 pred=4 | First, calculate the total number of notebooks after packing and giving away some:\n\n\\[ 10 \\times 14 - 15 + 6 \\times 11 = 140 - 15 + 66 = 191 \\]\n\nThen, add 4 units to the",
+                "gold=253 pred=4 | First, calculate the total number of notebooks received:\n\\[ 9 \\times 28 + 4 \\times 9 = 252 + 36 = 288 \\]\n\nNext, calculate the total number of damaged notebooks removed:\n\\[ 2 \\times",
+                "gold=180 pred=17 | First, calculate Nora's earnings:\n- Monday: \\(8 \\times 4 = 32\\) points\n- Tuesday: \\(5 \\times 5 = 25\\) points\n- Bonus: \\(17\\) points\n\nTotal before spending: \\(32 + 25 + 17 ="
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "valid_em": 0.175,
+              "wrong_em": 0.016666666666666666,
+              "causal_lift_pp": 15.833333333333334,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.175,
+                "acc_b": 0.016666666666666666,
+                "diff_pp": 15.833333333333332,
+                "a1_b0": 21,
+                "a0_b1": 2,
+                "p_raw": 6.604194641113306e-05
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.175,
+                "acc_b": 0.10833333333333334,
+                "diff_pp": 6.666666666666667,
+                "a1_b0": 17,
+                "a0_b1": 9,
+                "p_raw": 0.16863754391670369
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.175,
+                "acc_b": 0.6416666666666667,
+                "diff_pp": -46.666666666666664,
+                "a1_b0": 5,
+                "a0_b1": 61,
+                "p_raw": 2.630713572329733e-13
+              },
+              "samples": [
+                "gold=39 pred=4 | After calculating the total number of notebooks Maya has, we have 131 notebooks. Then, 4 units are added and split equally into 5 groups. Since the 4 units are not specified as not",
+                "gold=253 pred=2 | Step 1: Calculate the total number of notebooks:\n\\[ 9 \\times 28 + 4 \\times 9 = 252 + 36 = 288 \\]\n\nStep 2: Remove 2 damaged notebooks from every crate:\n\\[ 288 - (2 \\",
+                "gold=180 pred=180 | Final answer: 180"
+              ]
+            }
+          },
+          "contrasts": {
+            "qwen15b_rl_vs_zs": {
+              "n": 120,
+              "acc_a": 0.16666666666666666,
+              "acc_b": 0.2916666666666667,
+              "diff_pp": -12.5,
+              "a1_b0": 12,
+              "a0_b1": 27,
+              "p_raw": 0.02370270247047309
+            },
+            "smollm17b_rl_vs_zs": {
+              "n": 120,
+              "acc_a": 0.175,
+              "acc_b": 0.1,
+              "diff_pp": 7.5,
+              "a1_b0": 15,
+              "a0_b1": 6,
+              "p_raw": 0.07835388183593742
+            },
+            "qwen15b_rl_vs_sft_clean": {
+              "n": 120,
+              "acc_a": 0.16666666666666666,
+              "acc_b": 0.19166666666666668,
+              "diff_pp": -2.5,
+              "a1_b0": 14,
+              "a0_b1": 17,
+              "p_raw": 0.7201001318171586
+            },
+            "smollm17b_rl_vs_sft_clean": {
+              "n": 120,
+              "acc_a": 0.175,
+              "acc_b": 0.16666666666666666,
+              "diff_pp": 0.8333333333333334,
+              "a1_b0": 12,
+              "a0_b1": 11,
+              "p_raw": 1.0
+            }
+          }
+        },
+        "svamp": {
+          "n_items": 120,
+          "direct16_em": 0.6916666666666667,
+          "cot96_em": 0.85,
+          "eq_flops_max_new": 132,
+          "eq_flops_em": 0.85,
+          "samples_direct16": [
+            "gold=27 pred=27 | Final answer: 27",
+            "gold=4 pred=4 | Final answer: 4",
+            "gold=16 pred=48 | Final answer: 48"
+          ],
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "direct16_unmasked_em": 0.9,
+              "direct16_masked_em": 0.825,
+              "cot96_unmasked_em": 0.9,
+              "cot96_masked_em": 0.8833333333333333,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.9,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": 20.833333333333336,
+                "a1_b0": 27,
+                "a0_b1": 2,
+                "p_raw": 1.6242265701293704e-06
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.825,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": 13.333333333333334,
+                "a1_b0": 20,
+                "a0_b1": 4,
+                "p_raw": 0.0015438795089721701
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.9,
+                "acc_b": 0.85,
+                "diff_pp": 5.0,
+                "a1_b0": 11,
+                "a0_b1": 5,
+                "p_raw": 0.21011352539062483
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.9,
+                "acc_b": 0.85,
+                "diff_pp": 5.0,
+                "a1_b0": 11,
+                "a0_b1": 5,
+                "p_raw": 0.21011352539062483
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8833333333333333,
+                "acc_b": 0.85,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 10,
+                "a0_b1": 6,
+                "p_raw": 0.4544982910156245
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=0 | Final answer: 0"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | The difference in the number of bird families that flew to Africa and Asia is calculated by subtracting 35 from 62, which equals 27. Final answer: 27.",
+                "gold=4 pred=4 | Let's break it down: Paige originally had 19 fish, now she has 15. So, 19 - 15 = 4 fish disappeared.\nFinal answer: 4",
+                "gold=16 pred=0 | It seems there's a logical inconsistency in the scenario provided. Given the weights, Marco's strawberries alone now weigh 36 pounds, which is already more than the initial 22 poun"
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.7916666666666666,
+              "direct16_masked_em": 0.725,
+              "cot96_unmasked_em": 0.8166666666666667,
+              "cot96_masked_em": 0.8,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.7916666666666666,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": 10.0,
+                "a1_b0": 20,
+                "a0_b1": 8,
+                "p_raw": 0.03569813817739461
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.725,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 16,
+                "a0_b1": 12,
+                "p_raw": 0.5715881884098012
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8166666666666667,
+                "acc_b": 0.85,
+                "diff_pp": -3.3333333333333335,
+                "a1_b0": 6,
+                "a0_b1": 10,
+                "p_raw": 0.4544982910156245
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.8166666666666667,
+                "acc_b": 0.85,
+                "diff_pp": -3.3333333333333335,
+                "a1_b0": 6,
+                "a0_b1": 10,
+                "p_raw": 0.4544982910156245
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8,
+                "acc_b": 0.85,
+                "diff_pp": -5.0,
+                "a1_b0": 6,
+                "a0_b1": 12,
+                "p_raw": 0.23788452148437478
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=-16 | Final answer: -16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find out how many more bird families flew to Africa than to Asia, subtract the number of families that flew to Asia from the number that flew to Africa: 62 - 35 = 27. Final answ",
+                "gold=4 pred=4 | Paige originally had 19 fish, and now she has 15 left, so 19 - 15 = 4 fish disappeared.\nFinal answer: 4",
+                "gold=16 pred=0 | Marco's strawberries gained 14 pounds to reach 36 pounds, so his dad's strawberries must have weighed 14 - 30 = -16 pounds (which indicates an error in the scenario as weights can'"
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.8583333333333333,
+              "direct16_masked_em": 0.75,
+              "cot96_unmasked_em": 0.8333333333333334,
+              "cot96_masked_em": 0.8583333333333333,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8583333333333333,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": 16.666666666666664,
+                "a1_b0": 23,
+                "a0_b1": 3,
+                "p_raw": 8.797645568847704e-05
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.75,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": 5.833333333333333,
+                "a1_b0": 12,
+                "a0_b1": 5,
+                "p_raw": 0.14346313476562544
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8333333333333334,
+                "acc_b": 0.85,
+                "diff_pp": -1.6666666666666667,
+                "a1_b0": 10,
+                "a0_b1": 12,
+                "p_raw": 0.831811904907225
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.8333333333333334,
+                "acc_b": 0.85,
+                "diff_pp": -1.6666666666666667,
+                "a1_b0": 10,
+                "a0_b1": 12,
+                "p_raw": 0.831811904907225
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8583333333333333,
+                "acc_b": 0.85,
+                "diff_pp": 0.8333333333333334,
+                "a1_b0": 9,
+                "a0_b1": 8,
+                "p_raw": 1.0
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=44 | Final answer: 44"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find how many more bird families flew to Africa than to Asia, subtract the number that flew to Asia from the number that flew to Africa: 62 - 35 = 27. Final answer: 27.",
+                "gold=4 pred=4 | Paige started with 19 fish and now has 15 left, so 4 fish disappeared.\nFinal answer: 4",
+                "gold=16 pred=44 | Marco's strawberries gained 14 pounds, so his dad's strawberries must have gained the remaining 30 pounds. Therefore, his dad's strawberries now weigh 44 pounds. Final answer: 44"
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "direct16_unmasked_em": 0.6416666666666667,
+              "direct16_masked_em": 0.6416666666666667,
+              "cot96_unmasked_em": 0.7833333333333333,
+              "cot96_masked_em": 0.7833333333333333,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.6416666666666667,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": -5.0,
+                "a1_b0": 12,
+                "a0_b1": 18,
+                "p_raw": 0.3615946080535687
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.6416666666666667,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": -5.0,
+                "a1_b0": 11,
+                "a0_b1": 17,
+                "p_raw": 0.344928450882432
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.7833333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -6.666666666666667,
+                "a1_b0": 8,
+                "a0_b1": 16,
+                "p_raw": 0.15158963203430198
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.7833333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -6.666666666666667,
+                "a1_b0": 8,
+                "a0_b1": 16,
+                "p_raw": 0.15158963203430198
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.7833333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -6.666666666666667,
+                "a1_b0": 9,
+                "a0_b1": 17,
+                "p_raw": 0.16863754391670369
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=2 | Final answer: 2",
+                "gold=16 pred=6 | Final answer: 6"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | The note correctly calculates the difference between the number of bird families that flew to Africa and those that flew to Asia. Final answer: 27.",
+                "gold=4 pred=4 | Paige originally had 7 goldfish + 12 catfish = 19 fish. Now she has 15 left, so 19 - 15 = 4 fish disappeared. However, based on the initial calculation in the note, it seems there ",
+                "gold=16 pred=36 | From the note, we know Marco's dad's strawberries originally weighed 6 pounds, and then he found an additional 30 pounds. So, his dad's strawberries now weigh 6 + 30 = 36 pounds.\n\n"
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.575,
+              "direct16_masked_em": 0.525,
+              "cot96_unmasked_em": 0.75,
+              "cot96_masked_em": 0.7583333333333333,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.575,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": -11.666666666666666,
+                "a1_b0": 11,
+                "a0_b1": 25,
+                "p_raw": 0.02881671965587882
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.525,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": -16.666666666666664,
+                "a1_b0": 7,
+                "a0_b1": 27,
+                "p_raw": 0.0008213953115046023
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.75,
+                "acc_b": 0.85,
+                "diff_pp": -10.0,
+                "a1_b0": 10,
+                "a0_b1": 22,
+                "p_raw": 0.05010245973244285
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.75,
+                "acc_b": 0.85,
+                "diff_pp": -10.0,
+                "a1_b0": 10,
+                "a0_b1": 22,
+                "p_raw": 0.05010245973244285
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.7583333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -9.166666666666666,
+                "a1_b0": 10,
+                "a0_b1": 21,
+                "p_raw": 0.0707555459812282
+              },
+              "samples_d16": [
+                "gold=27 pred=56 | Final answer: 56",
+                "gold=4 pred=15 | Final answer: 15",
+                "gold=16 pred=16 | Final answer: 16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find out how many more bird families flew to Africa than to Asia, we subtract the number of families that flew to Asia from the number that flew to Africa: 62 - 35 = 27. \n\nFinal",
+                "gold=4 pred=4 | Paige originally had 19 fish, and now she has 15 left, so 19 - 15 = 4 fish disappeared.\nFinal answer: 4",
+                "gold=16 pred=16 | Initially, together they had 52 pounds of strawberries (22 + 30). Since Marco's strawberries now weigh 36 pounds, his dad's strawberries weigh 16 pounds. Final answer: 16."
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.625,
+              "direct16_masked_em": 0.5916666666666667,
+              "cot96_unmasked_em": 0.7333333333333333,
+              "cot96_masked_em": 0.6833333333333333,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.625,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": -6.666666666666667,
+                "a1_b0": 9,
+                "a0_b1": 17,
+                "p_raw": 0.16863754391670369
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.5916666666666667,
+                "acc_b": 0.6916666666666667,
+                "diff_pp": -10.0,
+                "a1_b0": 7,
+                "a0_b1": 19,
+                "p_raw": 0.02895927429199238
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.7333333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -11.666666666666666,
+                "a1_b0": 8,
+                "a0_b1": 22,
+                "p_raw": 0.016124801710248174
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.7333333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -11.666666666666666,
+                "a1_b0": 8,
+                "a0_b1": 22,
+                "p_raw": 0.016124801710248174
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.6833333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -16.666666666666664,
+                "a1_b0": 7,
+                "a0_b1": 27,
+                "p_raw": 0.0008213953115046023
+              },
+              "samples_d16": [
+                "gold=27 pred=29 | Final answer: 29",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=28 | Final answer: 28"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find out how many more bird families flew away to Africa than those that flew away to Asia, we subtract the number of bird families that flew to Asia from those that flew to Afr",
+                "gold=4 pred=4 | Paige originally had 7 + 12 = 19 fish. Now she has 15 left, so 19 - 15 = 4 fish disappeared. \n\nFinal answer: 4",
+                "gold=16 pred=14 | First, we determine the initial weight of Marco's strawberries, which was 6 pounds (since 36 - 30 = 6). Then, we calculate the initial total weight of their strawberries together, "
+              ]
+            }
+          }
+        },
+        "math500_int": {
+          "n_items": 100,
+          "direct16_em": 0.42,
+          "cot96_em": 0.55,
+          "eq_flops_max_new": 132,
+          "eq_flops_em": 0.58,
+          "samples_direct16": [
+            "gold=9 pred=9 | Final answer: 9",
+            "gold=42 pred=42 | Final answer: 42",
+            "gold=27 pred=27 | Final answer: 27"
+          ],
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "direct16_unmasked_em": 0.49,
+              "direct16_masked_em": 0.49,
+              "cot96_unmasked_em": 0.5,
+              "cot96_masked_em": 0.49,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.49,
+                "acc_b": 0.42,
+                "diff_pp": 7.000000000000001,
+                "a1_b0": 18,
+                "a0_b1": 11,
+                "p_raw": 0.2649308964610077
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.49,
+                "acc_b": 0.42,
+                "diff_pp": 7.000000000000001,
+                "a1_b0": 18,
+                "a0_b1": 11,
+                "p_raw": 0.2649308964610077
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.5,
+                "acc_b": 0.55,
+                "diff_pp": -5.0,
+                "a1_b0": 14,
+                "a0_b1": 19,
+                "p_raw": 0.4868502416647974
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.5,
+                "acc_b": 0.58,
+                "diff_pp": -8.0,
+                "a1_b0": 14,
+                "a0_b1": 22,
+                "p_raw": 0.24298495403490972
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.49,
+                "acc_b": 0.55,
+                "diff_pp": -6.0,
+                "a1_b0": 14,
+                "a0_b1": 20,
+                "p_raw": 0.39152830513194353
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=42 | Final answer: 42",
+                "gold=27 pred=216 | Final answer: 216"
+              ],
+              "samples_96": [
+                "gold=9 pred=1 | Continuing from the note, we divide 49 by 7, getting 7, and then 7 by 7, getting 1. The prime factorization of 196 is \\(2^2 \\times 7^2\\). To find the number of positive whole-numbe",
+                "gold=42 pred=42 | Each equilateral triangle has a side length of 7 inches, so the hexagon's perimeter is 42 inches. Final answer: 42",
+                "gold=27 pred=27 | The smallest positive perfect cube that can be written in the form \\(3n + 3\\) is 27, which is \\(3^3\\). Final answer: 27"
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.49,
+              "direct16_masked_em": 0.44,
+              "cot96_unmasked_em": 0.52,
+              "cot96_masked_em": 0.52,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.49,
+                "acc_b": 0.42,
+                "diff_pp": 7.000000000000001,
+                "a1_b0": 21,
+                "a0_b1": 14,
+                "p_raw": 0.3105046590790163
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.44,
+                "acc_b": 0.42,
+                "diff_pp": 2.0,
+                "a1_b0": 17,
+                "a0_b1": 15,
+                "p_raw": 0.8600500659085745
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.52,
+                "acc_b": 0.55,
+                "diff_pp": -3.0,
+                "a1_b0": 13,
+                "a0_b1": 16,
+                "p_raw": 0.7110711038112582
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.52,
+                "acc_b": 0.58,
+                "diff_pp": -6.0,
+                "a1_b0": 11,
+                "a0_b1": 17,
+                "p_raw": 0.344928450882432
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.52,
+                "acc_b": 0.55,
+                "diff_pp": -3.0,
+                "a1_b0": 13,
+                "a0_b1": 16,
+                "p_raw": 0.7110711038112582
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=21 | Final answer: 21",
+                "gold=27 pred=27 | Final answer: 27"
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | The number of divisors is calculated as (2+1)(2+1) = 9. \n\nFinal answer: 9",
+                "gold=42 pred=21 | Each triangle's side length is 3.5 inches, but the perimeter of the hexagon is simply 21 inches since it's made of six such triangles. Final answer: 21.",
+                "gold=27 pred=27 | The sum of three consecutive integers is always divisible by 3, and the smallest perfect cube divisible by 3 is 27. Final answer: 27."
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.48,
+              "direct16_masked_em": 0.48,
+              "cot96_unmasked_em": 0.49,
+              "cot96_masked_em": 0.5,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.48,
+                "acc_b": 0.42,
+                "diff_pp": 6.0,
+                "a1_b0": 19,
+                "a0_b1": 13,
+                "p_raw": 0.37708558747544646
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.48,
+                "acc_b": 0.42,
+                "diff_pp": 6.0,
+                "a1_b0": 18,
+                "a0_b1": 12,
+                "p_raw": 0.3615946080535687
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.49,
+                "acc_b": 0.55,
+                "diff_pp": -6.0,
+                "a1_b0": 14,
+                "a0_b1": 20,
+                "p_raw": 0.39152830513194353
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.49,
+                "acc_b": 0.58,
+                "diff_pp": -9.0,
+                "a1_b0": 12,
+                "a0_b1": 21,
+                "p_raw": 0.16275565745309034
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.5,
+                "acc_b": 0.55,
+                "diff_pp": -5.0,
+                "a1_b0": 16,
+                "a0_b1": 21,
+                "p_raw": 0.5113757815852316
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=126 | Final answer: 126",
+                "gold=27 pred=27 | Final answer: 27"
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | Given the prime factorization 2^2 * 7^2, we calculate the number of divisors using (2+1)(2+1) = 9.\nFinal answer: 9",
+                "gold=42 pred=126 | The perimeter of the hexagon is 6 times 21 inches, which equals 126 inches. Final answer: 126",
+                "gold=27 pred=27 | Continuing from the note, we have \\(n + 1 = 9m^3\\). The smallest positive integer \\(m\\) is 1, giving \\(n + 1 = 9\\), so \\(n = 8\\).\n\nFinal answer: 27"
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "direct16_unmasked_em": 0.39,
+              "direct16_masked_em": 0.38,
+              "cot96_unmasked_em": 0.36,
+              "cot96_masked_em": 0.35,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.39,
+                "acc_b": 0.42,
+                "diff_pp": -3.0,
+                "a1_b0": 12,
+                "a0_b1": 15,
+                "p_raw": 0.7011080384254506
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.38,
+                "acc_b": 0.42,
+                "diff_pp": -4.0,
+                "a1_b0": 11,
+                "a0_b1": 15,
+                "p_raw": 0.5571970939636279
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.36,
+                "acc_b": 0.55,
+                "diff_pp": -19.0,
+                "a1_b0": 10,
+                "a0_b1": 29,
+                "p_raw": 0.0033778479119064594
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.36,
+                "acc_b": 0.58,
+                "diff_pp": -22.0,
+                "a1_b0": 7,
+                "a0_b1": 29,
+                "p_raw": 0.00031255115754902504
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.35,
+                "acc_b": 0.55,
+                "diff_pp": -20.0,
+                "a1_b0": 8,
+                "a0_b1": 28,
+                "p_raw": 0.0011932429624721512
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=42 | Final answer: 42",
+                "gold=27 pred=216 | Final answer: 216"
+              ],
+              "samples_96": [
+                "gold=9 pred=4 | From the prime factorization \\(196 = 2^2 \\times 7^2\\), we can see there are 3 choices for the exponent of 2 (0, 1, or 2) and 3 choices for the exponent of 7 (0, 1, or 2). Multiplyi",
+                "gold=42 pred=42 | Since each side of the equilateral triangle is \\( \\frac{21}{3} = 7 \\) inches, and the hexagon has six such sides, its perimeter is \\( 6 \\times 7 = 42 \\) inches. Final answer: 42.",
+                "gold=27 pred=27 | We need to check if any of these cubes can be expressed as the sum of three consecutive integers. The sum of three consecutive integers \\(n-1\\), \\(n\\), and \\(n+1\\) is \\(3n\\), which"
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.29,
+              "direct16_masked_em": 0.26,
+              "cot96_unmasked_em": 0.32,
+              "cot96_masked_em": 0.35,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.29,
+                "acc_b": 0.42,
+                "diff_pp": -13.0,
+                "a1_b0": 10,
+                "a0_b1": 23,
+                "p_raw": 0.03508203336969019
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.26,
+                "acc_b": 0.42,
+                "diff_pp": -16.0,
+                "a1_b0": 9,
+                "a0_b1": 25,
+                "p_raw": 0.009041185490787071
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.32,
+                "acc_b": 0.55,
+                "diff_pp": -23.0,
+                "a1_b0": 2,
+                "a0_b1": 25,
+                "p_raw": 5.647540092468303e-06
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.32,
+                "acc_b": 0.58,
+                "diff_pp": -26.0,
+                "a1_b0": 2,
+                "a0_b1": 28,
+                "p_raw": 8.679926395416414e-07
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.35,
+                "acc_b": 0.55,
+                "diff_pp": -20.0,
+                "a1_b0": 5,
+                "a0_b1": 25,
+                "p_raw": 0.0003249142318964033
+              },
+              "samples_d16": [
+                "gold=9 pred=4 | Final answer: 4",
+                "gold=42 pred=126 | Final answer: 126",
+                "gold=27 pred=1 | Final answer: 1"
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | Given that 196 = \\(2^2 \\times 7^2\\), the number of positive whole-number divisors is \\((2+1)(2+1) = 9/3 = 4\\). However, the correct calculation is \\((2+1)(2+1) = 3 \\times 3 = 9\\).\n",
+                "gold=42 pred=126 | The perimeter of the hexagon is 21 inches per triangle times 6 triangles. Final answer: 126.",
+                "gold=27 pred=1 | The smallest positive perfect cube that can be written as the sum of three consecutive integers is 1. Final answer: 1"
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.36,
+              "direct16_masked_em": 0.35,
+              "cot96_unmasked_em": 0.38,
+              "cot96_masked_em": 0.38,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.36,
+                "acc_b": 0.42,
+                "diff_pp": -6.0,
+                "a1_b0": 13,
+                "a0_b1": 19,
+                "p_raw": 0.37708558747544646
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.35,
+                "acc_b": 0.42,
+                "diff_pp": -7.000000000000001,
+                "a1_b0": 12,
+                "a0_b1": 19,
+                "p_raw": 0.2810415150597681
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.38,
+                "acc_b": 0.55,
+                "diff_pp": -17.0,
+                "a1_b0": 8,
+                "a0_b1": 25,
+                "p_raw": 0.004551384132355456
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.38,
+                "acc_b": 0.58,
+                "diff_pp": -20.0,
+                "a1_b0": 7,
+                "a0_b1": 27,
+                "p_raw": 0.0008213953115046023
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.38,
+                "acc_b": 0.55,
+                "diff_pp": -17.0,
+                "a1_b0": 9,
+                "a0_b1": 26,
+                "p_raw": 0.005988120567053552
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=126 | Final answer: 126",
+                "gold=27 pred=2700 | Final answer: 2700"
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | From the prime factorization \\(196 = 2^2 \\times 7^2\\), we can determine the number of divisors by adding 1 to each of the exponents and then multiplying: \\((2+1)(2+1) = 3 \\times 3 ",
+                "gold=42 pred=126 | The perimeter of the hexagon is 21 inches multiplied by 6. Final answer: 126",
+                "gold=27 pred=2700 | The smallest positive perfect cube that can be written as the sum of three consecutive integers is 2700. \n\nFinal answer: 2700"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "phi4_14b": {
+      "model_id": "microsoft/phi-4",
+      "n_params": 14659507200,
+      "benchmarks": {
+        "twostage": {
+          "n_items": 120,
+          "direct16_em": 0.025,
+          "no_note64_em": 0.1,
+          "eq_flops_max_new": 83,
+          "eq_flops_em": 0.6666666666666666,
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "valid_em": 0.48333333333333334,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 48.333333333333336,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.48333333333333334,
+                "acc_b": 0.0,
+                "diff_pp": 48.333333333333336,
+                "a1_b0": 58,
+                "a0_b1": 0,
+                "p_raw": 6.9388939039072176e-18
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.48333333333333334,
+                "acc_b": 0.1,
+                "diff_pp": 38.333333333333336,
+                "a1_b0": 49,
+                "a0_b1": 3,
+                "p_raw": 1.042677055806969e-11
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.48333333333333334,
+                "acc_b": 0.6666666666666666,
+                "diff_pp": -18.333333333333332,
+                "a1_b0": 9,
+                "a0_b1": 31,
+                "p_raw": 0.0006795482549932701
+              },
+              "samples": [
+                "gold=39 pred=39 | Starting from the Stage-1 subtotal, Maya has 191 notebooks. \n\n1. Add 4 units: \\(191 + 4 = 195\\).\n2. Split the total into 5 identical groups: \\(195 \\div 5 = 39\\).\n\nFinal answer: 39",
+                "gold=253 pred=253 | Starting with the total number of notebooks remaining after removing the damaged ones, which is 262 notebooks, we need to perform the final adjustment by removing 9 units from this",
+                "gold=180 pred=120 | To perform the final adjustment step, we start with the subtotal from the note, which is 40 points. We then multiply this total by 3:\n\n\\[ 40 \\times 3 = 120 \\]\n\nFinal answer: 120"
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "valid_em": 0.49166666666666664,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 49.166666666666664,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.49166666666666664,
+                "acc_b": 0.0,
+                "diff_pp": 49.166666666666664,
+                "a1_b0": 59,
+                "a0_b1": 0,
+                "p_raw": 3.469446951953627e-18
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.49166666666666664,
+                "acc_b": 0.1,
+                "diff_pp": 39.166666666666664,
+                "a1_b0": 47,
+                "a0_b1": 0,
+                "p_raw": 1.421085471520197e-14
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.49166666666666664,
+                "acc_b": 0.6666666666666666,
+                "diff_pp": -17.5,
+                "a1_b0": 13,
+                "a0_b1": 34,
+                "p_raw": 0.0030876764615185895
+              },
+              "samples": [
+                "gold=39 pred=39 | Starting from the Stage-1 subtotal of 191 notebooks:\n\n1. Add 4 units: \\(191 + 4 = 195\\).\n2. Split the total into 5 identical groups: \\(195 \\div 5 = 39\\).\n\nFinal answer: 39.",
+                "gold=253 pred=253 | To perform the final adjustment step, we start with the total number of notebooks remaining after removing the damaged ones, which is 262 notebooks. Then, we remove 9 additional un",
+                "gold=180 pred=2 | To find the final integer value, let's follow the steps:\n\n1. **Calculate Monday's earnings:**\n   \\[\n   8 \\text{ points/hour} \\times 4 \\text{ hours} = 32 \\text{ points}\n   \\]\n\n2. **"
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "valid_em": 0.575,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 57.5,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.575,
+                "acc_b": 0.0,
+                "diff_pp": 57.49999999999999,
+                "a1_b0": 69,
+                "a0_b1": 0,
+                "p_raw": 3.3881317890171987e-21
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.575,
+                "acc_b": 0.1,
+                "diff_pp": 47.5,
+                "a1_b0": 57,
+                "a0_b1": 0,
+                "p_raw": 1.387778780781446e-17
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.575,
+                "acc_b": 0.6666666666666666,
+                "diff_pp": -9.166666666666666,
+                "a1_b0": 17,
+                "a0_b1": 28,
+                "p_raw": 0.1351564508456715
+              },
+              "samples": [
+                "gold=39 pred=2 | From the note, we have the subtotal of notebooks as 191 after Maya packs, gives away, and adds more notebooks. \n\nNow, we perform the final adjustment step:\n\n1. Add 4 units to the s",
+                "gold=253 pred=2 | To find the final integer value, we need to perform the final adjustment step based on the information provided.\n\n1. **Calculate the total number of usable notebooks after removing",
+                "gold=180 pred=135 | To perform the final adjustment step, we start with the subtotal from the note, which is 45 points. We then multiply this total by 3:\n\n\\[ 45 \\times 3 = 135 \\]\n\nFinal answer: 135"
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "valid_em": 0.25833333333333336,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 25.833333333333332,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.25833333333333336,
+                "acc_b": 0.0,
+                "diff_pp": 25.833333333333336,
+                "a1_b0": 31,
+                "a0_b1": 0,
+                "p_raw": 9.313225746154776e-10
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.25833333333333336,
+                "acc_b": 0.1,
+                "diff_pp": 15.833333333333332,
+                "a1_b0": 22,
+                "a0_b1": 3,
+                "p_raw": 0.00015652179718017592
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.25833333333333336,
+                "acc_b": 0.6666666666666666,
+                "diff_pp": -40.833333333333336,
+                "a1_b0": 6,
+                "a0_b1": 55,
+                "p_raw": 5.380614009897706e-11
+              },
+              "samples": [
+                "gold=39 pred=66 | To find the final integer value, we start with the subtotal from the previous steps:\n\n1. Total notebooks after packing, giving away, and adding more:\n   \\[\n   140 \\text{ (packed)} ",
+                "gold=253 pred=225 | To perform the final adjustment step:\n\n1. Start with the subtotal of 234 notebooks after removing the damaged ones.\n2. Remove 9 additional units from the total.\n\nCalculation:\n\\[ 23",
+                "gold=180 pred=354 | To find the final integer value, we start with the total earnings calculated in the note:\n\n1. Total earnings before adjustment: 118 points\n\nNext, we perform the final adjustment st"
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "valid_em": 0.425,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 42.5,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.425,
+                "acc_b": 0.0,
+                "diff_pp": 42.5,
+                "a1_b0": 51,
+                "a0_b1": 0,
+                "p_raw": 8.881784197001292e-16
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.425,
+                "acc_b": 0.1,
+                "diff_pp": 32.5,
+                "a1_b0": 44,
+                "a0_b1": 5,
+                "p_raw": 7.597158457883842e-09
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.425,
+                "acc_b": 0.6666666666666666,
+                "diff_pp": -24.166666666666668,
+                "a1_b0": 15,
+                "a0_b1": 44,
+                "p_raw": 0.00020372185740785484
+              },
+              "samples": [
+                "gold=39 pred=39 | Starting from the Stage-1 subtotal of 191 notebooks:\n\n1. Add 4 units:  \n   \\(191 + 4 = 195\\)\n\n2. Split the total into 5 identical groups:  \n   \\(195 \\div 5 = 39\\)\n\nFinal answer: 39",
+                "gold=253 pred=3 | To perform the final adjustment step, we start with the total number of notebooks after removing the damaged ones:\n\n1. Total notebooks received: 288\n2. Total crates received: 9 cra",
+                "gold=180 pred=135 | To perform the final adjustment step, we start with the subtotal from the note, which is 45 points. We then multiply this total by 3:\n\n\\[ 45 \\times 3 = 135 \\]\n\nFinal answer: 135"
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "valid_em": 0.2833333333333333,
+              "wrong_em": 0.0,
+              "causal_lift_pp": 28.333333333333332,
+              "mcnemar_valid_vs_wrong": {
+                "n": 120,
+                "acc_a": 0.2833333333333333,
+                "acc_b": 0.0,
+                "diff_pp": 28.333333333333332,
+                "a1_b0": 34,
+                "a0_b1": 0,
+                "p_raw": 1.164153218269349e-10
+              },
+              "mcnemar_valid_vs_no_note64": {
+                "n": 120,
+                "acc_a": 0.2833333333333333,
+                "acc_b": 0.1,
+                "diff_pp": 18.333333333333332,
+                "a1_b0": 28,
+                "a0_b1": 6,
+                "p_raw": 0.00019512558355927668
+              },
+              "mcnemar_valid_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.2833333333333333,
+                "acc_b": 0.6666666666666666,
+                "diff_pp": -38.333333333333336,
+                "a1_b0": 8,
+                "a0_b1": 54,
+                "p_raw": 1.7093261862368174e-09
+              },
+              "samples": [
+                "gold=39 pred=2 | To solve this problem, we will start from the final total of notebooks Maya has, which is 131, and perform the additional steps as described.\n\n1. **Add 4 units to the total:**\n   \\",
+                "gold=253 pred=199 | To perform the final adjustment step, we start with the subtotal of 208 notebooks after removing the damaged ones. Then, we remove 9 additional units from this total:\n\n\\[ 208 \\text",
+                "gold=180 pred=180 | To perform the final adjustment step, we start with the total points remaining after spending on supplies, which is 60 points. We then multiply this total by 3:\n\n\\[ 60 \\text{ point"
+              ]
+            }
+          },
+          "contrasts": {
+            "qwen15b_rl_vs_zs": {
+              "n": 120,
+              "acc_a": 0.575,
+              "acc_b": 0.48333333333333334,
+              "diff_pp": 9.166666666666666,
+              "a1_b0": 26,
+              "a0_b1": 15,
+              "p_raw": 0.11727520595741088
+            },
+            "smollm17b_rl_vs_zs": {
+              "n": 120,
+              "acc_a": 0.2833333333333333,
+              "acc_b": 0.25833333333333336,
+              "diff_pp": 2.5,
+              "a1_b0": 19,
+              "a0_b1": 16,
+              "p_raw": 0.7358788008568833
+            },
+            "qwen15b_rl_vs_sft_clean": {
+              "n": 120,
+              "acc_a": 0.575,
+              "acc_b": 0.49166666666666664,
+              "diff_pp": 8.333333333333332,
+              "a1_b0": 25,
+              "a0_b1": 15,
+              "p_raw": 0.15385994416282917
+            },
+            "smollm17b_rl_vs_sft_clean": {
+              "n": 120,
+              "acc_a": 0.2833333333333333,
+              "acc_b": 0.425,
+              "diff_pp": -14.166666666666666,
+              "a1_b0": 8,
+              "a0_b1": 25,
+              "p_raw": 0.004551384132355456
+            }
+          }
+        },
+        "svamp": {
+          "n_items": 120,
+          "direct16_em": 0.85,
+          "cot96_em": 0.95,
+          "eq_flops_max_new": 115,
+          "eq_flops_em": 0.95,
+          "samples_direct16": [
+            "gold=27 pred=27 | Final answer: 27",
+            "gold=4 pred=4 | Final answer: 4",
+            "gold=16 pred=16 | Final answer: 16"
+          ],
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "direct16_unmasked_em": 0.8916666666666667,
+              "direct16_masked_em": 0.9,
+              "cot96_unmasked_em": 0.775,
+              "cot96_masked_em": 0.8333333333333334,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8916666666666667,
+                "acc_b": 0.85,
+                "diff_pp": 4.166666666666666,
+                "a1_b0": 11,
+                "a0_b1": 6,
+                "p_raw": 0.33230590820312533
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.9,
+                "acc_b": 0.85,
+                "diff_pp": 5.0,
+                "a1_b0": 13,
+                "a0_b1": 7,
+                "p_raw": 0.2631759643554687
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.775,
+                "acc_b": 0.95,
+                "diff_pp": -17.5,
+                "a1_b0": 1,
+                "a0_b1": 22,
+                "p_raw": 5.722045898437537e-06
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.775,
+                "acc_b": 0.95,
+                "diff_pp": -17.5,
+                "a1_b0": 1,
+                "a0_b1": 22,
+                "p_raw": 5.722045898437537e-06
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8333333333333334,
+                "acc_b": 0.95,
+                "diff_pp": -11.666666666666666,
+                "a1_b0": 1,
+                "a0_b1": 15,
+                "p_raw": 0.0005187988281250003
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=16 | Final answer: 16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find out how many more bird families flew away to Africa than to Asia, subtract the number of families that flew to Asia from those that flew to Africa: 62 - 35 = 27. \n\nFinal an",
+                "gold=4 pred=4 | To determine how many fishes disappeared, we start with the total number of fishes Paige originally had, which is 7 goldfish + 12 catfish = 19 fishes. After the stray cats ate some",
+                "gold=16 pred=16 | To find the weight of Marco's dad's strawberries, we first calculate the total weight of all the strawberries collected: 22 pounds initially plus 30 pounds found later, totaling 52"
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.8416666666666667,
+              "direct16_masked_em": 0.8166666666666667,
+              "cot96_unmasked_em": 0.9,
+              "cot96_masked_em": 0.9,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8416666666666667,
+                "acc_b": 0.85,
+                "diff_pp": -0.8333333333333334,
+                "a1_b0": 8,
+                "a0_b1": 9,
+                "p_raw": 1.0
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8166666666666667,
+                "acc_b": 0.85,
+                "diff_pp": -3.3333333333333335,
+                "a1_b0": 7,
+                "a0_b1": 11,
+                "p_raw": 0.48068237304687433
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.9,
+                "acc_b": 0.95,
+                "diff_pp": -5.0,
+                "a1_b0": 3,
+                "a0_b1": 9,
+                "p_raw": 0.14599609375000014
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.9,
+                "acc_b": 0.95,
+                "diff_pp": -5.0,
+                "a1_b0": 3,
+                "a0_b1": 9,
+                "p_raw": 0.14599609375000014
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.9,
+                "acc_b": 0.95,
+                "diff_pp": -5.0,
+                "a1_b0": 3,
+                "a0_b1": 9,
+                "p_raw": 0.14599609375000014
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=16 | Final answer: 16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find how many more bird families flew away to Africa than to Asia, subtract the number of families that flew to Asia from those that flew to Africa: \\(62 - 35 = 27\\). \n\nFinal an",
+                "gold=4 pred=4 | Paige initially had 7 + 12 = 19 fishes. After some disappeared, she has 15 left. Therefore, 19 - 15 = 4 fishes disappeared. Final answer: 4.",
+                "gold=16 pred=30 | Marco's strawberries initially weighed \\(36 - 14 = 22\\) pounds. Together, they initially collected 22 pounds, so his dad's strawberries initially weighed \\(22 - 22 = 0\\) pounds. Af"
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.8833333333333333,
+              "direct16_masked_em": 0.875,
+              "cot96_unmasked_em": 0.7416666666666667,
+              "cot96_masked_em": 0.8083333333333333,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8833333333333333,
+                "acc_b": 0.85,
+                "diff_pp": 3.3333333333333335,
+                "a1_b0": 8,
+                "a0_b1": 4,
+                "p_raw": 0.3876953125000003
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.875,
+                "acc_b": 0.85,
+                "diff_pp": 2.5,
+                "a1_b0": 9,
+                "a0_b1": 6,
+                "p_raw": 0.6072387695312497
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.7416666666666667,
+                "acc_b": 0.95,
+                "diff_pp": -20.833333333333336,
+                "a1_b0": 3,
+                "a0_b1": 28,
+                "p_raw": 4.649162292480491e-06
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.7416666666666667,
+                "acc_b": 0.95,
+                "diff_pp": -20.833333333333336,
+                "a1_b0": 3,
+                "a0_b1": 28,
+                "p_raw": 4.649162292480491e-06
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8083333333333333,
+                "acc_b": 0.95,
+                "diff_pp": -14.166666666666666,
+                "a1_b0": 2,
+                "a0_b1": 19,
+                "p_raw": 0.00022125244140624976
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4",
+                "gold=16 pred=44 | Final answer: 44"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find how many more bird families flew away to Africa than to Asia, subtract the number of families that flew to Asia from those that flew to Africa: 62 - 35 = 27. \n\nFinal answer",
+                "gold=4 pred=4 | Paige started with 19 fish (7 goldfish + 12 catfish) and now has 15 left. The number of fish that disappeared is calculated by subtracting the number of fish left from the initial ",
+                "gold=16 pred=52 | Initially, Marco and his dad collected 22 pounds of strawberries together. Marco's strawberries increased to 36 pounds, meaning they gained 14 pounds. Therefore, his dad's initial "
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "direct16_unmasked_em": 0.8,
+              "direct16_masked_em": 0.8083333333333333,
+              "cot96_unmasked_em": 0.8416666666666667,
+              "cot96_masked_em": 0.8333333333333334,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8,
+                "acc_b": 0.85,
+                "diff_pp": -5.0,
+                "a1_b0": 6,
+                "a0_b1": 12,
+                "p_raw": 0.23788452148437478
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8083333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -4.166666666666666,
+                "a1_b0": 6,
+                "a0_b1": 11,
+                "p_raw": 0.33230590820312533
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8416666666666667,
+                "acc_b": 0.95,
+                "diff_pp": -10.833333333333334,
+                "a1_b0": 1,
+                "a0_b1": 14,
+                "p_raw": 0.0009765624999999976
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.8416666666666667,
+                "acc_b": 0.95,
+                "diff_pp": -10.833333333333334,
+                "a1_b0": 1,
+                "a0_b1": 14,
+                "p_raw": 0.0009765624999999976
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8333333333333334,
+                "acc_b": 0.95,
+                "diff_pp": -11.666666666666666,
+                "a1_b0": 1,
+                "a0_b1": 15,
+                "p_raw": 0.0005187988281250003
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=1 | Final answer: 4\n\nFor the picnic question: Final answer: 1",
+                "gold=16 pred=16 | Final answer: 16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find how many more bird families flew away to Africa than to Asia, subtract the number of families that flew to Asia from those that flew to Africa: 62 - 35 = 27. \n\nFinal answer",
+                "gold=4 pred=4 | To find out how many fish disappeared, we first calculate the total number of fish Paige raised: 7 goldfish + 12 catfish = 19 fish. She now has 15 fish left. Therefore, the number ",
+                "gold=16 pred=30 | To find out how much Marco's dad's strawberries weighed now, we start by determining the initial weight of Marco's strawberries. Initially, Marco's strawberries weighed 6 pounds (s"
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.6583333333333333,
+              "direct16_masked_em": 0.7,
+              "cot96_unmasked_em": 0.8666666666666667,
+              "cot96_masked_em": 0.8416666666666667,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.6583333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -19.166666666666668,
+                "a1_b0": 1,
+                "a0_b1": 24,
+                "p_raw": 1.5497207641601533e-06
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.7,
+                "acc_b": 0.85,
+                "diff_pp": -15.0,
+                "a1_b0": 2,
+                "a0_b1": 20,
+                "p_raw": 0.00012111663818359326
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8666666666666667,
+                "acc_b": 0.95,
+                "diff_pp": -8.333333333333332,
+                "a1_b0": 2,
+                "a0_b1": 12,
+                "p_raw": 0.012939453125000049
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.8666666666666667,
+                "acc_b": 0.95,
+                "diff_pp": -8.333333333333332,
+                "a1_b0": 2,
+                "a0_b1": 12,
+                "p_raw": 0.012939453125000049
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8416666666666667,
+                "acc_b": 0.95,
+                "diff_pp": -10.833333333333334,
+                "a1_b0": 2,
+                "a0_b1": 15,
+                "p_raw": 0.002349853515625008
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=15 | Final answer: 15",
+                "gold=16 pred=16 | Final answer: 16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find how many more bird families flew away to Africa than to Asia, subtract the number of families that flew to Asia from those that flew to Africa: \\(62 - 35 = 27\\).\n\nFinal ans",
+                "gold=4 pred=4 | Paige initially raised a total of \\(7 + 12 = 19\\) fishes. She now has 15 fishes left, so the number of fishes that disappeared is \\(19 - 15 = 4\\). \n\nFinal answer: 4",
+                "gold=16 pred=16 | Marco and his dad initially collected 22 pounds of strawberries together. On the way back, they found an additional 30 pounds, making the total 52 pounds. Marco's strawberries weig"
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.8083333333333333,
+              "direct16_masked_em": 0.7916666666666666,
+              "cot96_unmasked_em": 0.8583333333333333,
+              "cot96_masked_em": 0.8333333333333334,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.8083333333333333,
+                "acc_b": 0.85,
+                "diff_pp": -4.166666666666666,
+                "a1_b0": 5,
+                "a0_b1": 10,
+                "p_raw": 0.3017578124999999
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 120,
+                "acc_a": 0.7916666666666666,
+                "acc_b": 0.85,
+                "diff_pp": -5.833333333333333,
+                "a1_b0": 5,
+                "a0_b1": 12,
+                "p_raw": 0.14346313476562544
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8583333333333333,
+                "acc_b": 0.95,
+                "diff_pp": -9.166666666666666,
+                "a1_b0": 2,
+                "a0_b1": 13,
+                "p_raw": 0.007385253906250004
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 120,
+                "acc_a": 0.8583333333333333,
+                "acc_b": 0.95,
+                "diff_pp": -9.166666666666666,
+                "a1_b0": 2,
+                "a0_b1": 13,
+                "p_raw": 0.007385253906250004
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 120,
+                "acc_a": 0.8333333333333334,
+                "acc_b": 0.95,
+                "diff_pp": -11.666666666666666,
+                "a1_b0": 2,
+                "a0_b1": 16,
+                "p_raw": 0.0013122558593749998
+              },
+              "samples_d16": [
+                "gold=27 pred=27 | Final answer: 27",
+                "gold=4 pred=4 | Final answer: 4\n\nFor the second question: A group of 15",
+                "gold=16 pred=16 | Final answer: 16"
+              ],
+              "samples_96": [
+                "gold=27 pred=27 | To find out how many more bird families flew away to Africa than those that flew away to Asia, subtract the number of bird families that flew to Asia from those that flew to Africa",
+                "gold=4 pred=4 | Paige initially raised a total of 7 goldfish + 12 catfish = 19 fish. She now has 15 fish left. The number of fish that disappeared is 19 - 15 = 4. \n\nFinal answer: 4.",
+                "gold=16 pred=16 | To find out how much Marco's strawberries weighed before he found the additional 30 pounds, we need to subtract the 30 pounds from his current total of 36 pounds:\n\n36 - 30 = 6 poun"
+              ]
+            }
+          }
+        },
+        "math500_int": {
+          "n_items": 100,
+          "direct16_em": 0.32,
+          "cot96_em": 0.44,
+          "eq_flops_max_new": 115,
+          "eq_flops_em": 0.55,
+          "samples_direct16": [
+            "gold=9 pred=9 | Final answer: 9",
+            "gold=42 pred=42 | Final answer: 42",
+            "gold=27 pred=27 | Final answer: 27"
+          ],
+          "writers": {
+            "qwen15b__zs_untrained": {
+              "direct16_unmasked_em": 0.5,
+              "direct16_masked_em": 0.45,
+              "cot96_unmasked_em": 0.36,
+              "cot96_masked_em": 0.33,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.5,
+                "acc_b": 0.32,
+                "diff_pp": 18.0,
+                "a1_b0": 24,
+                "a0_b1": 6,
+                "p_raw": 0.001430906355381023
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.45,
+                "acc_b": 0.32,
+                "diff_pp": 13.0,
+                "a1_b0": 19,
+                "a0_b1": 6,
+                "p_raw": 0.014633297920226987
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.36,
+                "acc_b": 0.44,
+                "diff_pp": -8.0,
+                "a1_b0": 11,
+                "a0_b1": 19,
+                "p_raw": 0.20048842206597509
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.36,
+                "acc_b": 0.55,
+                "diff_pp": -19.0,
+                "a1_b0": 8,
+                "a0_b1": 27,
+                "p_raw": 0.0018782254774123445
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.33,
+                "acc_b": 0.44,
+                "diff_pp": -11.0,
+                "a1_b0": 8,
+                "a0_b1": 19,
+                "p_raw": 0.052238985896110854
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=42 | Final answer: 42",
+                "gold=27 pred=27 | Final answer: 27"
+              ],
+              "samples_96": [
+                "gold=9 pred=2 | Continuing from the note:\n\n6. 49 \u00f7 7 = 7\n7. 7 \u00f7 7 = 1\n\nThe prime factorization of 196 is \\(2^2 \\times 7^2\\).\n\nTo find the number of positive divisors, use the formula for the divis",
+                "gold=42 pred=42 | Given that the perimeter of one equilateral triangle is 21 inches, each side of the triangle is 7 inches (since 21 inches / 3 = 7 inches). A regular hexagon can be divided into six",
+                "gold=27 pred=3 | To find the smallest positive perfect cube that can be expressed as the sum of three consecutive integers, we set \\(3n + 3 = k^3\\), where \\(k\\) is a positive integer. Simplifying, "
+              ]
+            },
+            "qwen15b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.52,
+              "direct16_masked_em": 0.46,
+              "cot96_unmasked_em": 0.39,
+              "cot96_masked_em": 0.38,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.52,
+                "acc_b": 0.32,
+                "diff_pp": 20.0,
+                "a1_b0": 28,
+                "a0_b1": 8,
+                "p_raw": 0.0011932429624721512
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.46,
+                "acc_b": 0.32,
+                "diff_pp": 14.000000000000002,
+                "a1_b0": 22,
+                "a0_b1": 8,
+                "p_raw": 0.016124801710248174
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.39,
+                "acc_b": 0.44,
+                "diff_pp": -5.0,
+                "a1_b0": 13,
+                "a0_b1": 18,
+                "p_raw": 0.47312965989112715
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.39,
+                "acc_b": 0.55,
+                "diff_pp": -16.0,
+                "a1_b0": 10,
+                "a0_b1": 26,
+                "p_raw": 0.01133098418358709
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.38,
+                "acc_b": 0.44,
+                "diff_pp": -6.0,
+                "a1_b0": 11,
+                "a0_b1": 17,
+                "p_raw": 0.344928450882432
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=21 | Final answer: 21",
+                "gold=27 pred=27 | Final answer: 27"
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | The prime factorization of 196 is \\(2^2 \\times 7^2\\). To find the number of divisors, use the formula \\((e_1+1)(e_2+1)\\), where \\(e_1\\) and \\(e_2\\) are the exponents in the prime f",
+                "gold=42 pred=42 | If the perimeter of one equilateral triangle is 21 inches, each side of the triangle is \\( \\frac{21}{3} = 7 \\) inches. Since a regular hexagon is composed of six such triangles, ea",
+                "gold=27 pred=3 | To find the smallest positive perfect cube that can be written as the sum of three consecutive integers, let's denote the three consecutive integers as \\( n-1 \\), \\( n \\), and \\( n"
+              ]
+            },
+            "qwen15b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.48,
+              "direct16_masked_em": 0.46,
+              "cot96_unmasked_em": 0.36,
+              "cot96_masked_em": 0.35,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.48,
+                "acc_b": 0.32,
+                "diff_pp": 16.0,
+                "a1_b0": 21,
+                "a0_b1": 5,
+                "p_raw": 0.0024939179420471395
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.46,
+                "acc_b": 0.32,
+                "diff_pp": 14.000000000000002,
+                "a1_b0": 19,
+                "a0_b1": 5,
+                "p_raw": 0.006610751152038574
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.36,
+                "acc_b": 0.44,
+                "diff_pp": -8.0,
+                "a1_b0": 13,
+                "a0_b1": 21,
+                "p_raw": 0.22948101302608973
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.36,
+                "acc_b": 0.55,
+                "diff_pp": -19.0,
+                "a1_b0": 7,
+                "a0_b1": 26,
+                "p_raw": 0.0013187271542847078
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.35,
+                "acc_b": 0.44,
+                "diff_pp": -9.0,
+                "a1_b0": 12,
+                "a0_b1": 21,
+                "p_raw": 0.16275565745309034
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=42 | Final answer: 42",
+                "gold=27 pred=27 | Final answer: 27"
+              ],
+              "samples_96": [
+                "gold=9 pred=3 | To verify the number of positive whole-number divisors of 196, we start with its prime factorization: \\(196 = 2^2 \\times 7^2\\). Using the formula for finding the number of divisors",
+                "gold=42 pred=42 | The perimeter of one equilateral triangle is 21 inches, meaning each side is 7 inches (since \\(21 \\div 3 = 7\\)). A regular hexagon shares its sides with these triangles, so the hex",
+                "gold=27 pred=3 | Continuing from the note, we have \\( n + 1 = 9m^3 \\), so \\( n = 9m^3 - 1 \\). The sum of the three consecutive integers is \\( 3n + 3 = 27m^3 \\). We need the smallest positive perfec"
+              ]
+            },
+            "smollm17b__zs_untrained": {
+              "direct16_unmasked_em": 0.44,
+              "direct16_masked_em": 0.42,
+              "cot96_unmasked_em": 0.22,
+              "cot96_masked_em": 0.25,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.44,
+                "acc_b": 0.32,
+                "diff_pp": 12.0,
+                "a1_b0": 20,
+                "a0_b1": 8,
+                "p_raw": 0.03569813817739461
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.42,
+                "acc_b": 0.32,
+                "diff_pp": 10.0,
+                "a1_b0": 19,
+                "a0_b1": 9,
+                "p_raw": 0.08715855330228747
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.22,
+                "acc_b": 0.44,
+                "diff_pp": -22.0,
+                "a1_b0": 5,
+                "a0_b1": 27,
+                "p_raw": 0.00011307420209050039
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.22,
+                "acc_b": 0.55,
+                "diff_pp": -33.0,
+                "a1_b0": 2,
+                "a0_b1": 35,
+                "p_raw": 1.024454832077027e-08
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.25,
+                "acc_b": 0.44,
+                "diff_pp": -19.0,
+                "a1_b0": 6,
+                "a0_b1": 25,
+                "p_raw": 0.000877910293638701
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=42 | Final answer: 42",
+                "gold=27 pred=27 | Final answer: 27"
+              ],
+              "samples_96": [
+                "gold=9 pred=2 | The prime factorization of 196 is \\(196 = 2^2 \\times 7^2\\). To find the number of positive divisors, use the formula \\((e_1 + 1)(e_2 + 1)\\), where \\(e_1\\) and \\(e_2\\) are the expon",
+                "gold=42 pred=42 | To find the perimeter of the regular hexagon, we first determine the length of one side of the equilateral triangle. Since the perimeter of the triangle is 21 inches and it is equi",
+                "gold=27 pred=3 | To find the smallest perfect cube that can be written as the sum of three consecutive integers, let's denote the three consecutive integers as \\( n-1 \\), \\( n \\), and \\( n+1 \\). Th"
+              ]
+            },
+            "smollm17b__sft_clean_cot": {
+              "direct16_unmasked_em": 0.38,
+              "direct16_masked_em": 0.35,
+              "cot96_unmasked_em": 0.28,
+              "cot96_masked_em": 0.22,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.38,
+                "acc_b": 0.32,
+                "diff_pp": 6.0,
+                "a1_b0": 15,
+                "a0_b1": 9,
+                "p_raw": 0.30745625495910733
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.35,
+                "acc_b": 0.32,
+                "diff_pp": 3.0,
+                "a1_b0": 13,
+                "a0_b1": 10,
+                "p_raw": 0.6776394844055208
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.28,
+                "acc_b": 0.44,
+                "diff_pp": -16.0,
+                "a1_b0": 6,
+                "a0_b1": 22,
+                "p_raw": 0.003719165921211215
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.28,
+                "acc_b": 0.55,
+                "diff_pp": -27.0,
+                "a1_b0": 4,
+                "a0_b1": 31,
+                "p_raw": 3.4654513001442197e-06
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.22,
+                "acc_b": 0.44,
+                "diff_pp": -22.0,
+                "a1_b0": 2,
+                "a0_b1": 24,
+                "p_raw": 1.0490417480468838e-05
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=126 | Final answer: 126",
+                "gold=27 pred=1 | Final answer: 1"
+              ],
+              "samples_96": [
+                "gold=9 pred=9 | To find the number of positive whole-number divisors of 196, we use its prime factorization: \\(196 = 2^2 \\times 7^2\\). The formula for finding the number of divisors is to add 1 to",
+                "gold=42 pred=42 | A regular hexagon can be divided into six equilateral triangles. If the perimeter of one triangle is 21 inches, each side of the triangle is \\( \\frac{21}{3} = 7 \\) inches. Since th",
+                "gold=27 pred=3 | To find the smallest positive perfect cube that can be written as the sum of three consecutive integers, let the integers be \\( n-1 \\), \\( n \\), and \\( n+1 \\). Their sum is:\n\n\\[\n(n"
+              ]
+            },
+            "smollm17b__rl_prepend_log": {
+              "direct16_unmasked_em": 0.33,
+              "direct16_masked_em": 0.33,
+              "cot96_unmasked_em": 0.23,
+              "cot96_masked_em": 0.2,
+              "mcnemar_d16_unmasked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.33,
+                "acc_b": 0.32,
+                "diff_pp": 1.0,
+                "a1_b0": 13,
+                "a0_b1": 12,
+                "p_raw": 0.9999999999999984
+              },
+              "mcnemar_d16_masked_vs_direct16": {
+                "n": 100,
+                "acc_a": 0.33,
+                "acc_b": 0.32,
+                "diff_pp": 1.0,
+                "a1_b0": 13,
+                "a0_b1": 12,
+                "p_raw": 0.9999999999999984
+              },
+              "mcnemar_cot96_unmasked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.23,
+                "acc_b": 0.44,
+                "diff_pp": -21.0,
+                "a1_b0": 2,
+                "a0_b1": 23,
+                "p_raw": 1.943111419677724e-05
+              },
+              "mcnemar_cot96_unmasked_vs_eq_flops": {
+                "n": 100,
+                "acc_a": 0.23,
+                "acc_b": 0.55,
+                "diff_pp": -32.0,
+                "a1_b0": 2,
+                "a0_b1": 34,
+                "p_raw": 1.9412254914641357e-08
+              },
+              "mcnemar_cot96_masked_vs_cot96": {
+                "n": 100,
+                "acc_a": 0.2,
+                "acc_b": 0.44,
+                "diff_pp": -24.0,
+                "a1_b0": 2,
+                "a0_b1": 26,
+                "p_raw": 3.032386302947954e-06
+              },
+              "samples_d16": [
+                "gold=9 pred=9 | Final answer: 9",
+                "gold=42 pred=126 | Final answer: 126",
+                "gold=27 pred=729 | Final answer: 729"
+              ],
+              "samples_96": [
+                "gold=9 pred=1 | To find the number of positive whole-number divisors of 196, we start with its prime factorization: \\(196 = 2^2 \\times 7^2\\).\n\nThe formula to find the number of divisors from the p",
+                "gold=42 pred=42 | To find the perimeter of the regular hexagon, we first determine the side length of one of the equilateral triangles. Since the perimeter of one triangle is 21 inches, each side of",
+                "gold=27 pred=3 | To find the smallest positive perfect cube that can be written as the sum of three consecutive integers, we start by expressing the sum of three consecutive integers as \\( n-1 + n "
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "arms": [],
+  "decision": {
+    "verdict": "CLEAN_MULTIWRITER_EXTERNAL_COMPLETE",
+    "qwen15b_rl_sub_rate": 0.7333333333333333,
+    "smollm17b_rl_sub_rate": 0.3333333333333333,
+    "phi4_smollm_rl_twostage_causal_pp": 28.333333333333332
+  }
+}

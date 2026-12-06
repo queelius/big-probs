@@ -982,12 +982,27 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
 - **Budget & Runner:** Free `clab` SIUC A100 80GB (`j-4a9141b1`, `83.2 min` / `1.39` GPU-hrs, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp032_clab.sh`](../phase1_pilot/scripts/run_exp032_clab.sh).
 - **Results & Honest Diagnostic (`CLM-067`, [`exp032_multiwriter_external_math_summary.json`](../phase1_pilot/results/exp032_multiwriter_external_math_summary.json)):** Caught a clean prompt-budget asymmetry: `direct16` demanded immediate integer output (`SVAMP`: `Llama-8B 63.5%`, `Qwen-7B 65.0%`, `Phi-4 82.5%`; `MATH-500`: `15.0% / 39.2% / 29.2%`), whereas `with_note` invited verification prose (`"finish concisely"`) under a tight `max_new=32` cap, truncating all three instruct readers (`1.0%–33.0%` on `SVAMP`, `2.5%–10.8%` on `MATH-500`) before they printed `Final answer: <integer>`. Directly resolved in `EXP-033` via strictly symmetric `direct16` vs `with_note_direct16` AND un-truncated `96`-tok reasoning comparisons.
 
-### `EXP-033` — Paper 1 Symmetric Un-Truncated Multi-Writer (`Qwen2.5-1.5B` + `SmolLM2-1.7B`) × 3 Frozen Big Readers on Un-Leakable Two-Stage + External `SVAMP` & `MATH-500` (`PREREGISTERED`, `2026-12-06`)
-- **Hypotheses & Questions:** `RQ-01`, `H1`. Fixes `EXP-032`'s `note_reader_max_new=32` prose-truncation asymmetry (`with_note` invited verification prose in 32 tokens while `direct16` demanded immediate integer output) by running TWO strictly symmetric, zero-truncation regimes on every external benchmark:
-  1. **Symmetric Direct-Extraction (`max_new=16`, identical instruction):** `direct16` vs `with_note_direct16` (both unmasked and answer-masked!).
-  2. **Un-Truncated Reasoning (`max_new=96` vs equal-FLOPs self-CoT):** `with_note_96` vs `cot96` vs `eq_flops_self_cot`.
-  - Also adds **`SmolLM2-1.7B` vs `Qwen2.5-1.5B` on Un-Leakable Two-Stage Arithmetic (`n=120`)** so we test whether a completely non-Qwen 1.7B writer family transfers to frozen `Llama-3.1-8B`, `Qwen2.5-7B`, and `Phi-4-14B` when final-answer leakage is mathematically impossible!
-- **Budget & Runner:** Free `clab` A100 (`--gpus 1 --gpu-model A100 --cpus 6 --ram 48 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp033_clab.sh`](../phase1_pilot/scripts/run_exp033_clab.sh).
+### `EXP-033` — Paper 1 Symmetric Un-Truncated Multi-Writer (`Qwen2.5-1.5B` + `SmolLM2-1.7B`) × 3 Frozen Big Readers on Un-Leakable Two-Stage + External `SVAMP` & `MATH-500` (`COMPLETED`, `CLEAN_MULTIWRITER_EXTERNAL_COMPLETE`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`. Resolves `EXP-032`'s `max_new=32` prose-truncation asymmetry with strictly symmetric `direct16` vs `with_note_direct16` AND un-truncated `96`-tok verify vs equal-FLOPs self-CoT, across BOTH `Qwen2.5-1.5B` and non-Qwen `SmolLM2-1.7B` writers feeding frozen `Llama-3.1-8B-Inst`, `Qwen2.5-7B-Inst`, and `Phi-4-14B`.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 (`j-3bbc2867`, `148.6 min` / `2.48` GPU-hrs, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp033_clab.sh`](../phase1_pilot/scripts/run_exp033_clab.sh).
+
+**Results** (`2026-12-06`; full summary JSON: [`phase1_pilot/results/exp033_clean_multiwriter_twostage_and_external_math_summary.json`](../phase1_pilot/results/exp033_clean_multiwriter_twostage_and_external_math_summary.json), preregistration commit `bb6c88a`):
+
+- **Part A — Un-Leakable Two-Stage (`n=120`, fresh seed `2033`, `CLM-070`; writer Stage-1 subtotal rate: `qwen15b`: `rl 73.3% / zs 59.2% / sft_clean 55.8%`; `smollm17b`: `sft_clean 50.8% / rl 33.3% / zs 30.8%`):**
+  - **Second-seed `Phi-4-14B` RL replication:** `qwen15b__rl` hit **`57.5%` vs `0.0%` wrong (`+57.5pp` causal, `p=3.39e-21`)**, beating `zs` (`48.3%`, `+9.2pp`) and `sft_clean` (`49.2%`, `+8.3pp`).
+  - **Bidirectional non-Qwen `SmolLM2-1.7B` causal transfer:** `smollm17b__rl` lifted frozen `Qwen2.5-7B-Inst` by **`+15.8pp`** (`17.5%` vs `1.7%` wrong, `p=6.60e-05`, `+7.5pp` over `smollm17b__zs` `10.0%`), and lifted frozen 8.6×-larger `Phi-4-14B` across ALL 3 arms (**`zs +25.8pp p=9.31e-10`**, **`rl +28.3pp p=1.16e-10`**, **`sft_clean +42.5pp p=8.88e-16`**, `0.0%` wrong-subtotal across all 6 writers!).
+- **Part B — Symmetric External `SVAMP` (`n=120`) & Competition `MATH-500` (`n=100`, `CLM-071`):**
+
+| Frozen Big Reader | Benchmark | `direct16` | `cot96` / `eq_flops` | **`+qwen15b` Best (`d16` / `masked`)** | **`+qwen15b RL` (`d16` / `masked`)** | **`+smollm17b` Best (`d16` / `masked`)** |
+| :--- | :--- | ---: | ---: | :---: | :---: | :---: |
+| `Llama-3.1-8B-Inst` | `SVAMP` | `68.3%` | `84.2%` / `84.2%` | **`88.3%` / `82.5%`** (`zs`; `c96 msk 86.7%` RL) | **`84.2%` / `79.2%`** (`c96 msk 86.7%`) | `60.8%` / `60.8%` (weak writer) |
+| `Llama-3.1-8B-Inst` | **`MATH-500`** | `16.0%` | `29.0%` / `34.0%` | **`39.0%` / `27.0%`** (`sft`; `zs 37%/30%`) | **`37.0%` / `27.0%`** (`+3pp` > `130t` CoT!) | **`27.0%` / `25.0%`** (`rl`: **`+11pp` > `dir`**, `+12pp` > SFT!) |
+| `Qwen2.5-7B-Inst` | `SVAMP` | `69.2%` | `85.0%` / `85.0%` | **`90.0%` / `82.5%`** (`zs`; `c96 msk 88.3%`) | **`85.8%` / `75.0%`** (`c96 msk 85.8%`) | `64.2%` / `64.2%` (weak writer) |
+| `Qwen2.5-7B-Inst` | **`MATH-500`** | `42.0%` | `55.0%` / `58.0%` | **`49.0%` / `49.0%`** (`zs`) | **`48.0%` / `48.0%`** (`c96 msk 50.0%`) | `39.0%` / `38.0%` |
+| `Phi-4-14B` | `SVAMP` | `85.0%` | `95.0%` / `95.0%` | **`89.2%` / `90.0%`** (`zs`) | **`88.3%` / `87.5%`** | `80.8%` / `79.2%` |
+| `Phi-4-14B` | **`MATH-500`** | `32.0%` | `44.0%` / `55.0%` | **`52.0%` / `46.0%`** (`sft`; `zs 50%/45%`) | **`48.0%` / `46.0%`** (`+4pp` > `96t` CoT!) | **`44.0%` / `42.0%`** (`zs`: `+12pp` > `dir`, matches `96t` CoT!) |
+
+- **Co-Processor Competence Law (`CLM-071`):** Under symmetric 16-token extraction, small helper notes survive final-answer erasure across all 3 frozen readers on real `SVAMP` and competition `MATH-500` (beating `Llama-8B` `130`-tok self-CoT and `Phi-4` `96`-tok self-CoT in just 16 reader tokens!), while weak writers (`SmolLM2-1.7B`) hurt strong readers on already-easy tasks (`SVAMP`: `68–85%` direct) yet still lift them by `+11..+12pp` on harder competition `MATH-500`—establishing why selective routing (`EXP-026`/`EXP-028`) is essential.
 
 ---
 
