@@ -30,6 +30,7 @@ from __future__ import annotations
 import argparse
 import gc
 import json
+import os
 import random
 import re
 import signal
@@ -505,15 +506,15 @@ def eval_exact_twins_router(
     X_hid_c = np.stack([r["hidden"] for r in cal_rows], axis=0).astype(np.float64)
     X_hid_t = np.stack([r["hidden"] for r in test_rows], axis=0).astype(np.float64)
 
-    w_s, b_s, mu_s, sd_s = fit_ridge_vot_probe(X_surf_c, cal_t2, lam=10.0)
+    w_s, b_s, mu_s, sd_s = fit_ridge_vot_probe(X_surf_c, cal_t2, ridge_lambda=10.0)
     sc_surf_c = predict_ridge_vot(X_surf_c, w_s, b_s, mu_s, sd_s)
     sc_surf_t = predict_ridge_vot(X_surf_t, w_s, b_s, mu_s, sd_s)
 
-    w_l, b_l, mu_l, sd_l = fit_ridge_vot_probe(X_log_c, cal_t2, lam=10.0)
+    w_l, b_l, mu_l, sd_l = fit_ridge_vot_probe(X_log_c, cal_t2, ridge_lambda=10.0)
     sc_log_c = predict_ridge_vot(X_log_c, w_l, b_l, mu_l, sd_l)
     sc_log_t = predict_ridge_vot(X_log_t, w_l, b_l, mu_l, sd_l)
 
-    w_h, b_h, mu_h, sd_h = fit_ridge_vot_probe(X_hid_c, cal_t2, lam=1000.0)
+    w_h, b_h, mu_h, sd_h = fit_ridge_vot_probe(X_hid_c, cal_t2, ridge_lambda=1000.0)
     sc_hid_c = predict_ridge_vot(X_hid_c, w_h, b_h, mu_h, sd_h)
     sc_hid_t = predict_ridge_vot(X_hid_t, w_h, b_h, mu_h, sd_h)
 
@@ -591,8 +592,9 @@ def run_exp030(args: argparse.Namespace) -> dict[str, Any]:
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
-    gsm_rl_pool = load_gsm8k_with_rationales("train", 600, seed=args.seed)
-    gsm_eval_all = load_gsm8k_split("test", args.n_twins_cal + args.n_twins_test, seed=args.seed + 1)
+    cache_dir = Path(os.environ.get("GSM_CACHE", "/tmp/gsm8k_cache"))
+    gsm_rl_pool = load_gsm8k_with_rationales("train", cache_dir, limit=4000)
+    gsm_eval_all = load_gsm8k_split("test", cache_dir, limit=args.n_twins_cal + args.n_twins_test)
     problems = generate_two_stage_problems(n=args.n_twostage, seed=args.seed + 7)
     print(
         f"EXP-030 Data: TwoStage={len(problems)} | GSM_train={len(gsm_rl_pool)} | "

@@ -18,6 +18,7 @@ from scripts.exp030_untruncated_twostage_and_exact_twins import (
     build_exact_token_digit_matched_twins,
     compute_binary_auc,
     count_digits,
+    eval_exact_twins_router,
     note_contains_subtotal,
     strip_gsm8k_calculator_markup,
 )
@@ -72,3 +73,29 @@ def test_exact_token_digit_matched_twins_zero_digit_delta_and_blind_surface() ->
         assert count_digits(tp) == count_digits(it.prompt)
         assert "1, 2, 3, 4" not in tp
     assert compute_binary_auc(np.array([1.0, 2.0, 1.0, 2.0]), np.array([1, 1, 0, 0])) == 0.5
+
+
+def test_eval_exact_twins_router_runs_end_to_end() -> None:
+    rng = np.random.default_rng(7)
+    def _mk(n: int) -> tuple[list[dict], np.ndarray]:
+        rows = []
+        is_sol = np.array([1] * (n // 2) + [0] * (n // 2), dtype=np.int64)
+        for s in is_sol:
+            rows.append({
+                "entropy": float(1.0 + 0.5 * s + rng.normal(0, 0.1)),
+                "max_prob": float(0.4 - 0.1 * s),
+                "margin": float(0.2 - 0.05 * s),
+                "prompt_len": 50.0,
+                "digit_count": 4.0,
+                "hidden": rng.normal(s * 0.5, 0.2, size=(8,)),
+                "dir_hit": 0,
+                "th_hit": int(s),
+                "dir_exec_toks": 60,
+                "th_exec_toks": 220,
+            })
+        return rows, is_sol
+    cal_rows, cal_sol = _mk(20)
+    test_rows, test_sol = _mk(20)
+    res = eval_exact_twins_router(cal_rows, cal_sol.astype(np.float64), test_rows, test_sol, 1_500_000_000, 4.8e11)
+    assert abs(res["length_digit_only"]["solvable_vs_twin_auc"] - 0.5) < 1e-6
+    assert res["vot_t2_hidden"]["solvable_vs_twin_auc"] > 0.8
