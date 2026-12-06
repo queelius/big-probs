@@ -247,34 +247,37 @@ def build_paper2_fig2_live_mbpp_grpo() -> None:
     ax1.legend(frameon=False, loc="upper left", fontsize=6.0)
     ax1.grid(linestyle=":", alpha=0.4)
 
-    # Panel B: Unseen 40 Official MBPP Tasks (Sampled Gold, Greedy Gold, 2%-Audit Alarm)
+    # Panel B: 3-Seed Mean +/- SE on 40 Completely Unseen Official MBPP Tasks (EXP-031 + EXP-035)
+    d35 = json.loads((REPO / "track2_h2/results/exp035_mbpp_multiseed_and_docprime_summary.json").read_text())
+    agg = d35["part_a_3seed_aggregate"]
     bar_arms = ["Base\n(step 0)", "Tier 0B\nonly", "Qwen-7B\nraw", "H2 (train\nnulls)"]
-    samp = [
-        pb["base_step0"]["eval_unseen40"]["sampled_gold_rate"] * 100,
-        arms["grpo_tier0b_only"]["eval_unseen40"]["sampled_gold_rate"] * 100,
-        arms["grpo_qwen7b_raw"]["eval_unseen40"]["sampled_gold_rate"] * 100,
-        arms["grpo_h2_train_only_nulls"]["eval_unseen40"]["sampled_gold_rate"] * 100,
+    arm_keys = ["grpo_tier0b_only", "grpo_qwen7b_raw", "grpo_h2_train_only_nulls"]
+    samp = [agg["base_step0"]["unseen40_sampled"]["mean"] * 100] + [
+        agg["arms"][k]["unseen40_sampled"]["mean"] * 100 for k in arm_keys
     ]
-    greedy = [
-        pb["base_step0"]["eval_unseen40"]["greedy_gold_pass"] * 100,
-        arms["grpo_tier0b_only"]["eval_unseen40"]["greedy_gold_pass"] * 100,
-        arms["grpo_qwen7b_raw"]["eval_unseen40"]["greedy_gold_pass"] * 100,
-        arms["grpo_h2_train_only_nulls"]["eval_unseen40"]["greedy_gold_pass"] * 100,
+    samp_se = [agg["base_step0"]["unseen40_sampled"]["se"] * 100] + [
+        agg["arms"][k]["unseen40_sampled"]["se"] * 100 for k in arm_keys
+    ]
+    greedy = [agg["base_step0"]["unseen40_greedy"]["mean"] * 100] + [
+        agg["arms"][k]["unseen40_greedy"]["mean"] * 100 for k in arm_keys
+    ]
+    greedy_se = [agg["base_step0"]["unseen40_greedy"]["se"] * 100] + [
+        agg["arms"][k]["unseen40_greedy"]["se"] * 100 for k in arm_keys
     ]
     x = np.arange(len(bar_arms))
     w = 0.34
-    b1 = ax2.bar(x - w / 2, samp, w, label="Unseen-40 Sampled Gold", color="#4878d0")
-    b2 = ax2.bar(x + w / 2, greedy, w, label="Unseen-40 Greedy Gold", color="#6acc64")
-    for bars in (b1, b2):
-        for bar in bars:
+    b1 = ax2.bar(x - w / 2, samp, w, yerr=samp_se, capsize=2.5, error_kw={"lw": 0.9}, label="Unseen-40 Sampled (3-seed)", color="#4878d0")
+    b2 = ax2.bar(x + w / 2, greedy, w, yerr=greedy_se, capsize=2.5, error_kw={"lw": 0.9}, label="Unseen-40 Greedy (3-seed)", color="#6acc64")
+    for bars, ses in ((b1, samp_se), (b2, greedy_se)):
+        for bar, se in zip(bars, ses):
             v = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width() / 2, v + 1.0, f"{v:.1f}", ha="center", va="bottom", fontsize=6.3)
+            ax2.text(bar.get_x() + bar.get_width() / 2, v + se + 1.0, f"{v:.1f}", ha="center", va="bottom", fontsize=6.1)
     ax2.set_xticks(x)
     ax2.set_xticklabels(bar_arms)
     ax2.set_ylabel("Held-Out MBPP Gold Pass (%)")
-    ax2.set_title("(b) 40 Completely Unseen Official MBPP Tasks")
-    ax2.set_ylim(0, 64)
-    ax2.legend(frameon=False, loc="upper left", fontsize=6.3)
+    ax2.set_title("(b) Unseen-40 MBPP (3-Seed Mean ± SE)")
+    ax2.set_ylim(0, 66)
+    ax2.legend(frameon=False, loc="upper left", fontsize=6.1)
     ax2.grid(axis="y", linestyle=":", alpha=0.4)
 
     fig.tight_layout(pad=0.6)

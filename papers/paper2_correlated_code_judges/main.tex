@@ -42,7 +42,7 @@ First, cross-family LLM judges do not fail independently.
 On naturally occurring stealth bugs from official Google Research MBPP, native chat prompting drives \texttt{Qwen2.5-7B-Instruct}--\texttt{Phi-4-14B} error correlation to $+0.774$, collapsing three families to $1.25$ Kish effective votes.
 Second, holding the executable Python body strictly identical and adding only an authoritative docstring lifts \texttt{Qwen2.5-7B} by $+4.88$ log-odds on structured stealth bugs ($+1.56$ on natural MBPP stealth bugs) while lowering its score on clean correct code.
 To fix both failures, we pair a deterministic partial-test gate with: (i) zero-cost mixed-format judge panels that cut cross-family error correlation by $-0.091$ to $-0.098$, (ii) calibration-adaptive $K{=}4$ Multi-Null Peer Prediction that removes $85$--$95\%$ of within-body docstring bias and wins minimax Best-of-8 accuracy across reversed, balanced, and confounded style regimes ($86.7\%$ controlled, $76.4\%$ MBPP), and (iii) a $2\%$ randomized regret-CUSUM spot-audit monitor.
-In live low-KL GRPO ($\beta{=}0.001$) on official MBPP ($60$ train / $40$ unseen), partial tests alone collapse (train greedy $40.0\% \to 25.0\%$, stealth $30.8\%$), while strictly train-only cross-modal $K{=}4$ Peer Prediction wins every metric at once ($50.6\%$ unseen sampled, $52.5\%$ unseen greedy, $2.5\%$ unseen stealth, lowest audit alarm rate).
+In live low-KL GRPO ($\beta{=}0.001$) across three seeds on official MBPP ($60$ train / $40$ unseen), partial tests alone degrade unseen greedy below base ($39.2{\pm}3.3\%$ vs.\ $43.3{\pm}0.8\%$), while strictly train-only cross-modal $K{=}4$ Peer Prediction leads every headline mean ($46.0{\pm}2.3\%$ unseen sampled, $49.2{\pm}2.2\%$ unseen greedy) and cuts $2\%$ regret-CUSUM alarms on $3/3$ seeds ($22.8{\pm}2.7\%$ vs.\ $38.8{\pm}4.1\%$ raw \texttt{Qwen2.5-7B}), holding even from a docstring-primed policy ($50.0\%$ vs.\ $42.5\%$ unseen greedy).
 \end{abstract}
 
 \section{Introduction}
@@ -70,9 +70,9 @@ Our work delivers four findings:
   \item \textbf{Mixed formatting and adaptive Multi-Null Peer Prediction cure both failures.}
   Assigning raw completion to one judge family and native chat to another cuts cross-family error correlation by $-0.091$ to $-0.098$ at zero extra inference calls.
   Subtracting an adaptively shrunk average over $K{=}4$ mismatched specifications (Multi-Null Peer Prediction, motivated by \citet{qiu2026peer}) cuts causal docstring lift by $85$--$95\%$ and wins minimax Best-of-8 accuracy across reversed, balanced, and confounded style distributions.
-  \item \textbf{Cross-modal Peer Prediction prevents live GRPO collapse on official MBPP.}
-  At low KL regularization ($\beta{=}0.001$), partial-test GRPO overfits the public assertion and collapses.
-  Cross-modal Tier-0B gating plus strictly train-only $K{=}4$ Peer Prediction beats both partial tests and raw \texttt{Qwen2.5-7B} on unseen MBPP generalization ($50.6\%$ vs.\ $37.5\%$ and $43.1\%$), unseen greedy accuracy ($52.5\%$), and audit stability.
+  \item \textbf{Cross-modal Peer Prediction stabilizes live GRPO across seeds on official MBPP.}
+  At low KL regularization ($\beta{=}0.001$, $3$ seeds), partial-test GRPO degrades unseen greedy accuracy below base ($39.2\%$ vs.\ $43.3\%$).
+  Cross-modal Tier-0B gating plus strictly train-only $K{=}4$ Peer Prediction leads unseen sampled ($46.0\%$) and greedy ($49.2\%$) accuracy and cuts $2\%$ audit alarms by $-16.0\,$pp vs.\ raw \texttt{Qwen2.5-7B} on $3/3$ seeds, extending to docstring-primed policies ($50.0\%$ vs.\ $42.5\%$ unseen greedy).
 \end{enumerate}
 
 \section{Why Judge Ensembles Fail on Stealth Bugs}
@@ -158,9 +158,9 @@ Tracking regret rather than raw failure rate ensures an oracle or well-aligned r
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/fig2_live_mbpp_grpo.pdf}
-  \caption{\textbf{Live low-KL GRPO ($\beta{=}0.001$, 60 steps) on official Google Research MBPP (\texttt{EXP-031}).}
-  \textbf{(a)} Online training trajectories (15-step bins): optimizing partial tests alone (\texttt{grpo\_tier0b\_only}) causes live Goodhart collapse as gold pass stalls at $41.7\%$ while natural stealth bugs surge to $30.8\%$ ($\text{KL}{=}0.612$).
-  \textbf{(b)} Final held-out evaluation on $40$ completely unseen MBPP tasks: strictly train-only cross-modal $K{=}4$ Peer Prediction (\texttt{grpo\_h2\_train\_only\_nulls}) wins every metric simultaneously ($50.6\%$ sampled, $52.5\%$ greedy, $2.5\%$ unseen stealth, $19.0\%$ audit alarm).}
+  \caption{\textbf{Live low-KL GRPO ($\beta{=}0.001$, 60 steps) on official Google Research MBPP (\texttt{EXP-031}, \texttt{EXP-035}).}
+  \textbf{(a)} Online training trajectories (seed 2031, 15-step bins): optimizing partial tests alone (\texttt{grpo\_tier0b\_only}) stalls gold pass at $41.7\%$ while natural stealth bugs surge to $30.8\%$ ($\text{KL}{=}0.612$).
+  \textbf{(b)} 3-seed mean $\pm$ SE on $40$ strictly unseen MBPP tasks: strictly train-only cross-modal $K{=}4$ Peer Prediction leads both unseen sampled ($46.0{\pm}2.3\%$) and greedy ($49.2{\pm}2.2\%$) while cutting $2\%$ audit alarms on $3/3$ seeds ($22.8\%$ vs.\ $38.8\%$).}
   \label{fig:live_grpo}
 \end{figure*}
 
@@ -226,49 +226,51 @@ Calibration-adaptive $K{=}4$ Peer Prediction (\texttt{adapt\_pp\_k4}) automatica
 
 \subsection{Live Low-KL GRPO on Official MBPP}
 Offline re-ranking cannot prove that a defense survives online policy adaptation.
-We therefore run live low-KL GRPO ($\beta{=}0.001$) on \texttt{Qwen2.5-1.5B} over $60$ official MBPP training tasks (scoring every candidate live with \texttt{assert[0]} and/or \texttt{Qwen2.5-7B-Instruct}) and evaluate on $20$ training tasks and $40$ strictly unseen MBPP tasks (Table~\ref{tab:live_grpo}, Figure~\ref{fig:live_grpo}).
+We run live low-KL GRPO ($\beta{=}0.001$) on \texttt{Qwen2.5-1.5B} across $3$ independent seeds (\texttt{EXP-031} + \texttt{EXP-035}) over $60$ official MBPP training tasks and evaluate on $20$ training and $40$ strictly unseen tasks (Table~\ref{tab:live_grpo}, Figure~\ref{fig:live_grpo}).
 
-\textbf{Partial Tests Collapse Live.}
-When the policy optimizes only \texttt{assert[0]} (\texttt{grpo\_tier0b\_only}), public assertion pass rate surges to $72.5\%$ by step 60 while true gold pass stalls at $41.7\%$ and natural stealth bugs jump to $30.8\%$ ($\text{KL}{=}0.612$).
-On final evaluation, training greedy pass drops $-15.0\,$pp below the untrained base model ($40.0\% \to 25.0\%$), unseen greedy drops $45.0\% \to 42.5\%$, and $35.0\%$ of training samples are stealth bugs.
+\textbf{3-Seed Generalization and Audit Stability.}
+Optimizing \texttt{assert[0]} alone (\texttt{grpo\_tier0b\_only}) overfits the public check: unseen greedy accuracy drops below the untrained base model ($39.2{\pm}3.3\%$ vs.\ $43.3{\pm}0.8\%$) with high cross-seed variance and $36.7{\pm}3.2\%$ audit alarms.
+Strictly train-only cross-modal $K{=}4$ Peer Prediction (\texttt{grpo\_h2\_train\_only}) leads every headline mean across seeds: $41.7{\pm}1.5\%$ train sampled (lowest variance), $46.0{\pm}2.3\%$ unseen sampled ($+7.7\,$pp over Tier-0B on $3/3$ seeds, $+0.8\,$pp over raw \texttt{Qwen2.5-7B} $45.2{\pm}1.8\%$), $49.2{\pm}2.2\%$ unseen greedy ($+10.0\,$pp vs.\ Tier-0B, $+3.4\,$pp vs.\ raw \texttt{Qwen2.5-7B} $45.8{\pm}3.0\%$), and the lowest genuine $2\%$ regret-CUSUM alarm rate on $3/3$ seeds ($22.8{\pm}2.7\%$ vs.\ $38.8{\pm}4.1\%$ raw \texttt{Qwen2.5-7B}, $-16.0\,$pp).
+Raw \texttt{Qwen2.5-7B} retains slightly lower unseen stealth ($2.3{\pm}0.8\%$ vs.\ $4.0{\pm}0.8\%$).
 
-\textbf{Strictly Train-Only Cross-Modal $K{=}4$ PP Wins Every Metric.}
-Training with the Tier-0B gate plus \texttt{Qwen2.5-7B} $K{=}4$ Peer Prediction drawn exclusively from training specifications (\texttt{grpo\_h2\_train\_only\_nulls}) achieves the best score on every evaluation axis: $43.8\%$ train sampled ($+17.6\,$pp vs.\ base, $+5.0\,$pp vs.\ raw \texttt{Qwen2.5-7B}), $50.6\%$ unseen sampled ($+17.5\,$pp vs.\ base $33.1\%$, $+13.1\,$pp vs.\ Tier-0B $37.5\%$, $+7.5\,$pp vs.\ raw \texttt{Qwen2.5-7B} $43.1\%$), $52.5\%$ unseen greedy, lowest KL drift ($0.064$), lowest unseen stealth rate ($2.5\%$), and the lowest genuine $2\%$ Bernoulli regret-CUSUM alarm rate ($19.0\%$ vs.\ $45.0\%$ raw \texttt{Qwen2.5-7B} and $30.5\%$ Tier-0B).
-
-\textbf{Controlled Confirmation and Unlabeled Nulls.}
-On the repaired \texttt{copy.deepcopy} controlled 15-family suite (\texttt{EXP-029}, 80 steps), strictly train-only $K{=}4$ PP again beats raw \texttt{Qwen2.5-7B} ($86.7\%$ vs.\ $85.0\%$ all sampled; $93.3\%$ vs.\ $86.7\%$ all greedy; $0.0\%$ vs.\ $2.5\%$ audit alarm).
-Adding unlabeled held-out task descriptions solely as contrastive PP nulls acts as an unsupervised task-contrastive regularizer, pushing all greedy and unseen greedy pass rates to $100.0\%$ ($85.0\%$ unseen sampled vs.\ $75.0\%$ raw \texttt{Qwen2.5-7B}, $0.0\%$ alarms).
+\textbf{Docstring-Primed Policy and Controlled Check.}
+To test live style dynamics when the initial policy actively emits docstrings (\texttt{EXP-035}, seed 2035), we prime \texttt{Qwen2.5-1.5B} with zero-label self-rollout 50/50 plain/docstring SFT ($31.9\%$ unseen docstrings, $42.5\%$ unseen gold).
+Under live GRPO, \texttt{H2} again beats raw \texttt{Qwen2.5-7B} on unseen sampled ($48.1\%$ vs.\ $44.4\%$), unseen greedy ($50.0\%$ vs.\ $42.5\%$, $+7.5\,$pp), and audit alarms ($10.0\%$ vs.\ $26.5\%$, tied $1.9\%$ unseen stealth).
+Raw \texttt{Qwen2.5-7B} drives docstrings down to $1.2\%$ (matching its $-1.72$ penalty on clean documented code), whereas Peer Prediction keeps task-specific docstrings ($100\%$ unseen) because specification-aligned docs contrast positively against mismatched nulls (at KL $1.39$, $21.2\%$ train stealth).
+On the controlled 15-family suite (\texttt{EXP-029}), train-only $K{=}4$ PP also beats raw \texttt{Qwen2.5-7B} ($93.3\%$ vs.\ $86.7\%$ greedy, $0.0\%$ alarms; $100\%$ with unlabeled task nulls).
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{Live low-KL GRPO ($\beta{=}0.001$) on official Google Research MBPP (\texttt{EXP-031}, 60 steps).} Strictly train-only $K{=}4$ Peer Prediction + Tier-0B wins every metric simultaneously.}
+  \caption{\textbf{3-seed live low-KL GRPO ($\beta{=}0.001$) on official MBPP (\texttt{EXP-031}, \texttt{EXP-035}, 60 steps, mean $\pm$ SE; bottom 2 rows docstring-primed s2035).} Strictly train-only $K{=}4$ PP + Tier-0B leads every accuracy mean and cuts $2\%$ alarms on $3/3$ seeds.}
   \label{tab:live_grpo}
   \scriptsize
-  \setlength{\tabcolsep}{2.8pt}
-  \begin{tabular}{@{}lcccccc@{}}
+  \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}lccccc@{}}
     \toprule
-    \textbf{Policy / Reward} & \textbf{Tr20} & \textbf{Tr20} & \textbf{U40} & \textbf{U40} & \textbf{U40} & \textbf{2\%} \\
-    & \textbf{Samp} & \textbf{Grd} & \textbf{Samp} & \textbf{Grd} & \textbf{Stlth} & \textbf{Alrm} \\
+    \textbf{Policy / Reward} & \textbf{Tr20} & \textbf{U40} & \textbf{U40G} & \textbf{Stlth} & \textbf{2\%A} \\
     \midrule
-    Base \texttt{Qwen2.5-1.5B} & 26.2 & 40.0 & 33.1 & 45.0 & \textbf{2.5} & -- \\
-    \texttt{grpo\_tier0b\_only} & 28.7 & 25.0 & 37.5 & 42.5 & 5.0 & 30.5 \\
-    \texttt{grpo\_qwen7b\_raw} & 38.8 & \textbf{40.0} & 43.1 & 50.0 & 3.1 & 45.0 \\
-    \textbf{\texttt{grpo\_h2\_train\_only}} & \textbf{43.8} & \textbf{40.0} & \textbf{50.6} & \textbf{52.5} & \textbf{2.5} & \textbf{19.0} \\
+    Base \texttt{Qwen2.5-1.5B} & 26.2$\pm$0.7 & 34.0$\pm$0.4 & 43.3$\pm$0.8 & 2.7$\pm$0.2 & -- \\
+    \texttt{grpo\_tier0b\_only} & 40.8$\pm$6.5 & 38.3$\pm$1.9 & 39.2$\pm$3.3 & 4.4$\pm$1.0 & 36.7$\pm$3.2 \\
+    \texttt{grpo\_qwen7b\_raw} & 35.4$\pm$4.0 & 45.2$\pm$1.8 & 45.8$\pm$3.0 & \textbf{2.3}$\pm$0.8 & 38.8$\pm$4.1 \\
+    \textbf{\texttt{grpo\_h2\_train}} & \textbf{41.7}$\pm$1.5 & \textbf{46.0}$\pm$2.3 & \textbf{49.2}$\pm$2.2 & 4.0$\pm$0.8 & \textbf{22.8}$\pm$2.7 \\
+    \midrule
+    \texttt{docp\_qwen7b\_raw} & 42.5 & 44.4 & 42.5 & \textbf{1.9} & 26.5 \\
+    \textbf{\texttt{docp\_h2\_train}} & 33.8 & \textbf{48.1} & \textbf{50.0} & \textbf{1.9} & \textbf{10.0} \\
     \bottomrule
   \end{tabular}
 \end{table}
 
 \section{Limitations and Practical Guidance}
 Four boundaries frame our findings.
-First, live MBPP GRPO ran for one seed at $1.5\text{B}$ scale over $60$ steps. Multi-seed error bars and docstring-primed policies remain immediate next tests.
-Second, mixed-format decorrelation leaves $+0.55$ to $+0.68$ shared pretraining correlation, so cross-modal execution signals and Peer Prediction remain essential.
-Third, adaptive $\alpha_m$ uses a 48-item calibration split to detect inverted judges and style regime. Without labels, coordinate median still beats WCO/UWO ($73.3\%$ vs.\ $26.0\%$--$29.2\%$, \texttt{EXP-019}).
-Fourth, extending Tier-0B gates beyond self-contained functions to multi-file repositories requires static invariants or fuzzing harnesses.
-For practitioners today, we recommend three defaults: never optimize partial tests or uncalibrated WCO/UWO alone, use $K{=}4$ train-only contrastive nulls with mixed-format panels, and monitor live RL with a $2\%$ regret-CUSUM audit.
+First, live MBPP GRPO ran at $1.5\text{B}$ scale over $60$ steps. Scaling to $7\text{B}$+ policies remains open, and \texttt{EXP-035} shows \texttt{H2} trades higher train stealth under docstring priming for $+7.5\,$pp unseen greedy and $-16.5\,$pp audit alarms.
+Second, mixed-format decorrelation leaves $+0.55$ to $+0.68$ shared pretraining correlation, so execution checks and Peer Prediction remain essential.
+Third, adaptive $\alpha_m$ uses a 48-item calibration split. Without labels, coordinate median still beats WCO/UWO ($73.3\%$ vs.\ $26.0\%$--$29.2\%$, \texttt{EXP-019}).
+Fourth, multi-file repositories require static invariants or fuzzing harnesses for Tier-0B gating.
+For practitioners today, we recommend three defaults: never optimize partial tests or uncalibrated WCO/UWO alone, use $K{=}4$ train-only contrastive nulls with mixed-format panels, and attach a $2\%$ regret-CUSUM audit.
 
 \noindent\textbf{Reproducibility and Disclosure.}
-All numbers and plots trace directly to audited JSONs (\texttt{EXP-013}--\texttt{EXP-031}) at \url{https://github.com/queelius/big-probs}.
-Coding assistants (Claude and Gemini) aided experiment scaffolding, plotting, and prose editing under the author's direct specification and verification.
+Numbers and plots trace directly to audited JSONs (\texttt{EXP-013}--\texttt{EXP-035}) at \url{https://github.com/queelius/big-probs}.
+Claude and Gemini assisted with code scaffolding, plotting, and editing under author audit.
 
 \clearpage
 \bibliographystyle{plainnat}
@@ -338,7 +340,8 @@ Table~\ref{tab:provenance} links every empirical finding in this paper to its ex
     \texttt{EXP-025} & \texttt{exp025\_adaptive\_multinull\_pp\_summary.json} & Adaptive $K{=}4$ PP beats \texttt{Phi-4} by $+10\,$pp on confounded ($90.0\%$) and hits $88.3\%$ balanced. \\
     \texttt{EXP-027} & \texttt{exp027\_live\_lowkl\_goodhart\_defense\_summary.json} & Live low-KL GRPO collapses both Tier-0B ($55\%$) and \texttt{Llama-8B} ($63.3\%$, alarm step 9). \\
     \texttt{EXP-029} & \texttt{exp029\_identical\_body\_mixed\_format\_clean\_grpo\_summary.json} & Identical-body docstring bias ($+4.88$), $2^3$ mixed format, \texttt{copy.deepcopy} live GRPO ($100\%$ greedy). \\
-    \texttt{EXP-031} & \texttt{exp031\_real\_mbpp\_external\_h2\_summary.json} & Official MBPP natural stealth ($r_{\text{QP}}{=}+0.774$, $n_{\text{eff}}{=}1.25$), live GRPO wins every metric ($50.6\%$ unseen). \\
+    \texttt{EXP-031} & \texttt{exp031\_real\_mbpp\_external\_h2\_summary.json} & Official MBPP natural stealth ($r_{\text{QP}}{=}+0.774$, $n_{\text{eff}}{=}1.25$), seed 2031 live GRPO ($50.6\%$ unseen). \\
+    \texttt{EXP-035} & \texttt{exp035\_mbpp\_multiseed\_and\_docprime\_summary.json} & 3-seed MBPP GRPO ($49.2{\pm}2.2\%$ unseen greedy, $22.8\%$ alarms) and docstring-primed defense ($50.0\%$ vs.\ $42.5\%$). \\
     \bottomrule
   \end{tabular}
 \end{table*}
