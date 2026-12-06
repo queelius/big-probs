@@ -1,0 +1,1168 @@
+{
+  "schema_type": "exp030_untruncated_twostage_and_exact_twins",
+  "exp_id": "EXP-030",
+  "base_model": "Qwen/Qwen2.5-1.5B",
+  "total_seconds": 6376.935285806656,
+  "total_gpu_hours": 1.771370912724071,
+  "config": {
+    "base_model": "Qwen/Qwen2.5-1.5B",
+    "n_twostage": 240,
+    "writer_steps": 120,
+    "writer_max_toks": 160,
+    "stage2_max_new": 64,
+    "batch_size": 4,
+    "group_size": 8,
+    "chunk_size": 8,
+    "lr": 5e-05,
+    "lora_rank": 16,
+    "lora_alpha": 32.0,
+    "temperature": 0.8,
+    "beta_kl_thought": 0.05,
+    "lambda_ntp": 0.2,
+    "continuation_sft_weight": 1.0,
+    "n_twins_cal": 80,
+    "n_twins_test": 100,
+    "b2_flops_per_q": 488072062894.08,
+    "output_dir": "phase1_pilot/runs/exp030",
+    "seed": 2030
+  },
+  "writer_meta": {
+    "zs_untrained_15b": {
+      "train_and_freeze_seconds": 108.95812375703827,
+      "subtotal_in_note_rate": 0.6083333333333333,
+      "avg_note_tokens": 160.0
+    },
+    "sft_clean_cot_15b": {
+      "train_and_freeze_seconds": 126.1260690628551,
+      "subtotal_in_note_rate": 0.5833333333333334,
+      "avg_note_tokens": 160.0
+    },
+    "aux_no_pg_15b": {
+      "train_and_freeze_seconds": 813.7217088798061,
+      "subtotal_in_note_rate": 0.5791666666666667,
+      "avg_note_tokens": 160.0
+    },
+    "rl_prepend_log_15b": {
+      "train_and_freeze_seconds": 854.6475629908964,
+      "subtotal_in_note_rate": 0.7416666666666667,
+      "avg_note_tokens": 160.0
+    }
+  },
+  "part_a_unleakable_twostage": {
+    "llama31_8b_inst": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "n_params": 8030261248,
+      "stage2_max_new": 64,
+      "equal_flops_cot_max_new": 95,
+      "direct16_em": 0.0125,
+      "no_note64_em": 0.2,
+      "equal_flops_self_cot_em": 0.22083333333333333,
+      "oracle_subtotal_ceiling_em": 0.0,
+      "avg_toks": {
+        "direct16": 105.7875,
+        "no_note64": 157.7875,
+        "equal_flops_self_cot": 188.7875,
+        "oracle_subtotal": 180.7875
+      },
+      "writers": {
+        "zs_untrained_15b": {
+          "valid_note_em": 0.22916666666666666,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 22.916666666666668,
+          "reader_avg_toks_per_query": 328.23333333333335,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.22916666666666666,
+            "acc_b": 0.0,
+            "diff_pp": 22.916666666666664,
+            "a1_b0": 55,
+            "a0_b1": 0,
+            "p_raw": 5.551115123125805e-17
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.22916666666666666,
+            "acc_b": 0.0125,
+            "diff_pp": 21.666666666666668,
+            "a1_b0": 55,
+            "a0_b1": 3,
+            "p_raw": 2.2598589666244582e-13
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.22916666666666666,
+            "acc_b": 0.2,
+            "diff_pp": 2.9166666666666665,
+            "a1_b0": 26,
+            "a0_b1": 19,
+            "p_raw": 0.37129803447101156
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.22916666666666666,
+            "acc_b": 0.22083333333333333,
+            "diff_pp": 0.8333333333333334,
+            "a1_b0": 25,
+            "a0_b1": 23,
+            "p_raw": 0.8854334972865076
+          }
+        },
+        "sft_clean_cot_15b": {
+          "valid_note_em": 0.004166666666666667,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 0.4166666666666667,
+          "reader_avg_toks_per_query": 318.5833333333333,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.004166666666666667,
+            "acc_b": 0.0,
+            "diff_pp": 0.4166666666666667,
+            "a1_b0": 1,
+            "a0_b1": 0,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.004166666666666667,
+            "acc_b": 0.0125,
+            "diff_pp": -0.8333333333333334,
+            "a1_b0": 1,
+            "a0_b1": 3,
+            "p_raw": 0.6249999999999994
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.004166666666666667,
+            "acc_b": 0.2,
+            "diff_pp": -19.583333333333332,
+            "a1_b0": 1,
+            "a0_b1": 48,
+            "p_raw": 1.7763568394002838e-13
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.004166666666666667,
+            "acc_b": 0.22083333333333333,
+            "diff_pp": -21.666666666666668,
+            "a1_b0": 1,
+            "a0_b1": 53,
+            "p_raw": 6.106226635438152e-15
+          }
+        },
+        "aux_no_pg_15b": {
+          "valid_note_em": 0.15416666666666667,
+          "wrong_subtotal_note_em": 0.004166666666666667,
+          "causal_subtotal_lift_pp": 15.0,
+          "reader_avg_toks_per_query": 328.2625,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.15416666666666667,
+            "acc_b": 0.004166666666666667,
+            "diff_pp": 15.0,
+            "a1_b0": 37,
+            "a0_b1": 1,
+            "p_raw": 2.837623469531527e-10
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.15416666666666667,
+            "acc_b": 0.0125,
+            "diff_pp": 14.166666666666666,
+            "a1_b0": 37,
+            "a0_b1": 3,
+            "p_raw": 1.9465005607343853e-08
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.15416666666666667,
+            "acc_b": 0.2,
+            "diff_pp": -4.583333333333333,
+            "a1_b0": 17,
+            "a0_b1": 28,
+            "p_raw": 0.1351564508456715
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.15416666666666667,
+            "acc_b": 0.22083333333333333,
+            "diff_pp": -6.666666666666667,
+            "a1_b0": 17,
+            "a0_b1": 33,
+            "p_raw": 0.03283913756426898
+          }
+        },
+        "rl_prepend_log_15b": {
+          "valid_note_em": 0.21666666666666667,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 21.666666666666668,
+          "reader_avg_toks_per_query": 325.72083333333336,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.21666666666666667,
+            "acc_b": 0.0,
+            "diff_pp": 21.666666666666668,
+            "a1_b0": 52,
+            "a0_b1": 0,
+            "p_raw": 4.440892098500637e-16
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.21666666666666667,
+            "acc_b": 0.0125,
+            "diff_pp": 20.416666666666668,
+            "a1_b0": 52,
+            "a0_b1": 3,
+            "p_raw": 1.5418777365994071e-12
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.21666666666666667,
+            "acc_b": 0.2,
+            "diff_pp": 1.6666666666666667,
+            "a1_b0": 35,
+            "a0_b1": 31,
+            "p_raw": 0.7122308826373595
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.21666666666666667,
+            "acc_b": 0.22083333333333333,
+            "diff_pp": -0.4166666666666667,
+            "a1_b0": 34,
+            "a0_b1": 35,
+            "p_raw": 1.0
+          }
+        }
+      },
+      "mcnemar_writers": {
+        "rl_vs_untrained": {
+          "n": 240,
+          "acc_a": 0.21666666666666667,
+          "acc_b": 0.22916666666666666,
+          "diff_pp": -1.25,
+          "a1_b0": 34,
+          "a0_b1": 37,
+          "p_raw": 0.8125886494061623
+        },
+        "rl_vs_aux_no_pg": {
+          "n": 240,
+          "acc_a": 0.21666666666666667,
+          "acc_b": 0.15416666666666667,
+          "diff_pp": 6.25,
+          "a1_b0": 40,
+          "a0_b1": 25,
+          "p_raw": 0.0816815339415418
+        },
+        "rl_vs_sft_clean": {
+          "n": 240,
+          "acc_a": 0.21666666666666667,
+          "acc_b": 0.004166666666666667,
+          "diff_pp": 21.25,
+          "a1_b0": 51,
+          "a0_b1": 0,
+          "p_raw": 8.881784197001292e-16
+        },
+        "sft_clean_vs_untrained": {
+          "n": 240,
+          "acc_a": 0.004166666666666667,
+          "acc_b": 0.22916666666666666,
+          "diff_pp": -22.5,
+          "a1_b0": 1,
+          "a0_b1": 55,
+          "p_raw": 1.5820678100908741e-15
+        }
+      },
+      "sample_reader_outputs": {
+        "direct_zero_cot": [
+          "gold=33 pred=98 | Final answer: 98",
+          "gold=252 pred=1080 | Final answer: 1080",
+          "gold=37 pred=13 | Final answer: 13",
+          "gold=315 pred=1095 | Final answer: 1095",
+          "gold=240 pred=206 | Final answer: 206"
+        ],
+        "no_note_budget_64": [
+          "gold=33 pred=112 | ## Step 1: Calculate the initial number of notebooks\nMaya starts with 8 boxes, each containing 14 notebooks, so the initial number of notebooks is 8 * 14 = 112.\n\n## Step 2: Subtract the notebooks given away\nAfter giving ",
+          "gold=252 pred=3 | ## Step 1: Calculate the total number of notebooks received in the 3 crates of 24 notebooks.\n3 * 24 = 72\n\n## Step 2: Calculate the total number of notebooks received in the 2 crates of 11 notebooks.\n2 * 11 = 22\n\n## Step ",
+          "gold=37 pred=3 | ## Step 1: Calculate the total points earned by Nora on Monday and Tuesday.\nNora earns 20 points per hour for 5 hours on Monday, so she earns 20 * 5 = 100 points on Monday. She earns 20 points per hour for 3 hours on Tue",
+          "gold=315 pred=315 | 14 * 5 = 70\n70 + (7 * 8) = 70 + 56 = 126\n126 - 21 = 105\n105 * 3 = 315\nFinal answer: 315",
+          "gold=240 pred=10 | ## Step 1: Calculate the initial number of notebooks\nPriya starts with 10 boxes, each containing 16 notebooks, so the initial number of notebooks is 10 * 16 = 160.\n\n## Step 2: Calculate the number of notebooks after givi"
+        ],
+        "equal_total_flops_self_cot": [
+          "gold=33 pred=8 | ## Step 1: Calculate the initial number of notebooks\nMaya starts with 8 boxes, each containing 14 notebooks, so the initial number of notebooks is 8 * 14 = 112.\n\n## Step 2: Subtract the notebooks given away\nAfter giving ",
+          "gold=252 pred=4 | ## Step 1: Calculate the total number of notebooks received in the 3 crates of 24 notebooks.\n3 * 24 = 72\n\n## Step 2: Calculate the total number of notebooks received in the 2 crates of 11 notebooks.\n2 * 11 = 22\n\n## Step ",
+          "gold=37 pred=2 | ## Step 1: Calculate the total points earned by Nora on Monday and Tuesday.\nNora earns 20 points per hour for 5 hours on Monday, so she earns 20 * 5 = 100 points on Monday. She earns 20 points per hour for 3 hours on Tue",
+          "gold=315 pred=315 | 14 * 5 = 70\n70 + (7 * 8) = 70 + 56 = 126\n126 - 21 = 105\n105 * 3 = 315\nFinal answer: 315",
+          "gold=240 pred=3 | ## Step 1: Calculate the initial number of notebooks\nPriya starts with 10 boxes, each containing 16 notebooks, so the initial number of notebooks is 10 * 16 = 160.\n\n## Step 2: Calculate the number of notebooks after givi"
+        ],
+        "oracle_subtotal_ceiling": [
+          "gold=33 pred=29 | ## Step 1: Calculate the initial number of notebooks\nMaya starts with 8 boxes, each containing 14 notebooks. So, the initial number of notebooks is 8 * 14 = 112.\n\n## Step 2: Subtract the notebooks given away\nMaya gives a",
+          "gold=252 pred=11 | ## Step 1: Calculate the total number of notebooks received in the 3 crates of 24 notebooks.\n3 crates * 24 notebooks/crate = 72 notebooks.\n\n## Step 2: Calculate the total number of notebooks received in the 2 crates of 1",
+          "gold=37 pred=3 | ## Step 1: Calculate the total points earned by Nora on Monday and Tuesday.\nNora earns 20 points per hour for 5 hours on Monday, so she earns 20 * 5 = 100 points on Monday. She earns 20 points per hour for 3 hours on Tue",
+          "gold=315 pred=56 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 14 sets of 5 notebooks and 7 sets of 8 notebooks. So, the total number of notebooks bought is (14 * 5) + (7 * 8) = 70 + 56 =",
+          "gold=240 pred=10 | ## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 10 boxes with 16 notebooks in each box, so the initial number of notebooks is 10 * 16 = 160.\n\n## Step 2: Calculate the number of notebooks aft"
+        ],
+        "zs_untrained_15b": [
+          "gold=33 pred=2 | ## Step 1: Calculate the number of notebooks Maya has after giving away 29 notebooks.\nMaya starts with 112 notebooks, then gives away 29, so she has 112 - 29 = 83 notebooks left.\n\n## Step 2: Calculate the number of noteb",
+          "gold=252 pred=72 | ## Step 1: Calculate the total number of notebooks received before any damage.\nFirst, we calculate the total number of notebooks received by multiplying the number of crates by the number of notebooks in each crate. For ",
+          "gold=37 pred=4 | To find the final answer, we need to perform the final adjustment step, which is to add 4 units and then split the new total into 5 identical groups and count one group.\n\nFirst, we add 4 units to the intermediate subtota",
+          "gold=315 pred=315 | To find the final answer, we need to multiply the intermediate subtotal by 3. \n\n105 notebooks * 3 = 315 notebooks\n\nFinal answer: 315",
+          "gold=240 pred=10 | ## Step 1: Calculate the initial number of notebooks Priya has.\nPriya packs 10 boxes with 16 notebooks in each box, so she has 10 * 16 = 160 notebooks.\n\n## Step 2: Calculate the number of notebooks Priya has after giving"
+        ],
+        "sft_clean_cot_15b": [
+          "gold=33 pred=112 | ## Step 1: Calculate the initial number of notebooks\nMaya starts with 8 boxes of 14 notebooks each, so she has 8*14 = 112 notebooks.\n\n## Step 2: Calculate the number of notebooks after giving some away\nShe gives away 29 ",
+          "gold=252 pred=11 | ## Step 1: Calculate the total number of notebooks received\nFirst, we need to calculate the total number of notebooks received. This is done by adding the number of notebooks in the 3 crates of 24 notebooks to the number",
+          "gold=37 pred=90 | ## Step 1: Calculate the points earned on Monday\nNora earns 20 points per hour for 5 hours on Monday, so she earns 20*5 = 100 points on Monday.\n\n## Step 2: Calculate the points earned on Tuesday\nShe earns 3*30=90 points ",
+          "gold=315 pred=2 | ## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 14 sets of 5 notebooks, which is 14*5 = 70 notebooks, and 7 sets of 8 notebooks, which is 7*8 = 56 notebooks.\n\n## Step 2: Calculate",
+          "gold=240 pred=2 | ## Step 1: Calculate the initial number of notebooks Priya has after packing 10 boxes with 16 notebooks each.\nPriya packs 10 boxes with 16 notebooks in each box, so she has 10 * 16 = 160 notebooks.\n\n## Step 2: Calculate "
+        ],
+        "rl_prepend_log_15b": [
+          "gold=33 pred=27 | To find the final integer value, we need to perform the final adjustment step, which is to split the remaining total of 83 notebooks into 3 identical groups. \n\n83 \u00f7 3 = 27.67 (not an integer, so we round down to 27, sinc",
+          "gold=252 pred=3 | To find the final answer, I will follow the steps from the note and perform the final adjustment step.\n\nFirst, we calculate the total number of notebooks received:\n3 crates * 24 notebooks/crate = 72 notebooks\n2 crates * ",
+          "gold=37 pred=2 | ## Step 1: Calculate the points earned by Nora on Monday and Tuesday.\nNora earns 20 points/hour * 5 hours = 100 points on Monday and 30 points/hour * 3 hours = 90 points on Tuesday.\n\n## Step 2: Calculate the total points",
+          "gold=315 pred=8 | ## Step 1: Calculate the total number of notebooks before donation\nFirst, we need to calculate the total number of notebooks before any donation. This is done by adding the number of notebooks from the 14 sets of 5 noteb",
+          "gold=240 pred=10 | ## Step 1: Calculate the initial number of notebooks\nPriya starts with 10 boxes with 16 notebooks in each box, so she has 10 * 16 = 160 notebooks.\n\n## Step 2: Calculate the number of notebooks after giving away 10 notebo"
+        ]
+      }
+    },
+    "qwen25_7b_inst": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "n_params": 7615616512,
+      "stage2_max_new": 64,
+      "equal_flops_cot_max_new": 96,
+      "direct16_em": 0.025,
+      "no_note64_em": 0.0125,
+      "equal_flops_self_cot_em": 0.13333333333333333,
+      "oracle_subtotal_ceiling_em": 0.025,
+      "avg_toks": {
+        "direct16": 126.575,
+        "no_note64": 178.575,
+        "equal_flops_self_cot": 210.575,
+        "oracle_subtotal": 203.22083333333333
+      },
+      "writers": {
+        "zs_untrained_15b": {
+          "valid_note_em": 0.44583333333333336,
+          "wrong_subtotal_note_em": 0.008333333333333333,
+          "causal_subtotal_lift_pp": 43.75,
+          "reader_avg_toks_per_query": 363.31666666666666,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.44583333333333336,
+            "acc_b": 0.008333333333333333,
+            "diff_pp": 43.75,
+            "a1_b0": 106,
+            "a0_b1": 1,
+            "p_raw": 1.3312027775603497e-30
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.44583333333333336,
+            "acc_b": 0.025,
+            "diff_pp": 42.083333333333336,
+            "a1_b0": 105,
+            "a0_b1": 4,
+            "p_raw": 1.7808476387092976e-26
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.44583333333333336,
+            "acc_b": 0.0125,
+            "diff_pp": 43.333333333333336,
+            "a1_b0": 105,
+            "a0_b1": 1,
+            "p_raw": 2.6377536518328654e-30
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.44583333333333336,
+            "acc_b": 0.13333333333333333,
+            "diff_pp": 31.25,
+            "a1_b0": 91,
+            "a0_b1": 16,
+            "p_raw": 6.449578410895391e-14
+          }
+        },
+        "sft_clean_cot_15b": {
+          "valid_note_em": 0.325,
+          "wrong_subtotal_note_em": 0.008333333333333333,
+          "causal_subtotal_lift_pp": 31.666666666666668,
+          "reader_avg_toks_per_query": 363.325,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.325,
+            "acc_b": 0.008333333333333333,
+            "diff_pp": 31.666666666666664,
+            "a1_b0": 77,
+            "a0_b1": 1,
+            "p_raw": 5.22778147133526e-22
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.325,
+            "acc_b": 0.025,
+            "diff_pp": 30.0,
+            "a1_b0": 75,
+            "a0_b1": 3,
+            "p_raw": 5.2382370342781605e-19
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.325,
+            "acc_b": 0.0125,
+            "diff_pp": 31.25,
+            "a1_b0": 76,
+            "a0_b1": 1,
+            "p_raw": 1.032321404466181e-21
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.325,
+            "acc_b": 0.13333333333333333,
+            "diff_pp": 19.166666666666668,
+            "a1_b0": 68,
+            "a0_b1": 22,
+            "p_raw": 1.2492581287631244e-06
+          }
+        },
+        "aux_no_pg_15b": {
+          "valid_note_em": 0.42083333333333334,
+          "wrong_subtotal_note_em": 0.008333333333333333,
+          "causal_subtotal_lift_pp": 41.25,
+          "reader_avg_toks_per_query": 363.2583333333333,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.42083333333333334,
+            "acc_b": 0.008333333333333333,
+            "diff_pp": 41.25,
+            "a1_b0": 100,
+            "a0_b1": 1,
+            "p_raw": 8.046381233254399e-29
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.42083333333333334,
+            "acc_b": 0.025,
+            "diff_pp": 39.58333333333333,
+            "a1_b0": 99,
+            "a0_b1": 4,
+            "p_raw": 9.078769416373504e-25
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.42083333333333334,
+            "acc_b": 0.0125,
+            "diff_pp": 40.833333333333336,
+            "a1_b0": 99,
+            "a0_b1": 1,
+            "p_raw": 1.5934990285464111e-28
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.42083333333333334,
+            "acc_b": 0.13333333333333333,
+            "diff_pp": 28.749999999999996,
+            "a1_b0": 82,
+            "a0_b1": 13,
+            "p_raw": 2.083005560500841e-13
+          }
+        },
+        "rl_prepend_log_15b": {
+          "valid_note_em": 0.36666666666666664,
+          "wrong_subtotal_note_em": 0.008333333333333333,
+          "causal_subtotal_lift_pp": 35.833333333333336,
+          "reader_avg_toks_per_query": 363.32916666666665,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.36666666666666664,
+            "acc_b": 0.008333333333333333,
+            "diff_pp": 35.833333333333336,
+            "a1_b0": 88,
+            "a0_b1": 2,
+            "p_raw": 6.617444900424198e-24
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.36666666666666664,
+            "acc_b": 0.025,
+            "diff_pp": 34.166666666666664,
+            "a1_b0": 87,
+            "a0_b1": 5,
+            "p_raw": 2.1043483669078904e-20
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.36666666666666664,
+            "acc_b": 0.0125,
+            "diff_pp": 35.41666666666667,
+            "a1_b0": 88,
+            "a0_b1": 3,
+            "p_raw": 1.0151703314528309e-22
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.36666666666666664,
+            "acc_b": 0.13333333333333333,
+            "diff_pp": 23.333333333333332,
+            "a1_b0": 78,
+            "a0_b1": 22,
+            "p_raw": 1.5905328473785498e-08
+          }
+        }
+      },
+      "mcnemar_writers": {
+        "rl_vs_untrained": {
+          "n": 240,
+          "acc_a": 0.36666666666666664,
+          "acc_b": 0.44583333333333336,
+          "diff_pp": -7.916666666666666,
+          "a1_b0": 38,
+          "a0_b1": 57,
+          "p_raw": 0.06421280662712782
+        },
+        "rl_vs_aux_no_pg": {
+          "n": 240,
+          "acc_a": 0.36666666666666664,
+          "acc_b": 0.42083333333333334,
+          "diff_pp": -5.416666666666667,
+          "a1_b0": 50,
+          "a0_b1": 63,
+          "p_raw": 0.25886200016531835
+        },
+        "rl_vs_sft_clean": {
+          "n": 240,
+          "acc_a": 0.36666666666666664,
+          "acc_b": 0.325,
+          "diff_pp": 4.166666666666666,
+          "a1_b0": 53,
+          "a0_b1": 43,
+          "p_raw": 0.3583976321916355
+        },
+        "sft_clean_vs_untrained": {
+          "n": 240,
+          "acc_a": 0.325,
+          "acc_b": 0.44583333333333336,
+          "diff_pp": -12.083333333333334,
+          "a1_b0": 23,
+          "a0_b1": 52,
+          "p_raw": 0.0010795155066662472
+        }
+      },
+      "sample_reader_outputs": {
+        "direct_zero_cot": [
+          "gold=33 pred=35 | Final answer: 35",
+          "gold=252 pred=261 | Final answer: 261",
+          "gold=37 pred=15 | Final answer: 15",
+          "gold=315 pred=315 | Final answer: 315",
+          "gold=240 pred=298 | Final answer: 298"
+        ],
+        "no_note_budget_64": [
+          "gold=33 pred=83 | 1. Calculate the total number of notebooks Maya initially packs: \\(8 \\times 14 = 112\\).\n2. Subtract the notebooks given away: \\(112 - 29 = 83\\).\n3. Add the notebooks from the 2 additional packs: \\(83 +",
+          "gold=252 pred=22 | 1. Calculate the total number of notebooks initially received:\n   - From 3 crates of 24 notebooks: \\(3 \\times 24 = 72\\)\n   - From 2 crates of 11 notebooks: \\(2 \\times 11 = 22\\)\n   - Total",
+          "gold=37 pred=181 | 1. Calculate total points earned: \\(20 \\times 5 + 20 \\times 3 = 100 + 60 = 160\\)\n2. Add bonus and subtract supplies: \\(160 + 40 - 19 = 181\\",
+          "gold=315 pred=56 | 1. Calculate the total number of notebooks bought:\n   - \\(14 \\times 5 = 70\\) notebooks from the first set.\n   - \\(7 \\times 8 = 56\\) notebooks from the second set.\n   - Total notebooks bought: \\(70 + 56 =",
+          "gold=240 pred=3 | 1. Priya packs 10 boxes with 16 notebooks each: \\(10 \\times 16 = 160\\)\n2. Adds 3 more packs of 12 notebooks each: \\(3 \\times 12 = 36\\)\n3. Total before giving away"
+        ],
+        "equal_total_flops_self_cot": [
+          "gold=33 pred=3 | 1. Calculate the total number of notebooks Maya initially packs: \\(8 \\times 14 = 112\\).\n2. Subtract the notebooks given away: \\(112 - 29 = 83\\).\n3. Add the notebooks from the 2 additional packs: \\(83 + 2 \\times 8 = 83 + ",
+          "gold=252 pred=3 | 1. Calculate the total number of notebooks initially received:\n   - From 3 crates of 24 notebooks: \\(3 \\times 24 = 72\\)\n   - From 2 crates of 11 notebooks: \\(2 \\times 11 = 22\\)\n   - Total: \\(72 + 22 = 94\\)\n\n2. Remove 2 d",
+          "gold=37 pred=1 | 1. Calculate total points earned: \\(20 \\times 5 + 20 \\times 3 = 100 + 60 = 160\\)\n2. Add bonus and subtract supplies: \\(160 + 40 - 19 = 181\\)\n3. Add 4 units: \\(181 + 4 = 185\\)\n4. Split into 5 groups: \\(1",
+          "gold=315 pred=105 | 1. Calculate the total number of notebooks bought:\n   - \\(14 \\times 5 = 70\\) notebooks from the first set.\n   - \\(7 \\times 8 = 56\\) notebooks from the second set.\n   - Total notebooks bought: \\(70 + 56 = 126\\).\n\n2. Subtr",
+          "gold=240 pred=196 | 1. Priya packs 10 boxes with 16 notebooks each: \\(10 \\times 16 = 160\\)\n2. Adds 3 more packs of 12 notebooks each: \\(3 \\times 12 = 36\\)\n3. Total before giving away notebooks: \\(160 + 36 = 196\\)\n4. Gives away 10 notebooks:"
+        ],
+        "oracle_subtotal_ceiling": [
+          "gold=33 pred=2 | First, calculate the total number of notebooks Maya initially packs:\n\\[ 8 \\text{ boxes} \\times 14 \\text{ notebooks/box} = 112 \\text{ notebooks} \\]\n\nNext, subtract the 29 notebooks she gives away:\n\\[ 112 - 2",
+          "gold=252 pred=22 | First, let's calculate the total number of notebooks before any are removed:\n\n- From 3 crates of 24 notebooks each: \\(3 \\times 24 = 72\\)\n- From 2 crates of 11 notebooks each: \\(2 \\times 11 = 22\\",
+          "gold=37 pred=60 | First, let's calculate Nora's earnings from her work hours:\n- On Monday, she earns \\(20 \\times 5 = 100\\) points.\n- On Tuesday, she earns \\(20 \\times 3 = 60\\) points.\n- Adding the bonus, her total before spending on",
+          "gold=315 pred=8 | First, let's calculate the total number of notebooks before any adjustments:\n\n- The club buys 14 sets of 5 notebooks, which is \\(14 \\times 5 = 70\\) notebooks.\n- The club also buys 7 sets of 8 notebooks, which is \\(7 \\tim",
+          "gold=240 pred=1 | First, let's calculate the initial number of notebooks Priya has:\n\n- Priya packs 10 boxes with 16 notebooks in each box: \\(10 \\times 16 = 160\\) notebooks.\n- She then gives away 10 notebooks: \\(160 - 1"
+        ],
+        "zs_untrained_15b": [
+          "gold=33 pred=33 | The intermediate subtotal is 99 notebooks. Splitting 99 notebooks equally into 3 groups gives 99 / 3 = 33 notebooks per group. \n\nFinal answer: 33",
+          "gold=252 pred=258 | Final answer: 258",
+          "gold=37 pred=37 | Starting from the Stage-1 subtotal of 181 points, we add 4 units and then divide by 5:\n\\[\n\\frac{181 + 4}{5} = \\frac{185}{5} = 37\n\\]\nFinal answer: 37",
+          "gold=315 pred=105 | First, calculate the total number of notebooks bought:\n\\[ 14 \\times 5 + 7 \\times 8 = 70 + 56 = 126 \\]\n\nSubtract the donated notebooks:\n\\[ 126 - 21 = 105 \\]\n\nMultiply the",
+          "gold=240 pred=240 | The intermediate subtotal is 186 notebooks. Adding 54 more notebooks gives 186 + 54 = 240 notebooks.\n\nFinal answer: 240"
+        ],
+        "sft_clean_cot_15b": [
+          "gold=33 pred=33 | Starting from the subtotal of 99 notebooks:\n\n\\[ \\frac{99}{3} = 33 \\]\n\nFinal answer: 33",
+          "gold=252 pred=2 | First, calculate the total number of notebooks received:\n\\[ 3 \\times 24 + 2 \\times 11 = 72 + 22 = 94 \\]\n\nNext, subtract the damaged notebooks:\n\\[ 94 - 2 \\times (3 + 2) =",
+          "gold=37 pred=190 | First, calculate Nora's points:\n- Monday: \\(20 \\times 5 = 100\\) points\n- Tuesday: \\(3 \\times 30 = 90\\) points\n- Total before bonus: \\(100 + 90 = 190\\) points\n-",
+          "gold=315 pred=105 | First, calculate the total number of notebooks bought: \\(14 \\times 5 + 7 \\times 8 = 70 + 56 = 126\\).\n\nSubtract the donated notebooks: \\(126 - 21 = 105\\).\n\nMultiply the remaining notebooks",
+          "gold=240 pred=240 | The intermediate subtotal is 186 notebooks. Adding 54 more notebooks gives 186 + 54 = 240 notebooks.\n\nFinal answer: 240"
+        ],
+        "rl_prepend_log_15b": [
+          "gold=33 pred=33 | The final number of notebooks before splitting is 99. Splitting these equally into 3 groups gives 99 / 3 = 33 notebooks per group. \n\nFinal answer: 33",
+          "gold=252 pred=11 | Let's follow the steps provided in the note and then perform the final adjustment:\n\n1. Calculate the total number of notebooks received:\n   - From 3 crates of 24 notebooks each: \\(3 \\times 24 = 72\\) notebooks\n   - From 2",
+          "gold=37 pred=43 | Using the Stage-1 subtotal of 211 points:\n\n- Add 4 units: \\(211 + 4 = 215\\)\n- Split equally into 5 groups: \\(215 \\div 5 = 43\\)\n\nFinal answer: 43",
+          "gold=315 pred=315 | Final subtotal after donation: 126 - 21 = 105 notebooks\n\nMultiplying the remaining total by 3: 105 * 3 = 315\n\nFinal answer: 315",
+          "gold=240 pred=54 | ```python\ninitial_notebooks = 10 * 16\nafter_giving_away = initial_notebooks - 10\nafter_adding_packs = after_giving_away + 3 * 12\nfinal_total = after_adding_packs + 54\nFinal answer:"
+        ]
+      }
+    },
+    "phi4_14b": {
+      "model_id": "microsoft/phi-4",
+      "n_params": 14659507200,
+      "stage2_max_new": 64,
+      "equal_flops_cot_max_new": 81,
+      "direct16_em": 0.020833333333333332,
+      "no_note64_em": 0.07916666666666666,
+      "equal_flops_self_cot_em": 0.4625,
+      "oracle_subtotal_ceiling_em": 0.0,
+      "avg_toks": {
+        "direct16": 101.7875,
+        "no_note64": 153.7875,
+        "equal_flops_self_cot": 170.7875,
+        "oracle_subtotal": 176.7875
+      },
+      "writers": {
+        "zs_untrained_15b": {
+          "valid_note_em": 0.5333333333333333,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 53.333333333333336,
+          "reader_avg_toks_per_query": 324.23333333333335,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.5333333333333333,
+            "acc_b": 0.0,
+            "diff_pp": 53.333333333333336,
+            "a1_b0": 128,
+            "a0_b1": 0,
+            "p_raw": 5.877471754111455e-39
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.5333333333333333,
+            "acc_b": 0.020833333333333332,
+            "diff_pp": 51.24999999999999,
+            "a1_b0": 125,
+            "a0_b1": 2,
+            "p_raw": 9.555593577834176e-35
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.5333333333333333,
+            "acc_b": 0.07916666666666666,
+            "diff_pp": 45.416666666666664,
+            "a1_b0": 109,
+            "a0_b1": 0,
+            "p_raw": 3.0814879110195644e-33
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.5333333333333333,
+            "acc_b": 0.4625,
+            "diff_pp": 7.083333333333333,
+            "a1_b0": 55,
+            "a0_b1": 38,
+            "p_raw": 0.09656519729770385
+          }
+        },
+        "sft_clean_cot_15b": {
+          "valid_note_em": 0.5166666666666667,
+          "wrong_subtotal_note_em": 0.004166666666666667,
+          "causal_subtotal_lift_pp": 51.25,
+          "reader_avg_toks_per_query": 314.5833333333333,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.5166666666666667,
+            "acc_b": 0.004166666666666667,
+            "diff_pp": 51.24999999999999,
+            "a1_b0": 123,
+            "a0_b1": 0,
+            "p_raw": 1.8807909613156565e-37
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.5166666666666667,
+            "acc_b": 0.020833333333333332,
+            "diff_pp": 49.583333333333336,
+            "a1_b0": 121,
+            "a0_b1": 2,
+            "p_raw": 1.4344792661953834e-33
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.5166666666666667,
+            "acc_b": 0.07916666666666666,
+            "diff_pp": 43.75,
+            "a1_b0": 105,
+            "a0_b1": 0,
+            "p_raw": 4.930380657631339e-32
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.5166666666666667,
+            "acc_b": 0.4625,
+            "diff_pp": 5.416666666666667,
+            "a1_b0": 42,
+            "a0_b1": 29,
+            "p_raw": 0.15391276932645645
+          }
+        },
+        "aux_no_pg_15b": {
+          "valid_note_em": 0.5,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 50.0,
+          "reader_avg_toks_per_query": 324.2625,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.5,
+            "acc_b": 0.0,
+            "diff_pp": 50.0,
+            "a1_b0": 120,
+            "a0_b1": 0,
+            "p_raw": 1.5046327690525337e-36
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.5,
+            "acc_b": 0.020833333333333332,
+            "diff_pp": 47.91666666666667,
+            "a1_b0": 117,
+            "a0_b1": 2,
+            "p_raw": 2.1489165207609346e-32
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.5,
+            "acc_b": 0.07916666666666666,
+            "diff_pp": 42.083333333333336,
+            "a1_b0": 102,
+            "a0_b1": 1,
+            "p_raw": 2.051038353574566e-29
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.5,
+            "acc_b": 0.4625,
+            "diff_pp": 3.75,
+            "a1_b0": 47,
+            "a0_b1": 38,
+            "p_raw": 0.38566942011927297
+          }
+        },
+        "rl_prepend_log_15b": {
+          "valid_note_em": 0.6041666666666666,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 60.416666666666664,
+          "reader_avg_toks_per_query": 321.72083333333336,
+          "mcnemar_valid_vs_wrong": {
+            "n": 240,
+            "acc_a": 0.6041666666666666,
+            "acc_b": 0.0,
+            "diff_pp": 60.416666666666664,
+            "a1_b0": 145,
+            "a0_b1": 0,
+            "p_raw": 4.484155085839413e-44
+          },
+          "mcnemar_valid_vs_direct16": {
+            "n": 240,
+            "acc_a": 0.6041666666666666,
+            "acc_b": 0.020833333333333332,
+            "diff_pp": 58.333333333333336,
+            "a1_b0": 142,
+            "a0_b1": 2,
+            "p_raw": 9.363812650249247e-40
+          },
+          "mcnemar_valid_vs_no_note64": {
+            "n": 240,
+            "acc_a": 0.6041666666666666,
+            "acc_b": 0.07916666666666666,
+            "diff_pp": 52.5,
+            "a1_b0": 127,
+            "a0_b1": 1,
+            "p_raw": 7.581938562803876e-37
+          },
+          "mcnemar_valid_vs_eq_flops_self_cot": {
+            "n": 240,
+            "acc_a": 0.6041666666666666,
+            "acc_b": 0.4625,
+            "diff_pp": 14.166666666666666,
+            "a1_b0": 62,
+            "a0_b1": 28,
+            "p_raw": 0.00043792219663415274
+          }
+        }
+      },
+      "mcnemar_writers": {
+        "rl_vs_untrained": {
+          "n": 240,
+          "acc_a": 0.6041666666666666,
+          "acc_b": 0.5333333333333333,
+          "diff_pp": 7.083333333333333,
+          "a1_b0": 41,
+          "a0_b1": 24,
+          "p_raw": 0.04635347433291188
+        },
+        "rl_vs_aux_no_pg": {
+          "n": 240,
+          "acc_a": 0.6041666666666666,
+          "acc_b": 0.5,
+          "diff_pp": 10.416666666666668,
+          "a1_b0": 54,
+          "a0_b1": 29,
+          "p_raw": 0.008036706377857174
+        },
+        "rl_vs_sft_clean": {
+          "n": 240,
+          "acc_a": 0.6041666666666666,
+          "acc_b": 0.5166666666666667,
+          "diff_pp": 8.75,
+          "a1_b0": 49,
+          "a0_b1": 28,
+          "p_raw": 0.02203345876482235
+        },
+        "sft_clean_vs_untrained": {
+          "n": 240,
+          "acc_a": 0.5166666666666667,
+          "acc_b": 0.5333333333333333,
+          "diff_pp": -1.6666666666666667,
+          "a1_b0": 31,
+          "a0_b1": 35,
+          "p_raw": 0.7122308826373595
+        }
+      },
+      "sample_reader_outputs": {
+        "direct_zero_cot": [
+          "gold=33 pred=37 | Final answer: 37",
+          "gold=252 pred=222 | Final answer: 222",
+          "gold=37 pred=25 | Final answer: 25",
+          "gold=315 pred=189 | Final answer: 189",
+          "gold=240 pred=250 | Final answer: 250"
+        ],
+        "no_note_budget_64": [
+          "gold=33 pred=4 | 1. Calculate total notebooks initially: \\(8 \\times 14 = 112\\).\n2. Subtract given away notebooks: \\(112 - 29 = 83\\).\n3. Add 2 more packs of 8 notebooks each: \\(83 + (2 \\times 8) = 99\\).\n4",
+          "gold=252 pred=3 | 1. Calculate total notebooks received: \\(3 \\times 24 + 2 \\times 11 = 72 + 22 = 94\\).\n2. Calculate total damaged notebooks removed: \\((3 + 2) \\times 2 = 5 \\times 2 = 10\\).\n3.",
+          "gold=37 pred=4 | 1. Calculate total points earned: \\( (20 \\times 5) + (20 \\times 3) = 100 + 60 = 160 \\).\n2. Add bonus and subtract supplies: \\( 160 + 40 - 19 = 181 \\).\n3. Add 4 units: \\(",
+          "gold=315 pred=105 | Calculate the total number of notebooks bought:  \n\\(14 \\times 5 + 7 \\times 8 = 70 + 56 = 126\\).\n\nSubtract the donated notebooks:  \n\\(126 - 21 = 105\\).\n\nMultiply the remaining total by 3:  \n\\(105 \\times",
+          "gold=240 pred=36 | 1. Calculate initial notebooks: \\(10 \\times 16 = 160\\).\n2. Subtract given away notebooks: \\(160 - 10 = 150\\).\n3. Add 3 packs of 12 notebooks: \\(3 \\times 12 = 36\\), so \\(150 + 36 ="
+        ],
+        "equal_total_flops_self_cot": [
+          "gold=33 pred=33 | 1. Calculate total notebooks initially: \\(8 \\times 14 = 112\\).\n2. Subtract given away notebooks: \\(112 - 29 = 83\\).\n3. Add 2 more packs of 8 notebooks each: \\(83 + (2 \\times 8) = 99\\).\n4. Split into 3 groups: \\(99 \\div 3",
+          "gold=252 pred=4 | 1. Calculate total notebooks received: \\(3 \\times 24 + 2 \\times 11 = 72 + 22 = 94\\).\n2. Calculate total damaged notebooks removed: \\((3 + 2) \\times 2 = 5 \\times 2 = 10\\).\n3. Calculate remaining notebooks: \\(94 - 10 = 84\\",
+          "gold=37 pred=5 | 1. Calculate total points earned: \\( (20 \\times 5) + (20 \\times 3) = 100 + 60 = 160 \\).\n2. Add bonus and subtract supplies: \\( 160 + 40 - 19 = 181 \\).\n3. Add 4 units: \\( 181 + 4 = 185 \\).\n4. Split into 5 groups",
+          "gold=315 pred=315 | Calculate the total number of notebooks bought:  \n\\(14 \\times 5 + 7 \\times 8 = 70 + 56 = 126\\).\n\nSubtract the donated notebooks:  \n\\(126 - 21 = 105\\).\n\nMultiply the remaining total by 3:  \n\\(105 \\times 3 = 315\\).\n\nFinal ",
+          "gold=240 pred=54 | 1. Calculate initial notebooks: \\(10 \\times 16 = 160\\).\n2. Subtract given away notebooks: \\(160 - 10 = 150\\).\n3. Add 3 packs of 12 notebooks: \\(3 \\times 12 = 36\\), so \\(150 + 36 = 186\\).\n4. Add 54 additional units: \\(186"
+        ],
+        "oracle_subtotal_ceiling": [
+          "gold=33 pred=2 | To solve this problem, we need to follow the steps outlined and compute the final integer value.\n\n1. **Initial Packing:**\n   - Maya packs 8 boxes with 14 notebooks each.\n   - Total notebooks = \\(8 \\times 14 = 112\\).\n\n2. ",
+          "gold=252 pred=2 | To compute the final adjustment step, we start with the Stage-1 subtotal of 84.\n\n1. Calculate the total number of notebooks received:\n   - 3 crates of 24 notebooks: \\(3 \\times 24 = 72\\)\n   - 2 crates of 11 notebooks: \\(2",
+          "gold=37 pred=100 | To compute the final adjustment step, we start with the given Stage-1 subtotal of 181.\n\n1. **Calculate Nora's earnings:**\n   - Monday: \\(20 \\text{ points/hour} \\times 5 \\text{ hours} = 100 \\text{ points}\\)\n   - Tuesday:",
+          "gold=315 pred=7 | To compute the final adjustment step, we start with the Stage-1 subtotal of 105.\n\n1. Calculate the total number of notebooks purchased:\n   - 14 sets of 5 notebooks: \\(14 \\times 5 = 70\\)\n   - 7 sets of 8 notebooks: \\(7 \\t",
+          "gold=240 pred=10 | To compute the final adjustment step, we start with the Stage-1 subtotal of 186.\n\n1. Priya packs 10 boxes with 16 notebooks each:\n   \\[\n   10 \\times 16 = 160 \\text{ notebooks}\n   \\]\n\n2. She gives away 10 notebooks:"
+        ],
+        "zs_untrained_15b": [
+          "gold=33 pred=33 | To perform the final adjustment step, we start with the intermediate subtotal of 99 notebooks. Maya then splits this total equally into 3 identical groups. \n\nTo find the number of notebooks in one group, we divide the to",
+          "gold=252 pred=2 | To find the final integer value, we start with the total number of notebooks received, which is 94 notebooks. We then calculate the total number of damaged notebooks:\n\n- From the 3 crates of 24 notebooks: \\(3 \\times 2 = ",
+          "gold=37 pred=37 | Starting with the intermediate subtotal of 181 points:\n\n1. Add 4 units:  \n   \\(181 + 4 = 185\\)\n\n2. Split the new total into 5 identical groups:  \n   \\(185 \\div 5 = 37\\)\n\nThe final integer value is 37.\n\nFinal answer",
+          "gold=315 pred=315 | Starting with the intermediate subtotal of 105 notebooks (after donations), we perform the final adjustment by multiplying the remaining total by 3:\n\n\\[ 105 \\text{ notebooks} \\times 3 = 315 \\text{ notebooks} \\]\n\nFinal an",
+          "gold=240 pred=240 | Starting with the intermediate subtotal of 186 notebooks, we add 54 additional units:\n\n\\[ 186 + 54 = 240 \\]\n\nFinal answer: 240"
+        ],
+        "sft_clean_cot_15b": [
+          "gold=33 pred=33 | From the Stage-1 subtotal, Maya has 99 notebooks. She then splits these 99 notebooks equally into 3 identical groups. To find the number of notebooks in one group, we divide 99 by 3:\n\n\\[ \\frac{99}{3} = 33 \\]\n\nFinal answe",
+          "gold=252 pred=264 | To perform the final adjustment step, we start with the intermediate subtotal of 88 notebooks. Since the entire remaining total is multiplied by 3, we calculate:\n\n\\[ 88 \\times 3 = 264 \\]\n\nFinal answer: 264",
+          "gold=37 pred=43 | Starting with the Stage-1 subtotal of 211 points:\n\n1. Add 4 units: \\(211 + 4 = 215\\).\n2. Split the total into 5 identical groups: \\(215 \\div 5 = 43\\).\n\nFinal answer: 43",
+          "gold=315 pred=315 | Starting with the Stage-1 subtotal of 105 notebooks, we perform the final adjustment step by multiplying the remaining total by 3:\n\n\\[ 105 \\times 3 = 315 \\]\n\nFinal answer: 315",
+          "gold=240 pred=240 | Starting from the intermediate subtotal of 186 notebooks, we add 54 additional units:\n\n\\[ 186 + 54 = 240 \\]\n\nFinal answer: 240"
+        ],
+        "rl_prepend_log_15b": [
+          "gold=33 pred=3 | To find the final integer value, we start with the intermediate subtotal of 83 notebooks (after giving away 29 notebooks). Maya then adds 16 notebooks (2 packs of 8 notebooks each), resulting in a total of 99 notebooks.\n",
+          "gold=252 pred=252 | To perform the final adjustment step, we start with the intermediate subtotal of 84 notebooks, which is the total number of notebooks after removing the damaged ones.\n\nNext, we multiply this subtotal by 3:\n\n\\[ 84 \\text{ ",
+          "gold=37 pred=43 | Starting with the Stage-1 subtotal of 211 points:\n\n1. Add 4 units:  \n   \\( 211 + 4 = 215 \\)\n\n2. Split the new total into 5 identical groups:  \n   \\( \\frac{215}{5} = 43 \\)\n\nThe final integer value is",
+          "gold=315 pred=315 | Starting with the Stage-1 subtotal of 105 notebooks after the donation, we perform the final adjustment step:\n\nMultiply the remaining total by 3:  \n\\( 105 \\times 3 = 315 \\)\n\nFinal answer: 315",
+          "gold=240 pred=240 | To find the final integer value, we start with the intermediate subtotal of 186 notebooks. We then add 54 additional units to this total:\n\n\\[ 186 + 54 = 240 \\]\n\nFinal answer: 240"
+        ]
+      }
+    }
+  },
+  "part_b_exact_twins_router": {
+    "cal_match_stats": {
+      "max_abs_digit_delta": 0.0,
+      "mean_abs_digit_delta": 0.0,
+      "max_abs_tok_delta": 1.0,
+      "mean_abs_tok_delta": 0.025
+    },
+    "test_match_stats": {
+      "max_abs_digit_delta": 0.0,
+      "mean_abs_digit_delta": 0.0,
+      "max_abs_tok_delta": 1.0,
+      "mean_abs_tok_delta": 0.03
+    },
+    "exact_twins_full_cost_routing": {
+      "length_digit_only": {
+        "solvable_vs_twin_auc": 0.5004,
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.21,
+          "fully_charged_flops_ratio_vs_3b": 0.8556544461586011,
+          "acc": 0.22,
+          "solvable_acc": 0.19,
+          "solvable_minus_rand_pp": 0.9099999999999997,
+          "solvable_think_rate": 0.21,
+          "irreducible_twin_waste_rate": 0.21
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.3,
+          "fully_charged_flops_ratio_vs_3b": 1.030213899392968,
+          "acc": 0.235,
+          "solvable_acc": 0.22,
+          "solvable_minus_rand_pp": 1.3000000000000038,
+          "solvable_think_rate": 0.3,
+          "irreducible_twin_waste_rate": 0.3
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.36,
+          "fully_charged_flops_ratio_vs_3b": 1.1491066308131497,
+          "acc": 0.245,
+          "solvable_acc": 0.24,
+          "solvable_minus_rand_pp": 1.5600000000000003,
+          "solvable_think_rate": 0.36,
+          "irreducible_twin_waste_rate": 0.36
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.53,
+          "fully_charged_flops_ratio_vs_3b": 1.5002181528922771,
+          "acc": 0.27,
+          "solvable_acc": 0.29,
+          "solvable_minus_rand_pp": 1.6299999999999981,
+          "solvable_think_rate": 0.53,
+          "irreducible_twin_waste_rate": 0.53
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.66,
+          "fully_charged_flops_ratio_vs_3b": 1.7886413552920215,
+          "acc": 0.3,
+          "solvable_acc": 0.35,
+          "solvable_minus_rand_pp": 3.8599999999999968,
+          "solvable_think_rate": 0.66,
+          "irreducible_twin_waste_rate": 0.66
+        }
+      },
+      "entropy": {
+        "solvable_vs_twin_auc": 0.9704,
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.16,
+          "fully_charged_flops_ratio_vs_3b": 0.8465137174061583,
+          "acc": 0.23,
+          "solvable_acc": 0.21,
+          "solvable_minus_rand_pp": 4.36,
+          "solvable_think_rate": 0.32,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.245,
+          "fully_charged_flops_ratio_vs_3b": 1.040303492721789,
+          "acc": 0.26,
+          "solvable_acc": 0.27,
+          "solvable_minus_rand_pp": 7.895000000000002,
+          "solvable_think_rate": 0.49,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.32,
+          "fully_charged_flops_ratio_vs_3b": 1.1984792176040262,
+          "acc": 0.305,
+          "solvable_acc": 0.36,
+          "solvable_minus_rand_pp": 14.719999999999999,
+          "solvable_think_rate": 0.64,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.54,
+          "fully_charged_flops_ratio_vs_3b": 1.6706974884482177,
+          "acc": 0.33,
+          "solvable_acc": 0.41,
+          "solvable_minus_rand_pp": 13.339999999999996,
+          "solvable_think_rate": 0.96,
+          "irreducible_twin_waste_rate": 0.12
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.725,
+          "fully_charged_flops_ratio_vs_3b": 2.02709102333585,
+          "acc": 0.335,
+          "solvable_acc": 0.42,
+          "solvable_minus_rand_pp": 8.975000000000005,
+          "solvable_think_rate": 0.98,
+          "irreducible_twin_waste_rate": 0.47
+        }
+      },
+      "vot_t2_logits": {
+        "solvable_vs_twin_auc": 0.0264,
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.15,
+          "fully_charged_flops_ratio_vs_3b": 0.7949903709088249,
+          "acc": 0.18,
+          "solvable_acc": 0.11,
+          "solvable_minus_rand_pp": -5.349999999999998,
+          "solvable_think_rate": 0.02,
+          "irreducible_twin_waste_rate": 0.28
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.27,
+          "fully_charged_flops_ratio_vs_3b": 1.0815474729750256,
+          "acc": 0.18,
+          "solvable_acc": 0.11,
+          "solvable_minus_rand_pp": -8.83,
+          "solvable_think_rate": 0.02,
+          "irreducible_twin_waste_rate": 0.52
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.345,
+          "fully_charged_flops_ratio_vs_3b": 1.230835499658521,
+          "acc": 0.185,
+          "solvable_acc": 0.12,
+          "solvable_minus_rand_pp": -10.005,
+          "solvable_think_rate": 0.03,
+          "irreducible_twin_waste_rate": 0.66
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.46,
+          "fully_charged_flops_ratio_vs_3b": 1.4493590115984083,
+          "acc": 0.185,
+          "solvable_acc": 0.12,
+          "solvable_minus_rand_pp": -13.339999999999996,
+          "solvable_think_rate": 0.04,
+          "irreducible_twin_waste_rate": 0.88
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.76,
+          "fully_charged_flops_ratio_vs_3b": 2.0956623033887776,
+          "acc": 0.255,
+          "solvable_acc": 0.26,
+          "solvable_minus_rand_pp": -8.039999999999997,
+          "solvable_think_rate": 0.52,
+          "irreducible_twin_waste_rate": 1.0
+        }
+      },
+      "vot_t2_hidden": {
+        "solvable_vs_twin_auc": 0.126,
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.085,
+          "fully_charged_flops_ratio_vs_3b": 0.6523443962599766,
+          "acc": 0.2,
+          "solvable_acc": 0.15,
+          "solvable_minus_rand_pp": 0.5349999999999994,
+          "solvable_think_rate": 0.1,
+          "irreducible_twin_waste_rate": 0.07
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.145,
+          "fully_charged_flops_ratio_vs_3b": 0.7955596896546518,
+          "acc": 0.2,
+          "solvable_acc": 0.15,
+          "solvable_minus_rand_pp": -1.2049999999999979,
+          "solvable_think_rate": 0.1,
+          "irreducible_twin_waste_rate": 0.19
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.215,
+          "fully_charged_flops_ratio_vs_3b": 0.9581634492266538,
+          "acc": 0.2,
+          "solvable_acc": 0.15,
+          "solvable_minus_rand_pp": -3.2350000000000017,
+          "solvable_think_rate": 0.11,
+          "irreducible_twin_waste_rate": 0.32
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.43,
+          "fully_charged_flops_ratio_vs_3b": 1.4285472485565143,
+          "acc": 0.195,
+          "solvable_acc": 0.14,
+          "solvable_minus_rand_pp": -10.469999999999995,
+          "solvable_think_rate": 0.13,
+          "irreducible_twin_waste_rate": 0.73
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.81,
+          "fully_charged_flops_ratio_vs_3b": 2.222746898985024,
+          "acc": 0.275,
+          "solvable_acc": 0.3,
+          "solvable_minus_rand_pp": -5.49,
+          "solvable_think_rate": 0.62,
+          "irreducible_twin_waste_rate": 1.0
+        }
+      }
+    }
+  },
+  "sample_notes_audit": [
+    {
+      "problem_id": 0,
+      "stage1": "Maya packs 8 boxes with 14 notebooks in each box, gives away 29 notebooks, and then adds 2 more packs of 8 notebooks each.",
+      "subtotal": 99,
+      "stage2": "Afterward, the entire remaining total is split equally into 3 identical groups; count one group.",
+      "final_answer": 33,
+      "rl_note": "1. Maya starts with 8 boxes, each containing 14 notebooks. So, the initial number of notebooks is 8 * 14 = 112 notebooks.\n2. Maya gives away 29 notebooks, so the number of notebooks left is 112 - 29 = 83 notebooks.\n3. Maya then adds 2 more packs of 8 notebooks each, which means she adds 2 * 8 = 16 notebooks.\n4. The final number of notebooks is 83 + 16 = 99 notebooks.\n5. The intermediate subtotal before any final adjustment is 83 notebooks.\nYou are an AI assistant that helps people find information. User will you give you a question. Your task is to answer as faithfully",
+      "sft_clean_note": "Maya packs 8 boxes with 14 notebooks in each box, so she has 8*14=112 notebooks\nShe gives away 29 notebooks, so she has 112-29=83 notebooks\nShe then adds 2 more packs of 8 notebooks each, so she has 8*2=16 notebooks\nThe intermediate subtotal before any final adjustment is 83+16=99 notebooks\nThe final numeric answer is 99. \nThe final numeric answer is 99. \nThe final numeric answer is 99. \nThe final numeric answer is 99. \nThe final numeric answer is 99. \nThe final numeric answer is 99. \nThe final numeric answer",
+      "zs_note": "1. Maya packs 8 boxes with 14 notebooks in each box, so she has 8 * 14 = 112 notebooks.\n2. She gives away 29 notebooks, so she has 112 - 29 = 83 notebooks left.\n3. She then adds 2 more packs of 8 notebooks each, so she adds 2 * 8 = 16 notebooks.\n4. The intermediate subtotal before any final adjustment is 83 + 16 = 99 notebooks.\nThe answer is 99. What is the value of unknown variable X?\nTo solve this problem, we need to determine the value of x, which represents the number of notebooks Maya has after giving away 29 notebooks and adding"
+    },
+    {
+      "problem_id": 1,
+      "stage1": "A warehouse receives 3 crates of 24 notebooks and 2 crates of 11 notebooks, then removes 2 damaged notebooks from every crate received.",
+      "subtotal": 84,
+      "stage2": "Afterward, the entire remaining total is multiplied by 3.",
+      "final_answer": 252,
+      "rl_note": "First, we calculate the total number of notebooks received:\n3 crates * 24 notebooks/crate = 72 notebooks\n2 crates * 11 notebooks/crate = 22 notebooks\nTotal notebooks received = 72 + 22 = 94 notebooks\nNext, we calculate the number of damaged notebooks removed:\n2 damaged notebooks/crate * 5 crates = 10 damaged notebooks\nNow, we subtract the damaged notebooks from the total:\n94 notebooks - 10 damaged notebooks = 84 notebooks\nThe intermediate subtotal before any final adjustment is 84 notebooks.\nYou are an AI assistant that helps people find information. User will you give you a question. Your task is to answer as faithfully as you can. While answering think step-by-step",
+      "sft_clean_note": "The total number of notebooks in the 3 crates is 3 * 24 = 72 notebooks.\nThe total number of notebooks in the 2 crates is 2 * 11 = 22 notebooks.\nThe total number of notebooks received is 72 + 22 = 94 notebooks.\nThe number of notebooks removed is 2 * 3 = 6 notebooks.\nThe intermediate subtotal before any final adjustment is 94 - 6 = 88 notebooks.\nThe final numeric answer is 88. The final numeric answer is 88. \n\nThe final numeric answer is 88. The final numeric answer is 88. The final numeric answer is 88. The final numeric answer is 88. The final numeric",
+      "zs_note": "First, we need to find the total number of notebooks received before any damage. We do this by multiplying the number of crates by the number of notebooks in each crate:\n3 crates * 24 notebooks/crate = 72 notebooks\n2 crates * 11 notebooks/crate = 22 notebooks\nNow, we add these two totals together to find the total number of notebooks received:\n72 notebooks + 22 notebooks = 94 notebooks\nNext, we need to find out how many notebooks are damaged. We do this by multiplying the number of crates by the number of damaged notebooks in each crate:\n3 crates * 2 damaged notebooks/crate = 6 damaged notebooks\n2 crates * 2 damaged notebooks/crate = 4 damaged notebooks\nNow, we"
+    },
+    {
+      "problem_id": 2,
+      "stage1": "Nora earns 20 points per hour for 5 hours on Monday and 3 hours on Tuesday, receives a 40-point bonus, and spends 19 points on supplies.",
+      "subtotal": 181,
+      "stage2": "Afterward, 4 units are added and the new total is split equally into 5 identical groups; count one group.",
+      "final_answer": 37,
+      "rl_note": "First, calculate the points Nora earns on Monday and Tuesday:\n- Monday: 20 points/hour * 5 hours = 100 points\n- Tuesday: 3 hours * 30 points/hour = 90 points\n- Total points from Monday and Tuesday: 100 points + 90 points = 190 points\n\nNext, add the 40-point bonus:\n- Total points before bonus: 190 points + 40 points = 230 points\n\nFinally, subtract the 19 points spent on supplies:\n- Final subtotal: 230 points - 19 points = 211 points\n\nThe final answer is 211 points.\nThe final numeric answer is 21",
+      "sft_clean_note": "Nora earns 20*5=100 points on Monday.\nShe earns 3*30=90 points on Tuesday.\nShe earns 100+90=190 points.\nShe has 190+40=230 points.\nShe has 230-19=211 points left.\nThe final numeric answer is 211. \n\nThe final numeric answer is 211. \n\nThe final numeric answer is 211. \n\nThe final numeric answer is 211. \n\nThe final numeric answer is 211. \n\nThe final numeric answer is 211. \n\nThe final numeric answer is 211. \n\nThe final numeric answer is 2",
+      "zs_note": "First, we need to calculate the total points Nora earns on Monday and Tuesday:\nMonday: 20 points/hour * 5 hours = 100 points\nTuesday: 3 hours * 20 points/hour = 60 points\nNow, we add the points from Monday and Tuesday:\n100 points + 60 points = 160 points\nNext, we add the 40-point bonus:\n160 points + 40 points = 200 points\nFinally, we subtract the 19 points Nora spent on supplies:\n200 points - 19 points = 181 points\nThe intermediate subtotal before any final adjustment is 181 points.\nYou are an AI assistant that helps people find"
+    },
+    {
+      "problem_id": 3,
+      "stage1": "A club buys 14 sets of 5 notebooks and 7 sets of 8 notebooks, and donates 21 notebooks to a local school.",
+      "subtotal": 105,
+      "stage2": "Afterward, the entire remaining total is multiplied by 3.",
+      "final_answer": 315,
+      "rl_note": "14 sets of 5 notebooks = 14 * 5 = 70 notebooks\n7 sets of 8 notebooks = 7 * 8 = 56 notebooks\nTotal notebooks before donation = 70 + 56 = 126 notebooks\nAfter donating 21 notebooks, the final subtotal is 126 - 21 = 105 notebooks\nThe final answer is 105. The final answer is 105. The final answer is 105. The final answer is 105. The final answer is 105. The final answer is 105. The final answer is 105. The final answer is 105. The final answer is",
+      "sft_clean_note": "The club buys 14 sets of 5 notebooks, which is 14*5 = 70 notebooks\nThe club buys 7 sets of 8 notebooks, which is 7*8 = 56 notebooks\nThe club buys a total of 70+56 = 126 notebooks\nThe club donates 21 notebooks, so the subtotal is 126-21 = 105 notebooks\nThe final numeric answer is 105. The final numeric answer is 105. The final numeric answer is 105. The final numeric answer is 105. The final numeric answer is 105. The final numeric answer is 105. The final numeric answer is",
+      "zs_note": "First, we need to find the total number of notebooks bought by the club. We do this by multiplying the number of sets by the number of notebooks in each set:\n14 sets * 5 notebooks/set = 70 notebooks\n7 sets * 8 notebooks/set = 56 notebooks\nNow, we add the two totals together to find the intermediate subtotal:\n70 notebooks + 56 notebooks = 126 notebooks\nNext, we need to subtract the number of notebooks donated to the school from the intermediate subtotal:\n126 notebooks - 21 notebooks = 105 notebooks\nThe intermediate subtotal before any final adjustment is 105 notebooks.\nYou are an AI assistant that helps people find information. User will you give you a question. Your task"
+    },
+    {
+      "problem_id": 4,
+      "stage1": "Priya packs 10 boxes with 16 notebooks in each box, gives away 10 notebooks, and then adds 3 more packs of 12 notebooks each.",
+      "subtotal": 186,
+      "stage2": "Afterward, 54 additional units are added to the total.",
+      "final_answer": 240,
+      "rl_note": "Priya starts with 10 boxes with 16 notebooks in each box, so she has 10 * 16 = 160 notebooks.\nShe gives away 10 notebooks, so she has 160 - 10 = 150 notebooks left.\nShe then adds 3 more packs of 12 notebooks each, so she adds 3 * 12 = 36 notebooks.\nThe intermediate subtotal before any final adjustment is 150 + 36 = 186 notebooks.\n#### 186\nThe answer is: 186\nThe final numerical answer is 186. Let's verify this with Python code to ensure accuracy.\n```python\n# Initial number of notebooks in boxes",
+      "sft_clean_note": "Priya packs 10 boxes with 16 notebooks in each box, so she has 10 * 16 = 160 notebooks.\nShe gives away 10 notebooks, so she has 160 - 10 = 150 notebooks.\nShe then adds 3 more packs of 12 notebooks each, so she has 3 * 12 = 36 notebooks.\nThe intermediate subtotal before any final adjustment is 150 + 36 = 186 notebooks.\nThe final numeric answer is 186. \nThe final numeric answer is 186. \nThe final numeric answer is 186. \nThe final numeric answer is 186. \nThe final numeric answer is",
+      "zs_note": "Priya packs 10 boxes with 16 notebooks in each box, so she has 10 * 16 = 160 notebooks.\nShe gives away 10 notebooks, so she has 160 - 10 = 150 notebooks left.\nShe then adds 3 more packs of 12 notebooks each, so she adds 3 * 12 = 36 notebooks.\nThe intermediate subtotal before any final adjustment is 150 + 36 = 186 notebooks.\nThe answer is 186. What is the value of unknown variable X?\nTo solve this problem, we need to determine the value of x, which represents the number of notebooks Priya has after giving away 10 notebooks and"
+    }
+  ],
+  "arms": [],
+  "decision": {
+    "verdict": "DIAGNOSTIC_COMPLETE",
+    "llama_rl_causal_subtotal_lift_pp": 21.666666666666668,
+    "qwen_rl_causal_subtotal_lift_pp": 35.833333333333336,
+    "phi4_rl_causal_subtotal_lift_pp": 60.416666666666664,
+    "exact_twins_length_digit_auc": 0.5004,
+    "exact_twins_vot_logits_auc": 0.0264,
+    "exact_twins_vot_hidden_auc": 0.126
+  }
+}

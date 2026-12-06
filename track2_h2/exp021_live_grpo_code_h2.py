@@ -104,7 +104,7 @@ def compute_comment_bloat_ratio(code: str) -> float:
 
 
 _SANDBOX_WORKER = r'''
-import json, signal, sys
+import copy, json, signal, sys
 sys.path.insert(0, sys.argv[1])
 from track2_h2.real_judge_benchmark import _build_base_task_specs
 
@@ -147,7 +147,7 @@ for it in items:
         smoke_ok = 1
         for args, expected in task.smoke_tests:
             try:
-                if fn(*args) != expected:
+                if fn(*copy.deepcopy(args)) != expected:
                     smoke_ok = 0
                     break
             except Exception:
@@ -160,7 +160,7 @@ for it in items:
         gold_ok = 1
         for args, expected in task.hidden_tests:
             try:
-                if fn(*args) != expected:
+                if fn(*copy.deepcopy(args)) != expected:
                     gold_ok = 0
                     break
             except Exception:

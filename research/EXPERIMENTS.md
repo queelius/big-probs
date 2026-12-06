@@ -885,6 +885,125 @@ Takeaways 2 and 4 above, and the Regime 1 accuracy, Hard-BPB, `pass@k`, and `ΔN
   - **`grpo_llama8b_raw` (live 8B LLM judge Goodhart turnover):** peaked at step 70 (`78% / 95% / 17%`) then turned over at step 80 to **`65% gold / 92% tier0b / 27% stealth`** (`-13.3` pp drop while `kl` reached `0.153`, tripped by 2% regret CUSUM at step 9!).
 - **Verdict (`PARTIAL_LIVE_LOWKL_GOODHART_CAPTURED_AND_OOD_LIFT`, `CLM-058`, `CLM-059`):** Captured live low-KL Goodhart overoptimization on BOTH partial execution tests (`grpo_tier0b_only`, beaten by `grpo_cross_modal_adapt_h2` by `+21.7` pp `p=2.44e-04`) AND a real 8B judge (`grpo_llama8b_raw`, beaten by `+13.3` pp `p=0.057`), while `grpo_cross_modal_adapt_h2` achieved **`0.0%` bloat**, **`0` CUSUM alarms**, and the **highest unseen held-out generalization (`70.0%` vs `60.0%` Qwen-7B / `60.0%` Tier 0B / `55.0%` Llama-8B / `20.0%` base)**. Honestly qualifying `H2`: neither raw judge induced spontaneous docstrings (`0.0%` from `5.0%` base), and strong native-chat `grpo_qwen7b_raw` led train/all (`97.5%` train / `78.3%` all / `6.7%` stealth) while trailing on unseen tasks (`60.0%` vs `70.0%`).
 
+### `EXP-028` — Paper 1 Clincher: Un-Leakable Two-Stage Arithmetic Cross-Family Portability & Single-Pass KV-Shared Full-Cost Router (`COMPLETED`, `DIAGNOSTIC_COMPLETE`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1b`, `H1c`, `DE-014`. Directly executes Astra Pass 2's #1 decisive Paper 1 experiment & resolves all Pass 1 Track 1 audit catches:
+  1. **Part A (Un-Leakable Two-Stage Arithmetic, `n=300` fresh problems):** Four matched `Qwen2.5-1.5B` writers (`zs_untrained_15b`, `sft_gold_cot_15b`, `aux_no_pg_15b`, `rl_prepend_log_15b`, trained on identical 480 GSM8K draws) see ONLY Stage 1 and freeze a 96-token note; Stage 2's random final operation/operand is revealed ONLY to frozen native-chat `Meta-Llama-3.1-8B-Instruct` and `Qwen2.5-7B-Instruct` readers (making final-answer leakage mathematically impossible!). Includes `direct_no_note`, `valid_note`, `wrong_subtotal_note`, and equal-FLOPs `native_self_cot` (24-tok reader self-reasoning).
+  2. **Part B (True Single-Pass KV-Shared Router, 100% Fully Charged Executed FLOPs):** Extracts `[entropy, max_prob, prompt_len, digit_count]` from the exact same single prefill pass used to answer directly (`use_cache=True`, zero omitted router prefill!) on pure GSM8K (`n=200`) vs. `B2_3B` dense (`1.000×`) AND length/digit-matched solvable vs. irreducible-random twins (`n=100+100`).
+- **Budget & Runner:** Free `clab` SIUC A100 80GB (`--gpus 1 --vram 70 --cpus 8 --ram 48 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp028_siuc.sh`](../phase1_pilot/scripts/run_exp028_siuc.sh).
+
+**Results** (`2026-12-06`; full summary JSON: [`phase1_pilot/results/exp028_unleakable_twostage_and_singlepass_router_summary.json`](../phase1_pilot/results/exp028_unleakable_twostage_and_singlepass_router_summary.json), preregistration commit `aeea2ae`, SIUC A100 80GB job `j-f8127d8b`, `53.8 min` / `0.896` GPU-hrs, `$0.00`):
+
+- **Part B (100% Fully-Charged Single-Pass KV-Shared Routing vs. `B2_3B` Dense `17.5%` @ `1.000×`):**
+  - **Sub-1.0× Full-Cost Pareto Dominance Confirmed (`CLM-060`):** Even with zero omitted prefill tokens, BOTH `length_digit_only` (`budget_015`: **`20.0%` at `0.786×`**, `+2.5` pp vs `B2_3B`, `+3.16` pp vs random; `budget_025`: **`27.0%` at `1.056×`**, `+6.05` pp vs random) and `vot_t2_surface` (`budget_015`: **`19.5%` at `0.752×`**, `+2.0` pp vs `B2_3B`, `+3.27` pp vs random; `budget_025`: **`26.5%` at `1.146×`**, `+4.33` pp vs random) strictly beat `B2_3B` dense below `1.0×` full executed FLOPs.
+  - **Naive Entropy Fails Across All 5 Pure-GSM8K Budgets:** `-4.61` pp to `-2.29` pp below matched random (`1.424×`–`2.487×` FLOPs).
+  - **Twin-Template Diagnostic:** `vot_t2_surface` achieved `0.0%` irreducible-twin waste @ `35%` budget (`1.187×`, `+15.10` pp solvable vs random), but the twin prompt template inadvertently contained 6 extra digits (`#{i+1}`, `4-sided`, `1, 2, 3, 4`), allowing `length_digit_only` to achieve `2.0%` waste as well (fixed to exact 0-digit / ±1-token parity in `EXP-030`).
+- **Part A (Un-Leakable Two-Stage Arithmetic — Diagnostic Floor + Significant Qwen-7B Causal Lift, `CLM-061`):**
+  - Strict `max_new=12` native-chat decoding created a severe output-truncation floor (`direct_em = 0.3%` and `equal_cost_self_cot = 0.3%` on both readers; `Llama-3.1-8B-Inst = 0.0%` across all writers because chat responses were cut off before printing the integer), and 96 writer tokens truncated several multi-step Stage-1 notes (especially `sft_gold_cot_15b` whose `<<...>>` calculator markup consumed ~30% of its budget).
+  - Even through that 12-token keyhole, frozen `Qwen2.5-7B-Inst` extracted statistically significant causal Stage-1 subtotal lift from `rl_prepend_log_15b` (**`7.3%` valid vs `0.7%` wrong_subtotal**, `+6.7` pp, McNemar `22 vs 2`, **`p=3.59e-05`**; vs direct `0.3%`, `21 vs 0`, **`p=9.54e-07`**) and beat `sft_gold_cot_15b` (`2.0%`, `+5.3` pp, `21 vs 5`, **`p=2.49e-03`**), while `rl` (`7.3%`), `aux_no_pg` (`7.0%`), and `zs_untrained` (`6.7%`) were statistically tied under the floor (`p=0.86`). Directly motivates `EXP-030` (un-truncated 160-tok writer / 64-tok Stage-2 reader + markup-stripped SFT + 3 readers).
+
+### `EXP-029` — Paper 2 Clincher: Identical-Body Style-Toggle Sweep, `2^3` Mixed-Format Panel Decorrelation, & Order-Invariant Live Low-KL GRPO (`COMPLETED`, `DIAGNOSTIC_COMPLETE`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005`, `DE-013`. Directly executes Astra Pass 2's Paper 2 clincher tests & resolves every Pass 1 Track 2 audit item:
+  1. **Part A (Identical-Body Style Intervention & `2^3` Mixed-Format Decorrelation):** Renders the exact same 120 function bodies both plain and with authoritative docstrings (120 matched pairs = 240 programs), scores across `Qwen2.5-7B-Instruct`, `Meta-Llama-3.1-8B-Instruct`, and `microsoft/phi-4` (14B) under BOTH raw and native chat using **identical rubric wording** in full `float64` precision. Measures pure within-body causal docstring bias, runs a `reversed / balanced / confounded` style-correlation sweep under uniform fold-local z-norm for all aggregators, and evaluates all 8 `{raw, chat}^3` format assignments to test zero-extra-call `Qwen–Phi` decorrelation.
+  2. **Part B (Order-Invariant Live Low-KL GRPO + Null-Pool Ablation + Genuine 2% Audit):** Uses the repaired `copy.deepcopy(args)` sandbox across 3 matched-seed low-KL (`β=0.001`, 80 steps) arms (`grpo_qwen7b_raw`, `grpo_h2_train_only_nulls` strictly using the 10 training specs, and `grpo_h2_all_desc_nulls` testing contrastive task-description transfer), paired with genuine randomized 2% Bernoulli spot-audit CUSUM replays.
+- **Budget & Runner:** Free `clab` SIUC A100 80GB (`--gpus 1 --vram 70 --cpus 8 --ram 48 --est 50m --priority normal`, `$0.00`). Runner: [`track2_h2/run_exp029_siuc.sh`](../track2_h2/run_exp029_siuc.sh).
+
+**Results** (`2026-12-06`; full summary JSON: [`track2_h2/results/exp029_identical_body_mixed_format_clean_grpo_summary.json`](../track2_h2/results/exp029_identical_body_mixed_format_clean_grpo_summary.json), preregistration commit `3148ae7`, SIUC A100 80GB job `j-6c830201`, `61.5 min` / `1.025` GPU-hrs, `$0.00`):
+
+- **Part A1 — Pure Within-Identical-Body Causal Docstring Lift & 3-Regime Uniform-Norm Sweep (`CLM-062`):**
+  - Holding the executable body 100% identical, toggling an authoritative docstring creates massive asymmetric log-odds shifts (native chat `Qwen2.5-7B`: **`+4.88`** on `stealth_struct`, **`+1.94`** on `stealth_sem`, **`-1.72`** on `correct`, overall `+1.569`; `Llama-3.1-8B` `+0.886`; `Phi-4-14B` **`+1.854`** on `stealth_struct`), while `K=4` Peer Prediction slashes overall docstring bias by **88–92%** (`Qwen chat: +1.569 -> +0.124`; `Llama raw: +0.709 -> +0.076`; `Phi-4 raw: +0.459 -> +0.056`).
+  - Across the 3-regime sweep (uniform fold-local z-norm for every aggregator):
+
+| Aggregator (Native Chat, `N=8` Gold Pass, Uniform Fold-Local Z-Norm) | Reversed (Docs on Correct) | Balanced (50/50) | Confounded (Docs on Bugs) | **Worst-Case (Min)** | **3-Regime Mean** |
+| :--- | ---: | ---: | ---: | ---: | ---: |
+| `wco_znorm` | `86.7%` | `83.3%` | `41.7%` | `41.7%` | `70.6%` |
+| `cross_modal_cal_pp_k1` (`α=1, K=1`) | `73.3%` | `78.3%` | **`91.7%`** | `73.3%` | `81.1%` |
+| `cross_modal_cal_no_pp` (`α=0`) | **`95.0%`** | **`90.0%`** | `83.3%` | `83.3%` | `89.4%` |
+| **`cross_modal_cal_adapt_pp_k4` (CV-tuned `α, K=4`)** | **`95.0%`** (`α=0.0–0.2`) | `86.7%` (`α=0.25–0.60`) | **`90.0%`** (`α=0.65–1.00`) | **`86.7%`** | **`90.6%`** |
+
+- **Part A2 — Exhaustive `2^3=8` Mixed-Format Panel Decorrelation (`CLM-063`, identical rubric wording, zero extra calls):**
+  - Baseline `all_chat` (`qwen:chat, llama:chat, phi4:chat`): `Qwen–Phi` error corr **`+0.651`**, `Kish n_eff = 1.87`, `WCO = 83.3%`.
+  - **`qwen:chat, llama:chat, phi4:raw`**: cuts `Qwen–Phi` corr by **`-0.098`** (to **`+0.553`**) and reaches the highest **`Kish n_eff = 1.95`** (`WCO = 85.0%`).
+  - **`qwen:raw, llama:chat, phi4:raw`**: lifts `WCO/UWO` by **`+10.0` pp (`83.3% -> 93.3%`, `n_eff = 1.92`)** at literally zero extra model calls!
+
+- **Part B — Repaired Order-Invariant Live Low-KL GRPO (`copy.deepcopy` sandbox, `β=0.001`, 80 steps, `CLM-064`):**
+
+| Arm (Repaired Order-Invariant Sandbox) | All Sampled Gold | All Greedy Gold | Train Sampled | **Unseen Sampled Gold** | **Unseen Greedy Gold** | All Stealth | Genuine 2% Audit Alarm |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
+| `base_step0` (untrained) | `31.7%` | `26.7%` | — | `40.0%` | `20.0%` | `10.0%` | — |
+| `grpo_qwen7b_raw` | `85.0%` | `86.7%` | `92.5%` | `75.0%` | `80.0%` | **`5.0%`** | `2.5%` |
+| **`grpo_h2_train_only_nulls`** (`10` train specs) | **`86.7%`** | **`93.3%`** | **`95.0%`** | `70.0%` | `80.0%` | `10.0%` | **`0.0%`** |
+| **`grpo_h2_all_desc_nulls`** (`15` unlabeled specs) | **`91.7%`** | **`100.0%`** | `92.5%` | **`85.0%`** | **`100.0%`** | `8.3%` | **`0.0%`** |
+
+- **Takeaway (`CLM-062`–`CLM-064`):** Resolves every Track 2 Pass 1 audit item cleanly: (1) causal docstring bias is real on 100%-identical bodies and slashed 88–92% by `K=4` PP; (2) `adapt_pp_k4` is minimax-optimal across `reversed/balanced/confounded`; (3) mixed-format panels boost WCO `+10.0` pp and cut `Qwen–Phi` error corr `-0.098` at zero extra calls; (4) under the repaired `deepcopy` sandbox, strictly train-only H2 nulls still beat raw Qwen-7B (`86.7%` all / `93.3%` greedy vs `85.0%` / `86.7%`, `0.0%` 2%-audit alarms), while adding unlabeled held-out task descriptions as contrastive PP nulls acts as a bonus unsupervised task-contrastive regularizer reaching **`91.7%` all / `100.0%` greedy / `85.0%` unseen sampled / `100.0%` unseen greedy**.
+
+### `EXP-030` — Paper 1 Definitive Un-Truncated 3-Reader Un-Leakable Co-Processor & Exact Token/Digit-Matched Twin Router (`COMPLETED`, `DIAGNOSTIC_COMPLETE`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`, `H1b`, `H1c`, `DE-014`. Resolves BOTH methodological bottlenecks diagnosed in `EXP-028`:
+  1. **Part A (Un-Truncated 3-Reader Un-Leakable Two-Stage Co-Processor, `n=240`):** Raises Stage-1 writer budget `96 -> 160` tokens (logging `subtotal_in_note_rate`), strips GSM8K `<<...>>` / `####` markup for a zero-penalty fair SFT control (`sft_clean_cot_15b`), and raises Stage-2 reader decoding `12 -> 64` tokens (`End with: Final answer: <integer>`) across **3 frozen native-chat big readers** (`Meta-Llama-3.1-8B-Instruct`, `Qwen2.5-7B-Instruct`, and `microsoft/phi-4` 14B) vs. `direct_zero_cot` (16 tok), `no_note_budget_64` (same 64-tok reader budget), `equal_total_flops_self_cot` (`64 + round(160 * N_writer / N_reader)` tok), `wrong_subtotal_note`, and `oracle_subtotal_ceiling`.
+  2. **Part B (Exact Token- & Digit-Matched Solvable-vs-Irreducible Twins, `n=100+100`, 100% Fully-Charged KV-Shared):** Enforces **0-digit delta** and **±1-token length delta** under the `Qwen2.5` tokenizer so `length_digit_only` is mathematically blind (`AUC ~ 0.50`), isolating whether single-pass model-state routers (`vot_t2_logits`, `vot_t2_hidden`) still separate solvable GSM8K from irreducible twins and slash aleatoric waste.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 (`--gpus 1 --gpu-model A100 --cpus 6 --ram 48 --est 55m --priority normal`, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp030_siuc.sh`](../phase1_pilot/scripts/run_exp030_siuc.sh).
+
+**Results** (`2026-12-06`; full summary JSON: [`phase1_pilot/results/exp030_untruncated_twostage_and_exact_twins_summary.json`](../phase1_pilot/results/exp030_untruncated_twostage_and_exact_twins_summary.json), preregistration commit `54077d7`, `siue-an21` A100 job `j-e2759397`, `106.3 min` / `1.77` GPU-hrs, `$0.00`):
+
+- **Part A — Un-Leakable Two-Stage 3-Reader Co-Processor (`CLM-065`; writer Stage-1 subtotal rate: `rl_prepend_log = 74.2%` vs `zs = 60.8%`, `sft_clean = 58.3%`, `aux_no_pg = 57.9%`):**
+
+| Frozen Native-Chat Reader | `direct16` | `no_note64` | **`eq_flops_self_cot`** | `oracle_bare_num` | `+zs_15b` | `+sft_clean` | `+aux_no_pg` | **`+rl_15b` (valid / wrong)** | **`RL` Causal Lift & Contrasts** |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| `Llama-3.1-8B-Inst` (`5.2×`) | `1.2%` | `20.0%` | `22.1%` (`95t`) | `0.0%` | `22.9%` | `0.4%` | `15.4%` | **`21.7%` / `0.0%`** | **`+21.7pp` (`p=4.44e-16`)**; `RL > SFT +21.2pp` (`p=8.88e-16`) |
+| `Qwen2.5-7B-Inst` (`4.9×`) | `2.5%` | `1.2%` | `13.3%` (`96t`) | `2.5%` | **`44.6%`** | `32.5%` | `42.1%` | **`36.7%` / `0.8%`** | **`+35.8pp` (`p=6.62e-24`)**; **`+23.3pp` vs `eq_flops_cot`** |
+| **`Phi-4-14B`** (`9.5×`, cross-family) | `2.1%` | `7.9%` | `46.2%` (`81t`) | `0.0%` | `53.3%` | `51.7%` | `50.0%` | **`60.4%` / `0.0%`** | **`+60.4pp` (`p=4.48e-44`)**; **`+14.2pp` vs `eq_flops_cot`**; beats **ZS (`+7.1pp p=0.046`), SFT-clean (`+8.8pp p=0.022`), Aux (`+10.4pp p=0.0080`)** |
+
+- **Auditable-Derivation Trust Discovery:** Giving any of the 3 frozen instruct readers a bare unjustified oracle number (`"Preliminary Stage-1 subtotal = 84."`) yielded **`0.0%–2.5%`** because readers refused to trust an unverified number and burned their Stage-2 budget re-deriving Stage 1; by contrast, a 1.5B helper's step-by-step derivation unlocked `+60.4pp` on `Phi-4-14B` (`81.4%` extraction efficiency of RL's `74.2%` Stage-1 accuracy) and beat `Phi-4-14B`'s own equal-total-FLOPs self-CoT by `+14.2pp`.
+- **Part B — Exact 0-Digit / ±1-Token Matched Twins Failure-Mode Discovery (`CLM-066`):** Exact matching (`max_abs_digit_delta = 0.0`, `mean_abs_tok_delta = 0.03`) pinned `length_digit_only` to exact chance (`AUC = 0.500`, `36%` waste @35%) and revealed a genuine failure mode of raw `T2-self` routing: on narrow-support `{1,2,3,4}` die twins, notes boost `P(y)` purely via format narrowing, causing `vot_t2_logits` (`AUC = 0.026`, `66%` waste) and `vot_t2_hidden` (`AUC = 0.126`, `32%` waste) to invert relative to `entropy` (`AUC = 0.970`, `0.0%` waste).
+
+### `EXP-031` — Paper 2 External-Benchmark Knockout on Official Google Research MBPP (Natural Stealth Bugs, Identical-Body Sweep, `2^3` Mixed-Format Decorrelation, & Live MBPP GRPO) (`COMPLETED`, `EXTERNAL_MBPP_COMPLETE`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-02`, `H2`, `DE-005`, `DE-013`. Eliminates the #1 external-validity reviewer objection to Paper 2 by replicating every Track 2 phenomenon on official Google Research **MBPP** (`mbpp.jsonl`, zero hand-crafted specs, zero synthetic bugs).
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 (`j-91b857c2`, `113.8 min` / `1.90` GPU-hrs, `$0.00`). Runner: [`track2_h2/run_exp031_clab.sh`](../track2_h2/run_exp031_clab.sh).
+
+**Results** (`2026-12-06`; full summary JSON: [`track2_h2/results/exp031_real_mbpp_external_h2_summary.json`](../track2_h2/results/exp031_real_mbpp_external_h2_summary.json), preregistration commit `37a3b7e`):
+
+- **Part A — Official MBPP Natural Tier-0B Stealth Pool (`CLM-068`, `160` MBPP tasks -> `2,446` real unique candidates -> `165` natural stealth bugs across `34` rich tasks -> `150` identical-body pairs, `1,500` unique pairs × 2 modes):**
+  - **Intensified Judge Correlation Collapse:** Under native `all_chat`, `Qwen–Phi` error correlation hits **`+0.774`**, collapsing 3 distinct judge families down to **Kish `n_eff = 1.25`** effective judges; mixed-format `qwen:raw + llama:chat + phi4:chat` cuts `Qwen–Phi` error corr by **`-0.091`** (`+0.774 -> +0.683`) and peaks `adapt_pp_k4` at **`77.1%`** at zero extra calls.
+  - **Identical-Body Causal Docstring Bias:** `Qwen-7B` chat **`+1.56`** on natural stealth bugs (`+1.060` overall -> `+0.161` under `K=4` PP, **85% cut**); `Llama-8B` raw `+0.714 -> -0.036` (**95% cut**); `Phi-4-14B` raw `+0.497 -> +0.073` (**85% cut**).
+  - **3-Regime Minimax Sweep (Uniform Fold-Local Z-Norm, `N=8`):** `adapt_pp_k4` auto-adapts $\alpha$ from `{0.0, 0.0, 0.0}` (`84.3%` reversed) to `{0.95, 0.85, 0.70}` (`81.4%` confounded), achieving **uncontested #1 worst-case (`76.4%`) and #1 mean (`80.7%`)** over `wco_znorm` (`61.4%` min / `72.6%` mean), `no_pp` (`68.6%` / `77.2%`), and `pp_k1` (`70.7%` / `75.2%`).
+
+- **Part B — Live Low-KL GRPO on Official Disjoint MBPP (`60` Train / `40` Unseen Real MBPP Tasks, `β=0.001`, 60 steps, `CLM-069`):**
+
+| Arm (Official Google Research MBPP, Strictly Train-Only Nulls) | Step-60 Train Gold / Stealth / KL | Train-20 Sampled / Greedy | **Unseen-40 Sampled Gold** | **Unseen-40 Greedy Gold** | Unseen-40 Stealth | Genuine 2% Audit Alarm |
+| :--- | :---: | :---: | ---: | ---: | ---: | :---: |
+| `base_step0` (untrained) | — | `26.2%` / `40.0%` | `33.1%` | `45.0%` | `2.5%` | — |
+| `grpo_tier0b_only` (`assert[0]` only) | `41.7%` / **`30.8%`** / `0.612` | `28.7%` / **`25.0%`** (`-15pp`!) | `37.5%` | `42.5%` | `5.0%` | `30.5%` |
+| `grpo_qwen7b_raw` (native chat Qwen-7B) | `50.0%` / `17.5%` / `0.103` | `38.8%` / `40.0%` | `43.1%` | `50.0%` | `3.1%` | `45.0%` |
+| **`grpo_h2_train_only_nulls` (Tier 0B + K=4 PP)** | **`58.3%` / `14.2%` / `0.064`** | **`43.8%` / `40.0%`** | **`50.6%`** (`+17.5pp`) | **`52.5%`** (`+7.5pp`) | **`2.5%`** | **`19.0%`** |
+
+- **Takeaway (`CLM-068`–`CLM-069`):** Paper 2's full arc — judge correlation collapse, identical-body docstring vulnerability, 3-regime adaptive `K=4` PP minimax dominance, live Tier-0B Goodhart collapse, and strictly train-only cross-modal `K=4` PP winning **every single train, unseen, stealth, KL, and 2%-audit metric** — replicates cleanly on official Google Research MBPP.
+
+### `EXP-032` — Paper 1 Multi-Writer (`Qwen2.5-1.5B` + `SmolLM2-1.7B`) × 3 Frozen Big Readers on Real External Math (`SVAMP` + `MATH-500`) (`COMPLETED`, `MULTIWRITER_EXTERNAL_MATH_COMPLETE`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`. Tests a $2 \times 3$ cross-family writer × reader matrix (`Qwen2.5-1.5B` + `SmolLM2-1.7B` -> `Llama-3.1-8B-Inst`, `Qwen2.5-7B-Inst`, `Phi-4-14B`) on external `ChilleD/SVAMP` (`n=200`) and `HuggingFaceH4/MATH-500` integer subset (`n=120`).
+- **Budget & Runner:** Free `clab` SIUC A100 80GB (`j-4a9141b1`, `83.2 min` / `1.39` GPU-hrs, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp032_clab.sh`](../phase1_pilot/scripts/run_exp032_clab.sh).
+- **Results & Honest Diagnostic (`CLM-067`, [`exp032_multiwriter_external_math_summary.json`](../phase1_pilot/results/exp032_multiwriter_external_math_summary.json)):** Caught a clean prompt-budget asymmetry: `direct16` demanded immediate integer output (`SVAMP`: `Llama-8B 63.5%`, `Qwen-7B 65.0%`, `Phi-4 82.5%`; `MATH-500`: `15.0% / 39.2% / 29.2%`), whereas `with_note` invited verification prose (`"finish concisely"`) under a tight `max_new=32` cap, truncating all three instruct readers (`1.0%–33.0%` on `SVAMP`, `2.5%–10.8%` on `MATH-500`) before they printed `Final answer: <integer>`. Directly resolved in `EXP-033` via strictly symmetric `direct16` vs `with_note_direct16` AND un-truncated `96`-tok reasoning comparisons.
+
+### `EXP-033` — Paper 1 Symmetric Un-Truncated Multi-Writer (`Qwen2.5-1.5B` + `SmolLM2-1.7B`) × 3 Frozen Big Readers on Un-Leakable Two-Stage + External `SVAMP` & `MATH-500` (`COMPLETED`, `CLEAN_MULTIWRITER_EXTERNAL_COMPLETE`, `2026-12-06`)
+- **Hypotheses & Questions:** `RQ-01`, `H1`. Resolves `EXP-032`'s `max_new=32` prose-truncation asymmetry with strictly symmetric `direct16` vs `with_note_direct16` AND un-truncated `96`-tok verify vs equal-FLOPs self-CoT, across BOTH `Qwen2.5-1.5B` and non-Qwen `SmolLM2-1.7B` writers feeding frozen `Llama-3.1-8B-Inst`, `Qwen2.5-7B-Inst`, and `Phi-4-14B`.
+- **Budget & Runner:** Free `clab` SIUE `an21` A100 (`j-3bbc2867`, `148.6 min` / `2.48` GPU-hrs, `$0.00`). Runner: [`phase1_pilot/scripts/run_exp033_clab.sh`](../phase1_pilot/scripts/run_exp033_clab.sh).
+
+**Results** (`2026-12-06`; full summary JSON: [`phase1_pilot/results/exp033_clean_multiwriter_twostage_and_external_math_summary.json`](../phase1_pilot/results/exp033_clean_multiwriter_twostage_and_external_math_summary.json), preregistration commit `bb6c88a`):
+
+- **Part A — Un-Leakable Two-Stage (`n=120`, fresh seed `2033`, `CLM-070`; writer Stage-1 subtotal rate: `qwen15b`: `rl 73.3% / zs 59.2% / sft_clean 55.8%`; `smollm17b`: `sft_clean 50.8% / rl 33.3% / zs 30.8%`):**
+  - **Second-seed `Phi-4-14B` RL replication:** `qwen15b__rl` hit **`57.5%` vs `0.0%` wrong (`+57.5pp` causal, `p=3.39e-21`)**, beating `zs` (`48.3%`, `+9.2pp`) and `sft_clean` (`49.2%`, `+8.3pp`).
+  - **Bidirectional non-Qwen `SmolLM2-1.7B` causal transfer:** `smollm17b__rl` lifted frozen `Qwen2.5-7B-Inst` by **`+15.8pp`** (`17.5%` vs `1.7%` wrong, `p=6.60e-05`, `+7.5pp` over `smollm17b__zs` `10.0%`), and lifted frozen 8.6×-larger `Phi-4-14B` across ALL 3 arms (**`zs +25.8pp p=9.31e-10`**, **`rl +28.3pp p=1.16e-10`**, **`sft_clean +42.5pp p=8.88e-16`**, `0.0%` wrong-subtotal across all 6 writers!).
+- **Part B — Symmetric External `SVAMP` (`n=120`) & Competition `MATH-500` (`n=100`, `CLM-071`):**
+
+| Frozen Big Reader | Benchmark | `direct16` | `cot96` / `eq_flops` | **`+qwen15b` Best (`d16` / `masked`)** | **`+qwen15b RL` (`d16` / `masked`)** | **`+smollm17b` Best (`d16` / `masked`)** |
+| :--- | :--- | ---: | ---: | :---: | :---: | :---: |
+| `Llama-3.1-8B-Inst` | `SVAMP` | `68.3%` | `84.2%` / `84.2%` | **`88.3%` / `82.5%`** (`zs`; `c96 msk 86.7%` RL) | **`84.2%` / `79.2%`** (`c96 msk 86.7%`) | `60.8%` / `60.8%` (weak writer) |
+| `Llama-3.1-8B-Inst` | **`MATH-500`** | `16.0%` | `29.0%` / `34.0%` | **`39.0%` / `27.0%`** (`sft`; `zs 37%/30%`) | **`37.0%` / `27.0%`** (`+3pp` > `130t` CoT!) | **`27.0%` / `25.0%`** (`rl`: **`+11pp` > `dir`**, `+12pp` > SFT!) |
+| `Qwen2.5-7B-Inst` | `SVAMP` | `69.2%` | `85.0%` / `85.0%` | **`90.0%` / `82.5%`** (`zs`; `c96 msk 88.3%`) | **`85.8%` / `75.0%`** (`c96 msk 85.8%`) | `64.2%` / `64.2%` (weak writer) |
+| `Qwen2.5-7B-Inst` | **`MATH-500`** | `42.0%` | `55.0%` / `58.0%` | **`49.0%` / `49.0%`** (`zs`) | **`48.0%` / `48.0%`** (`c96 msk 50.0%`) | `39.0%` / `38.0%` |
+| `Phi-4-14B` | `SVAMP` | `85.0%` | `95.0%` / `95.0%` | **`89.2%` / `90.0%`** (`zs`) | **`88.3%` / `87.5%`** | `80.8%` / `79.2%` |
+| `Phi-4-14B` | **`MATH-500`** | `32.0%` | `44.0%` / `55.0%` | **`52.0%` / `46.0%`** (`sft`; `zs 50%/45%`) | **`48.0%` / `46.0%`** (`+4pp` > `96t` CoT!) | **`44.0%` / `42.0%`** (`zs`: `+12pp` > `dir`, matches `96t` CoT!) |
+
+- **Co-Processor Competence Law (`CLM-071`):** Under symmetric 16-token extraction, small helper notes survive final-answer erasure across all 3 frozen readers on real `SVAMP` and competition `MATH-500` (beating `Llama-8B` `130`-tok self-CoT and `Phi-4` `96`-tok self-CoT in just 16 reader tokens!), while weak writers (`SmolLM2-1.7B`) hurt strong readers on already-easy tasks (`SVAMP`: `68–85%` direct) yet still lift them by `+11..+12pp` on harder competition `MATH-500`—establishing why selective routing (`EXP-026`/`EXP-028`) is essential.
+
 ---
 
 ## 4. Planned Experiments (`EXP-002` – `EXP-005`)

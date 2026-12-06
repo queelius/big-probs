@@ -1,0 +1,1089 @@
+{
+  "schema_type": "diagnostic_summary",
+  "exp_id": "EXP-028",
+  "base_model": "Qwen/Qwen2.5-1.5B",
+  "ceiling_model": "Qwen/Qwen2.5-3B",
+  "total_seconds": 3227.5374731800985,
+  "total_gpu_hours": 0.8965381869944717,
+  "config": {
+    "base_model": "Qwen/Qwen2.5-1.5B",
+    "ceiling_3b": "Qwen/Qwen2.5-3B",
+    "n_twostage": 300,
+    "n_gsm_eval": 200,
+    "thought_len": 96,
+    "group_size": 8,
+    "rl_steps": 120,
+    "batch_size": 4,
+    "chunk_size": 4,
+    "lora_rank": 16,
+    "lora_alpha": 32.0,
+    "lr": 5e-05,
+    "beta_kl_thought": 0.04,
+    "lambda_ntp": 0.2,
+    "continuation_sft_weight": 0.2,
+    "temperature": 0.8,
+    "seed": 42,
+    "cache_dir": "/scratch/siu856591280/big_probs_cache/gsm8k",
+    "device": "cuda",
+    "output": "/scratch/siu856591280/clab-worker/jobs/j-f8127d8b/a1/work/phase1_pilot/runs/exp028/exp028_unleakable_twostage_and_singlepass_router_summary.json"
+  },
+  "b2_3b_gsm8k": {
+    "n_params": 3085938688,
+    "gsm8k_em": 0.175,
+    "avg_toks": 79.08,
+    "flops_per_query": 488072062894.08
+  },
+  "writer_train_seconds": {
+    "zs_untrained_15b": 79.27422152110375,
+    "sft_gold_cot_15b": 111.1461838199757,
+    "aux_no_pg_15b": 938.5646937668789,
+    "rl_prepend_log_15b": 939.7515620379709
+  },
+  "part_a_unleakable_twostage": {
+    "llama31_8b_inst": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "n_params": 8030261248,
+      "direct_em": 0.0033333333333333335,
+      "direct_avg_toks": 87.79333333333334,
+      "equal_cost_self_cot_em": 0.0033333333333333335,
+      "equal_cost_self_cot_avg_toks": 126.79333333333334,
+      "writers": {
+        "zs_untrained_15b": {
+          "valid_note_em": 0.0,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 0.0,
+          "reader_avg_toks_per_query": 198.97,
+          "mcnemar_valid_vs_wrong": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0,
+            "diff_pp": 0.0,
+            "a1_b0": 0,
+            "a0_b1": 0,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_direct": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": -0.33333333333333337,
+            "a1_b0": 0,
+            "a0_b1": 1,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_self_cot": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": -0.33333333333333337,
+            "a1_b0": 0,
+            "a0_b1": 1,
+            "p_raw": 1.0
+          }
+        },
+        "sft_gold_cot_15b": {
+          "valid_note_em": 0.0,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 0.0,
+          "reader_avg_toks_per_query": 191.51,
+          "mcnemar_valid_vs_wrong": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0,
+            "diff_pp": 0.0,
+            "a1_b0": 0,
+            "a0_b1": 0,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_direct": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": -0.33333333333333337,
+            "a1_b0": 0,
+            "a0_b1": 1,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_self_cot": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": -0.33333333333333337,
+            "a1_b0": 0,
+            "a0_b1": 1,
+            "p_raw": 1.0
+          }
+        },
+        "aux_no_pg_15b": {
+          "valid_note_em": 0.0,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 0.0,
+          "reader_avg_toks_per_query": 198.56333333333333,
+          "mcnemar_valid_vs_wrong": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0,
+            "diff_pp": 0.0,
+            "a1_b0": 0,
+            "a0_b1": 0,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_direct": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": -0.33333333333333337,
+            "a1_b0": 0,
+            "a0_b1": 1,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_self_cot": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": -0.33333333333333337,
+            "a1_b0": 0,
+            "a0_b1": 1,
+            "p_raw": 1.0
+          }
+        },
+        "rl_prepend_log_15b": {
+          "valid_note_em": 0.0,
+          "wrong_subtotal_note_em": 0.0,
+          "causal_subtotal_lift_pp": 0.0,
+          "reader_avg_toks_per_query": 196.69333333333333,
+          "mcnemar_valid_vs_wrong": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0,
+            "diff_pp": 0.0,
+            "a1_b0": 0,
+            "a0_b1": 0,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_direct": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": -0.33333333333333337,
+            "a1_b0": 0,
+            "a0_b1": 1,
+            "p_raw": 1.0
+          },
+          "mcnemar_valid_vs_self_cot": {
+            "n": 300,
+            "acc_a": 0.0,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": -0.33333333333333337,
+            "a1_b0": 0,
+            "a0_b1": 1,
+            "p_raw": 1.0
+          }
+        }
+      },
+      "mcnemar_writers": {
+        "rl_vs_untrained": {
+          "n": 300,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "rl_vs_aux_no_pg": {
+          "n": 300,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "rl_vs_sft": {
+          "n": 300,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "sft_vs_untrained": {
+          "n": 300,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        }
+      }
+    },
+    "qwen25_7b_inst": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "n_params": 7615616512,
+      "direct_em": 0.0033333333333333335,
+      "direct_avg_toks": 108.52,
+      "equal_cost_self_cot_em": 0.0033333333333333335,
+      "equal_cost_self_cot_avg_toks": 147.52,
+      "writers": {
+        "zs_untrained_15b": {
+          "valid_note_em": 0.06666666666666667,
+          "wrong_subtotal_note_em": 0.01,
+          "causal_subtotal_lift_pp": 5.666666666666667,
+          "reader_avg_toks_per_query": 228.24333333333334,
+          "mcnemar_valid_vs_wrong": {
+            "n": 300,
+            "acc_a": 0.06666666666666667,
+            "acc_b": 0.01,
+            "diff_pp": 5.666666666666666,
+            "a1_b0": 20,
+            "a0_b1": 3,
+            "p_raw": 0.0004882812500000017
+          },
+          "mcnemar_valid_vs_direct": {
+            "n": 300,
+            "acc_a": 0.06666666666666667,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 6.333333333333334,
+            "a1_b0": 20,
+            "a0_b1": 1,
+            "p_raw": 2.098083496093749e-05
+          },
+          "mcnemar_valid_vs_self_cot": {
+            "n": 300,
+            "acc_a": 0.06666666666666667,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 6.333333333333334,
+            "a1_b0": 20,
+            "a0_b1": 1,
+            "p_raw": 2.098083496093749e-05
+          }
+        },
+        "sft_gold_cot_15b": {
+          "valid_note_em": 0.02,
+          "wrong_subtotal_note_em": 0.006666666666666667,
+          "causal_subtotal_lift_pp": 1.3333333333333333,
+          "reader_avg_toks_per_query": 228.19666666666666,
+          "mcnemar_valid_vs_wrong": {
+            "n": 300,
+            "acc_a": 0.02,
+            "acc_b": 0.006666666666666667,
+            "diff_pp": 1.3333333333333335,
+            "a1_b0": 6,
+            "a0_b1": 2,
+            "p_raw": 0.28906249999999956
+          },
+          "mcnemar_valid_vs_direct": {
+            "n": 300,
+            "acc_a": 0.02,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 1.6666666666666667,
+            "a1_b0": 6,
+            "a0_b1": 1,
+            "p_raw": 0.12499999999999996
+          },
+          "mcnemar_valid_vs_self_cot": {
+            "n": 300,
+            "acc_a": 0.02,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 1.6666666666666667,
+            "a1_b0": 6,
+            "a0_b1": 1,
+            "p_raw": 0.12499999999999996
+          }
+        },
+        "aux_no_pg_15b": {
+          "valid_note_em": 0.07,
+          "wrong_subtotal_note_em": 0.0033333333333333335,
+          "causal_subtotal_lift_pp": 6.666666666666667,
+          "reader_avg_toks_per_query": 228.23666666666668,
+          "mcnemar_valid_vs_wrong": {
+            "n": 300,
+            "acc_a": 0.07,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 6.666666666666667,
+            "a1_b0": 21,
+            "a0_b1": 1,
+            "p_raw": 1.0967254638671838e-05
+          },
+          "mcnemar_valid_vs_direct": {
+            "n": 300,
+            "acc_a": 0.07,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 6.666666666666667,
+            "a1_b0": 21,
+            "a0_b1": 1,
+            "p_raw": 1.0967254638671838e-05
+          },
+          "mcnemar_valid_vs_self_cot": {
+            "n": 300,
+            "acc_a": 0.07,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 6.666666666666667,
+            "a1_b0": 21,
+            "a0_b1": 1,
+            "p_raw": 1.0967254638671838e-05
+          }
+        },
+        "rl_prepend_log_15b": {
+          "valid_note_em": 0.07333333333333333,
+          "wrong_subtotal_note_em": 0.006666666666666667,
+          "causal_subtotal_lift_pp": 6.666666666666667,
+          "reader_avg_toks_per_query": 228.07333333333332,
+          "mcnemar_valid_vs_wrong": {
+            "n": 300,
+            "acc_a": 0.07333333333333333,
+            "acc_b": 0.006666666666666667,
+            "diff_pp": 6.666666666666667,
+            "a1_b0": 22,
+            "a0_b1": 2,
+            "p_raw": 3.58819961547853e-05
+          },
+          "mcnemar_valid_vs_direct": {
+            "n": 300,
+            "acc_a": 0.07333333333333333,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 7.000000000000001,
+            "a1_b0": 21,
+            "a0_b1": 0,
+            "p_raw": 9.536743164062499e-07
+          },
+          "mcnemar_valid_vs_self_cot": {
+            "n": 300,
+            "acc_a": 0.07333333333333333,
+            "acc_b": 0.0033333333333333335,
+            "diff_pp": 7.000000000000001,
+            "a1_b0": 22,
+            "a0_b1": 1,
+            "p_raw": 5.722045898437537e-06
+          }
+        }
+      },
+      "mcnemar_writers": {
+        "rl_vs_untrained": {
+          "n": 300,
+          "acc_a": 0.07333333333333333,
+          "acc_b": 0.06666666666666667,
+          "diff_pp": 0.6666666666666667,
+          "a1_b0": 18,
+          "a0_b1": 16,
+          "p_raw": 0.8641662404406852
+        },
+        "rl_vs_aux_no_pg": {
+          "n": 300,
+          "acc_a": 0.07333333333333333,
+          "acc_b": 0.07,
+          "diff_pp": 0.33333333333333337,
+          "a1_b0": 18,
+          "a0_b1": 17,
+          "p_raw": 1.0
+        },
+        "rl_vs_sft": {
+          "n": 300,
+          "acc_a": 0.07333333333333333,
+          "acc_b": 0.02,
+          "diff_pp": 5.333333333333334,
+          "a1_b0": 21,
+          "a0_b1": 5,
+          "p_raw": 0.0024939179420471395
+        },
+        "sft_vs_untrained": {
+          "n": 300,
+          "acc_a": 0.02,
+          "acc_b": 0.06666666666666667,
+          "diff_pp": -4.666666666666667,
+          "a1_b0": 2,
+          "a0_b1": 16,
+          "p_raw": 0.0013122558593749998
+        }
+      }
+    }
+  },
+  "part_b_singlepass_fullcost_router": {
+    "gsm8k_direct_em": 0.115,
+    "gsm8k_prepend_em": 0.42,
+    "dir_ms_per_query": 177.28263449505903,
+    "th_ms_per_query": 847.2880101460032,
+    "mean_dir_exec_toks_gsm8k": 72.125,
+    "mean_th_exec_toks_gsm8k": 419.24,
+    "cal_mean_t2_gsm": 0.3396421442180872,
+    "cal_mean_t2_twins": 0.33749566189944746,
+    "pure_gsm8k_full_cost_routing": {
+      "entropy": {
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.43,
+          "fully_charged_flops_ratio_vs_3b": 1.4244987596973009,
+          "acc": 0.2,
+          "minus_rand_pp": -4.614999999999997
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.63,
+          "fully_charged_flops_ratio_vs_3b": 1.874893145284795,
+          "acc": 0.27,
+          "minus_rand_pp": -3.7150000000000016
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.705,
+          "fully_charged_flops_ratio_vs_3b": 2.0380345947834115,
+          "acc": 0.3,
+          "minus_rand_pp": -3.002499999999997
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.78,
+          "fully_charged_flops_ratio_vs_3b": 2.203137031073209,
+          "acc": 0.33,
+          "minus_rand_pp": -2.2899999999999974
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.915,
+          "fully_charged_flops_ratio_vs_3b": 2.4872587140600393,
+          "acc": 0.37,
+          "minus_rand_pp": -2.4074999999999958
+        }
+      },
+      "length_digit_only": {
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.175,
+          "fully_charged_flops_ratio_vs_3b": 0.7862924456253585,
+          "acc": 0.2,
+          "minus_rand_pp": 3.1625000000000014
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.31,
+          "fully_charged_flops_ratio_vs_3b": 1.0555485835822644,
+          "acc": 0.27,
+          "minus_rand_pp": 6.0450000000000035
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.39,
+          "fully_charged_flops_ratio_vs_3b": 1.2215682556292276,
+          "acc": 0.29,
+          "minus_rand_pp": 5.604999999999999
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.48,
+          "fully_charged_flops_ratio_vs_3b": 1.4121318913851724,
+          "acc": 0.31,
+          "minus_rand_pp": 4.860000000000003
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.615,
+          "fully_charged_flops_ratio_vs_3b": 1.7086520715033435,
+          "acc": 0.365,
+          "minus_rand_pp": 6.242500000000001
+        }
+      },
+      "vot_t2_surface": {
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.155,
+          "fully_charged_flops_ratio_vs_3b": 0.7524812378870839,
+          "acc": 0.195,
+          "minus_rand_pp": 3.2725000000000004
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.35,
+          "fully_charged_flops_ratio_vs_3b": 1.1456907183381886,
+          "acc": 0.265,
+          "minus_rand_pp": 4.325000000000001
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.435,
+          "fully_charged_flops_ratio_vs_3b": 1.3183524424197988,
+          "acc": 0.28,
+          "minus_rand_pp": 3.232500000000005
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.515,
+          "fully_charged_flops_ratio_vs_3b": 1.49053973421322,
+          "acc": 0.32,
+          "minus_rand_pp": 4.7924999999999995
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.79,
+          "fully_charged_flops_ratio_vs_3b": 2.108282202254607,
+          "acc": 0.415,
+          "minus_rand_pp": 5.904999999999999
+        }
+      }
+    },
+    "matched_twins_full_cost_routing": {
+      "entropy": {
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.335,
+          "fully_charged_flops_ratio_vs_3b": 1.2660994466616133,
+          "acc": 0.64,
+          "minus_rand_pp": 1.475000000000004,
+          "solvable_acc": 0.28,
+          "solvable_minus_rand_pp": 2.949999999999997,
+          "solvable_think_rate": 0.67,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.4,
+          "fully_charged_flops_ratio_vs_3b": 1.4088904097648827,
+          "acc": 0.675,
+          "minus_rand_pp": 4.0000000000000036,
+          "solvable_acc": 0.35,
+          "solvable_minus_rand_pp": 7.9999999999999964,
+          "solvable_think_rate": 0.8,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.44,
+          "fully_charged_flops_ratio_vs_3b": 1.4994845392000615,
+          "acc": 0.685,
+          "minus_rand_pp": 4.400000000000004,
+          "solvable_acc": 0.37,
+          "solvable_minus_rand_pp": 8.799999999999997,
+          "solvable_think_rate": 0.85,
+          "irreducible_twin_waste_rate": 0.03
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.625,
+          "fully_charged_flops_ratio_vs_3b": 1.9001278606236969,
+          "acc": 0.705,
+          "minus_rand_pp": 3.6250000000000004,
+          "solvable_acc": 0.41,
+          "solvable_minus_rand_pp": 7.249999999999996,
+          "solvable_think_rate": 0.92,
+          "irreducible_twin_waste_rate": 0.33
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.835,
+          "fully_charged_flops_ratio_vs_3b": 2.3957694193232557,
+          "acc": 0.715,
+          "minus_rand_pp": 1.474999999999993,
+          "solvable_acc": 0.43,
+          "solvable_minus_rand_pp": 2.950000000000003,
+          "solvable_think_rate": 0.94,
+          "irreducible_twin_waste_rate": 0.73
+        }
+      },
+      "length_digit_only": {
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.205,
+          "fully_charged_flops_ratio_vs_3b": 0.9112588467817274,
+          "acc": 0.655,
+          "minus_rand_pp": 4.925000000000002,
+          "solvable_acc": 0.31,
+          "solvable_minus_rand_pp": 9.85,
+          "solvable_think_rate": 0.41,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.255,
+          "fully_charged_flops_ratio_vs_3b": 1.0179035025698442,
+          "acc": 0.66,
+          "minus_rand_pp": 4.675000000000007,
+          "solvable_acc": 0.32,
+          "solvable_minus_rand_pp": 9.35,
+          "solvable_think_rate": 0.51,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.35,
+          "fully_charged_flops_ratio_vs_3b": 1.2302793695568863,
+          "acc": 0.7,
+          "minus_rand_pp": 7.250000000000001,
+          "solvable_acc": 0.4,
+          "solvable_minus_rand_pp": 14.500000000000002,
+          "solvable_think_rate": 0.68,
+          "irreducible_twin_waste_rate": 0.02
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.48,
+          "fully_charged_flops_ratio_vs_3b": 1.5204937647514678,
+          "acc": 0.72,
+          "minus_rand_pp": 7.299999999999995,
+          "solvable_acc": 0.44,
+          "solvable_minus_rand_pp": 14.600000000000001,
+          "solvable_think_rate": 0.78,
+          "irreducible_twin_waste_rate": 0.18
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.715,
+          "fully_charged_flops_ratio_vs_3b": 2.072638395896735,
+          "acc": 0.73,
+          "minus_rand_pp": 4.7750000000000075,
+          "solvable_acc": 0.46,
+          "solvable_minus_rand_pp": 9.550000000000002,
+          "solvable_think_rate": 0.92,
+          "irreducible_twin_waste_rate": 0.51
+        }
+      },
+      "vot_t2_surface": {
+        "budget_015": {
+          "target_budget": 0.15,
+          "realized_think_rate": 0.115,
+          "fully_charged_flops_ratio_vs_3b": 0.725242380797071,
+          "acc": 0.63,
+          "minus_rand_pp": 3.775000000000006,
+          "solvable_acc": 0.26,
+          "solvable_minus_rand_pp": 7.550000000000001,
+          "solvable_think_rate": 0.23,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_025": {
+          "target_budget": 0.25,
+          "realized_think_rate": 0.275,
+          "fully_charged_flops_ratio_vs_3b": 1.06161835076687,
+          "acc": 0.67,
+          "minus_rand_pp": 5.375000000000007,
+          "solvable_acc": 0.34,
+          "solvable_minus_rand_pp": 10.750000000000002,
+          "solvable_think_rate": 0.55,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_035": {
+          "target_budget": 0.35,
+          "realized_think_rate": 0.33,
+          "fully_charged_flops_ratio_vs_3b": 1.1865971443809036,
+          "acc": 0.7,
+          "minus_rand_pp": 7.550000000000001,
+          "solvable_acc": 0.4,
+          "solvable_minus_rand_pp": 15.100000000000001,
+          "solvable_think_rate": 0.66,
+          "irreducible_twin_waste_rate": 0.0
+        },
+        "budget_050": {
+          "target_budget": 0.5,
+          "realized_think_rate": 0.52,
+          "fully_charged_flops_ratio_vs_3b": 1.610304941681626,
+          "acc": 0.725,
+          "minus_rand_pp": 7.199999999999996,
+          "solvable_acc": 0.45,
+          "solvable_minus_rand_pp": 14.400000000000002,
+          "solvable_think_rate": 0.79,
+          "irreducible_twin_waste_rate": 0.25
+        },
+        "budget_075": {
+          "target_budget": 0.75,
+          "realized_think_rate": 0.71,
+          "fully_charged_flops_ratio_vs_3b": 2.0567836076700523,
+          "acc": 0.73,
+          "minus_rand_pp": 4.849999999999999,
+          "solvable_acc": 0.46,
+          "solvable_minus_rand_pp": 9.700000000000003,
+          "solvable_think_rate": 0.9,
+          "irreducible_twin_waste_rate": 0.52
+        }
+      }
+    }
+  },
+  "sample_notes_audit": [
+    {
+      "problem_id": 0,
+      "stage1": "Maya packs 9 boxes with 8 notebooks in each box, gives away 27 notebooks, and then adds 2 more packs of 9 notebooks each.",
+      "subtotal": 63,
+      "stage2": "Afterward, the entire remaining total is multiplied by 3.",
+      "final_answer": 189,
+      "rl_note": "1. Maya starts with 9 boxes * 8 notebooks = 72 notebooks.\n2. She gives away 27 notebooks, so she has 72 - 27 = 45 notebooks left.\n3. She then adds 2 more packs of 9 notebooks each, so she adds 2 * 9 = 18 notebooks.\n4. The final subtotal before any final adjustment is 45 + 18 = 63 notebooks",
+      "sft_note": "Maya packs 9 boxes with 8 notebooks in each box, so she has 9*8=<<9*8=72>>72 notebooks.\nShe gives away 27 notebooks, so she has 72-27=<<72-27=45>>45 notebooks.\nShe then adds 2 more packs of 9 notebooks each, so she has 2*9=<<2*9=18>>1"
+    },
+    {
+      "problem_id": 1,
+      "stage1": "A warehouse receives 4 crates of 12 notebooks and 3 crates of 11 notebooks, then removes 2 damaged notebooks from every crate received.",
+      "subtotal": 67,
+      "stage2": "Afterward, the entire remaining total is multiplied by 4.",
+      "final_answer": 268,
+      "rl_note": "1. Calculate the total number of notebooks received:\n   - 4 crates of 12 notebooks each: 4 * 12 = 48 notebooks\n   - 3 crates of 11 notebooks each: 3 * 11 = 33 notebooks\n   - Total notebooks received: 48 + 33 = 81 notebooks\n2. Calculate the number of damaged notebooks removed:\n   - 2 damaged notebook",
+      "sft_note": "The total number of notebooks in the first type of crates is 4*12=<<4*12=48>>48\nThe total number of notebooks in the second type of crates is 3*11=<<3*11=33>>33\nThe total number of notebooks received is 48+33=<<48+33=81>>81\nThe total number of notebooks removed is 2"
+    },
+    {
+      "problem_id": 2,
+      "stage1": "Nora earns 8 points per hour for 7 hours on Monday and 6 hours on Tuesday, receives a 34-point bonus, and spends 39 points on supplies.",
+      "subtotal": 99,
+      "stage2": "Afterward, 36 additional units are added to the total.",
+      "final_answer": 135,
+      "rl_note": "1. Calculate the points Nora earns on Monday: 8 points/hour * 7 hours = 56 points.\n2. Calculate the points Nora earns on Tuesday: 6 points/hour * 7 hours = 42 points.\n3. Add the points from Monday and Tuesday: 56 points + 42 points = 98 points.\n4. Add the 34-point bonus: 98 points + 34 points = ",
+      "sft_note": "Nora earns 8*7=<<8*7=56>>56 points on Monday.\nShe earns 6*7=<<6*7=42>>42 points on Tuesday.\nShe earns 56+42=<<56+42=98>>98 points for Monday and Tuesday.\nShe earns 98+34=<<98+34=132>>132 points for Monday"
+    },
+    {
+      "problem_id": 3,
+      "stage1": "A club buys 5 sets of 4 notebooks and 7 sets of 12 notebooks, and donates 24 notebooks to a local school.",
+      "subtotal": 80,
+      "stage2": "Afterward, 25 units are removed from the total.",
+      "final_answer": 55,
+      "rl_note": "1. Calculate the total number of notebooks bought:\n   - 5 sets of 4 notebooks = 5 * 4 = 20 notebooks\n   - 7 sets of 12 notebooks = 7 * 12 = 84 notebooks\n   - Total notebooks bought = 20 + 84 = 104 notebooks\n2. Subtract the number of notebooks donated from the total number of notebooks bought:\n   - 1",
+      "sft_note": "The club buys 5 sets of 4 notebooks, which is 5*4=<<5*4=20>>20 notebooks.\nThe club buys 7 sets of 12 notebooks, which is 7*12=<<7*12=84>>84 notebooks.\nThe club buys a total of 20+84=<<20+84=104>>104 notebooks.\nThe club donates"
+    },
+    {
+      "problem_id": 4,
+      "stage1": "Priya packs 7 boxes with 12 notebooks in each box, gives away 35 notebooks, and then adds 6 more packs of 11 notebooks each.",
+      "subtotal": 115,
+      "stage2": "Afterward, 71 additional units are added to the total.",
+      "final_answer": 186,
+      "rl_note": "1. Priya starts with 7 boxes * 12 notebooks/box = 84 notebooks.\n2. She gives away 35 notebooks, so she has 84 - 35 = 49 notebooks left.\n3. She then adds 6 more packs of 11 notebooks each, so she adds 6 * 11 = 66 notebooks.\n4. The final subtotal before any final adjustment is 49 + 6",
+      "sft_note": "Priya packs 7 boxes with 12 notebooks in each box, so she has 7 * 12 = <<7*12=84>>84 notebooks.\nShe gives away 35 notebooks, so she has 84 - 35 = <<84-35=49>>49 notebooks.\nShe then adds 6 more packs of 11 notebooks each, so she adds 6 * 11 = <<"
+    },
+    {
+      "problem_id": 5,
+      "stage1": "A warehouse receives 9 crates of 17 notebooks and 5 crates of 13 notebooks, then removes 2 damaged notebooks from every crate received.",
+      "subtotal": 190,
+      "stage2": "Afterward, the entire remaining total is multiplied by 4.",
+      "final_answer": 760,
+      "rl_note": "1. Calculate the total number of notebooks received:\n   - 9 crates of 17 notebooks each: 9 * 17 = 153 notebooks\n   - 5 crates of 13 notebooks each: 5 * 13 = 65 notebooks\n   - Total notebooks received: 153 + 65 = 218 notebooks\n2. Calculate the number of damaged notebooks removed:\n   - 2 damaged noteb",
+      "sft_note": "The total number of notebooks in the 9 crates of 17 notebooks is 9*17=<<9*17=153>>153 notebooks.\nThe total number of notebooks in the 5 crates of 13 notebooks is 5*13=<<5*13=65>>65 notebooks.\nThe total number of notebooks received is 153+65=<<153+65=2"
+    },
+    {
+      "problem_id": 6,
+      "stage1": "Rosa earns 11 points per hour for 5 hours on Monday and 6 hours on Tuesday, receives a 21-point bonus, and spends 27 points on supplies.",
+      "subtotal": 115,
+      "stage2": "Afterward, 30 units are removed from the total.",
+      "final_answer": 85,
+      "rl_note": "1. Calculate Rosa's total points for Monday and Tuesday:\n   - Monday: 11 points/hour * 5 hours = 55 points\n   - Tuesday: 6 hours * 6 points/hour = 36 points\n   - Total points for Monday and Tuesday: 55 + 36 = 91 points\n2. Add the 21-point bonus to the total points:\n   - Total points after bonus: 9",
+      "sft_note": "Rosa earns 11 points per hour for 5 hours on Monday, so she earns 11*5=<<11*5=55>>55 points.\nShe earns 6 hours on Tuesday, so she earns 6*6=<<6*6=36>>36 points.\nShe earns a total of 55+36=<<55+36=91>>91 points.\nShe receives a "
+    },
+    {
+      "problem_id": 7,
+      "stage1": "A club buys 8 sets of 8 notebooks and 3 sets of 12 notebooks, and donates 22 notebooks to a local school.",
+      "subtotal": 78,
+      "stage2": "Afterward, 2 units are added and the new total is split equally into 4 identical groups; count one group.",
+      "final_answer": 20,
+      "rl_note": "1. Calculate the total number of notebooks bought:\n   - 8 sets of 8 notebooks = 8 * 8 = 64 notebooks\n   - 3 sets of 12 notebooks = 3 * 12 = 36 notebooks\n   - Total notebooks bought = 64 + 36 = 100 notebooks\n2. Subtract the number of notebooks donated from the total number of notebooks bought:\n   - 1",
+      "sft_note": "The club buys 8 sets of 8 notebooks, which is 8*8=<<8*8=64>>64 notebooks.\nThe club buys 3 sets of 12 notebooks, which is 3*12=<<3*12=36>>36 notebooks.\nThe club buys a total of 64+36=<<64+36=100>>100 notebooks.\nThe club donates"
+    },
+    {
+      "problem_id": 8,
+      "stage1": "Tara packs 7 boxes with 11 notebooks in each box, gives away 27 notebooks, and then adds 5 more packs of 6 notebooks each.",
+      "subtotal": 80,
+      "stage2": "Afterward, 1 units are added and the new total is split equally into 3 identical groups; count one group.",
+      "final_answer": 27,
+      "rl_note": "1. Tara starts with 7 boxes * 11 notebooks = 77 notebooks.\n2. She gives away 27 notebooks, so she has 77 - 27 = 50 notebooks left.\n3. She then adds 5 packs * 6 notebooks = 30 notebooks.\n4. The final subtotal before any final adjustment is 50 + 30 = 80 notebooks.\nThe final answer is 80 notebooks.\n",
+      "sft_note": "Tara packs 7 boxes with 11 notebooks in each box, so she has 7 * 11 = <<7*11=77>>77 notebooks.\nShe gives away 27 notebooks, so she has 77 - 27 = <<77-27=50>>50 notebooks.\nShe then adds 5 more packs of 6 notebooks each, so she has 5 * 6 = <<5*"
+    },
+    {
+      "problem_id": 9,
+      "stage1": "A warehouse receives 8 crates of 15 notebooks and 2 crates of 18 notebooks, then removes 2 damaged notebooks from every crate received.",
+      "subtotal": 136,
+      "stage2": "Afterward, 2 units are added and the new total is split equally into 3 identical groups; count one group.",
+      "final_answer": 46,
+      "rl_note": "1. Calculate the total number of notebooks received:\n   - 8 crates of 15 notebooks each: 8 * 15 = 120 notebooks\n   - 2 crates of 18 notebooks each: 2 * 18 = 36 notebooks\n   - Total notebooks received: 120 + 36 = 156 notebooks\n2. Calculate the number of damaged notebooks removed:\n   - 2 damaged noteb",
+      "sft_note": "The total number of notebooks in the first type of crates is 8*15=<<8*15=120>>120\nThe total number of notebooks in the second type of crates is 2*18=<<2*18=36>>36\nThe total number of notebooks received is 120+36=<<120+36=156>>156\nThe total number"
+    },
+    {
+      "problem_id": 10,
+      "stage1": "Maya earns 19 points per hour for 5 hours on Monday and 5 hours on Tuesday, receives a 41-point bonus, and spends 40 points on supplies.",
+      "subtotal": 191,
+      "stage2": "Afterward, 1 units are added and the new total is split equally into 4 identical groups; count one group.",
+      "final_answer": 48,
+      "rl_note": "1. Calculate the total points earned on Monday and Tuesday:\n   - Monday: 19 points/hour * 5 hours = 95 points\n   - Tuesday: 19 points/hour * 5 hours = 95 points\n   - Total for Monday and Tuesday: 95 points + 95 points = 190 points\n2. Add the 41-point bonus:\n   - Total after bonus: 190",
+      "sft_note": "Maya earns 19*5=<<19*5=95>>95 points on Monday.\nMaya earns 5*5=<<5*5=25>>25 points on Tuesday.\nMaya earns 95+25=<<95+25=120>>120 points.\nMaya earns 120+41=<<120+41=161>>1"
+    },
+    {
+      "problem_id": 11,
+      "stage1": "A club buys 7 sets of 8 apples and 6 sets of 11 apples, and donates 19 apples to a local school.",
+      "subtotal": 103,
+      "stage2": "Afterward, 61 additional units are added to the total.",
+      "final_answer": 164,
+      "rl_note": "1. Calculate the total number of apples bought:\n   - 7 sets of 8 apples = 7 * 8 = 56 apples\n   - 6 sets of 11 apples = 6 * 11 = 66 apples\n   - Total apples bought = 56 + 66 = 122 apples\n2. Subtract the 19 apples donated to the school:\n   - Final subtotal = 122",
+      "sft_note": "The club buys 7 sets of 8 apples, which is 7*8 = <<7*8=56>>56 apples\nThe club buys 6 sets of 11 apples, which is 6*11 = <<6*11=66>>66 apples\nThe club buys a total of 56+66 = <<56+66=122>>122 apples\nThe club donates"
+    }
+  ],
+  "arms": [
+    {
+      "arm": "llama31_8b_inst__zs_untrained_15b",
+      "valid_note_em": 0.0,
+      "wrong_subtotal_note_em": 0.0,
+      "causal_subtotal_lift_pp": 0.0,
+      "reader_avg_toks_per_query": 198.97,
+      "mcnemar_valid_vs_wrong": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0,
+        "diff_pp": 0.0,
+        "a1_b0": 0,
+        "a0_b1": 0,
+        "p_raw": 1.0
+      },
+      "mcnemar_valid_vs_direct": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": -0.33333333333333337,
+        "a1_b0": 0,
+        "a0_b1": 1,
+        "p_raw": 1.0
+      },
+      "mcnemar_valid_vs_self_cot": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": -0.33333333333333337,
+        "a1_b0": 0,
+        "a0_b1": 1,
+        "p_raw": 1.0
+      }
+    },
+    {
+      "arm": "llama31_8b_inst__sft_gold_cot_15b",
+      "valid_note_em": 0.0,
+      "wrong_subtotal_note_em": 0.0,
+      "causal_subtotal_lift_pp": 0.0,
+      "reader_avg_toks_per_query": 191.51,
+      "mcnemar_valid_vs_wrong": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0,
+        "diff_pp": 0.0,
+        "a1_b0": 0,
+        "a0_b1": 0,
+        "p_raw": 1.0
+      },
+      "mcnemar_valid_vs_direct": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": -0.33333333333333337,
+        "a1_b0": 0,
+        "a0_b1": 1,
+        "p_raw": 1.0
+      },
+      "mcnemar_valid_vs_self_cot": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": -0.33333333333333337,
+        "a1_b0": 0,
+        "a0_b1": 1,
+        "p_raw": 1.0
+      }
+    },
+    {
+      "arm": "llama31_8b_inst__aux_no_pg_15b",
+      "valid_note_em": 0.0,
+      "wrong_subtotal_note_em": 0.0,
+      "causal_subtotal_lift_pp": 0.0,
+      "reader_avg_toks_per_query": 198.56333333333333,
+      "mcnemar_valid_vs_wrong": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0,
+        "diff_pp": 0.0,
+        "a1_b0": 0,
+        "a0_b1": 0,
+        "p_raw": 1.0
+      },
+      "mcnemar_valid_vs_direct": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": -0.33333333333333337,
+        "a1_b0": 0,
+        "a0_b1": 1,
+        "p_raw": 1.0
+      },
+      "mcnemar_valid_vs_self_cot": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": -0.33333333333333337,
+        "a1_b0": 0,
+        "a0_b1": 1,
+        "p_raw": 1.0
+      }
+    },
+    {
+      "arm": "llama31_8b_inst__rl_prepend_log_15b",
+      "valid_note_em": 0.0,
+      "wrong_subtotal_note_em": 0.0,
+      "causal_subtotal_lift_pp": 0.0,
+      "reader_avg_toks_per_query": 196.69333333333333,
+      "mcnemar_valid_vs_wrong": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0,
+        "diff_pp": 0.0,
+        "a1_b0": 0,
+        "a0_b1": 0,
+        "p_raw": 1.0
+      },
+      "mcnemar_valid_vs_direct": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": -0.33333333333333337,
+        "a1_b0": 0,
+        "a0_b1": 1,
+        "p_raw": 1.0
+      },
+      "mcnemar_valid_vs_self_cot": {
+        "n": 300,
+        "acc_a": 0.0,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": -0.33333333333333337,
+        "a1_b0": 0,
+        "a0_b1": 1,
+        "p_raw": 1.0
+      }
+    },
+    {
+      "arm": "qwen25_7b_inst__zs_untrained_15b",
+      "valid_note_em": 0.06666666666666667,
+      "wrong_subtotal_note_em": 0.01,
+      "causal_subtotal_lift_pp": 5.666666666666667,
+      "reader_avg_toks_per_query": 228.24333333333334,
+      "mcnemar_valid_vs_wrong": {
+        "n": 300,
+        "acc_a": 0.06666666666666667,
+        "acc_b": 0.01,
+        "diff_pp": 5.666666666666666,
+        "a1_b0": 20,
+        "a0_b1": 3,
+        "p_raw": 0.0004882812500000017
+      },
+      "mcnemar_valid_vs_direct": {
+        "n": 300,
+        "acc_a": 0.06666666666666667,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 6.333333333333334,
+        "a1_b0": 20,
+        "a0_b1": 1,
+        "p_raw": 2.098083496093749e-05
+      },
+      "mcnemar_valid_vs_self_cot": {
+        "n": 300,
+        "acc_a": 0.06666666666666667,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 6.333333333333334,
+        "a1_b0": 20,
+        "a0_b1": 1,
+        "p_raw": 2.098083496093749e-05
+      }
+    },
+    {
+      "arm": "qwen25_7b_inst__sft_gold_cot_15b",
+      "valid_note_em": 0.02,
+      "wrong_subtotal_note_em": 0.006666666666666667,
+      "causal_subtotal_lift_pp": 1.3333333333333333,
+      "reader_avg_toks_per_query": 228.19666666666666,
+      "mcnemar_valid_vs_wrong": {
+        "n": 300,
+        "acc_a": 0.02,
+        "acc_b": 0.006666666666666667,
+        "diff_pp": 1.3333333333333335,
+        "a1_b0": 6,
+        "a0_b1": 2,
+        "p_raw": 0.28906249999999956
+      },
+      "mcnemar_valid_vs_direct": {
+        "n": 300,
+        "acc_a": 0.02,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 1.6666666666666667,
+        "a1_b0": 6,
+        "a0_b1": 1,
+        "p_raw": 0.12499999999999996
+      },
+      "mcnemar_valid_vs_self_cot": {
+        "n": 300,
+        "acc_a": 0.02,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 1.6666666666666667,
+        "a1_b0": 6,
+        "a0_b1": 1,
+        "p_raw": 0.12499999999999996
+      }
+    },
+    {
+      "arm": "qwen25_7b_inst__aux_no_pg_15b",
+      "valid_note_em": 0.07,
+      "wrong_subtotal_note_em": 0.0033333333333333335,
+      "causal_subtotal_lift_pp": 6.666666666666667,
+      "reader_avg_toks_per_query": 228.23666666666668,
+      "mcnemar_valid_vs_wrong": {
+        "n": 300,
+        "acc_a": 0.07,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 6.666666666666667,
+        "a1_b0": 21,
+        "a0_b1": 1,
+        "p_raw": 1.0967254638671838e-05
+      },
+      "mcnemar_valid_vs_direct": {
+        "n": 300,
+        "acc_a": 0.07,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 6.666666666666667,
+        "a1_b0": 21,
+        "a0_b1": 1,
+        "p_raw": 1.0967254638671838e-05
+      },
+      "mcnemar_valid_vs_self_cot": {
+        "n": 300,
+        "acc_a": 0.07,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 6.666666666666667,
+        "a1_b0": 21,
+        "a0_b1": 1,
+        "p_raw": 1.0967254638671838e-05
+      }
+    },
+    {
+      "arm": "qwen25_7b_inst__rl_prepend_log_15b",
+      "valid_note_em": 0.07333333333333333,
+      "wrong_subtotal_note_em": 0.006666666666666667,
+      "causal_subtotal_lift_pp": 6.666666666666667,
+      "reader_avg_toks_per_query": 228.07333333333332,
+      "mcnemar_valid_vs_wrong": {
+        "n": 300,
+        "acc_a": 0.07333333333333333,
+        "acc_b": 0.006666666666666667,
+        "diff_pp": 6.666666666666667,
+        "a1_b0": 22,
+        "a0_b1": 2,
+        "p_raw": 3.58819961547853e-05
+      },
+      "mcnemar_valid_vs_direct": {
+        "n": 300,
+        "acc_a": 0.07333333333333333,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 7.000000000000001,
+        "a1_b0": 21,
+        "a0_b1": 0,
+        "p_raw": 9.536743164062499e-07
+      },
+      "mcnemar_valid_vs_self_cot": {
+        "n": 300,
+        "acc_a": 0.07333333333333333,
+        "acc_b": 0.0033333333333333335,
+        "diff_pp": 7.000000000000001,
+        "a1_b0": 22,
+        "a0_b1": 1,
+        "p_raw": 5.722045898437537e-06
+      }
+    }
+  ],
+  "decision": {
+    "verdict": "DIAGNOSTIC_COMPLETE",
+    "llama_rl_causal_subtotal_lift_pp": 0.0,
+    "sub1x_full_cost_pure_gsm8k": false
+  }
+}
