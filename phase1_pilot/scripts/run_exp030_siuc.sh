@@ -1,19 +1,19 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# SIUC has a 10 GB hard $HOME quota: route ALL caches strictly to /scratch/siu856591280
+# SIUC has a 10 GB hard $HOME quota: route ALL caches strictly to /scratch/siu856591280 on SIUC.
+# On SIUE (an21), keep default HF_HOME so cached models are reused with zero re-downloads.
 if [[ -d /scratch/siu856591280 ]]; then
   export CACHE_ROOT="/scratch/siu856591280/big_probs_cache"
-else
-  export CACHE_ROOT="${TMPDIR:-/tmp}/big_probs_cache"
+  mkdir -p "$CACHE_ROOT"/{hf,uv,uv_python,xdg,tmp,gsm}
+  export HF_HOME="$CACHE_ROOT/hf"
+  export UV_CACHE_DIR="$CACHE_ROOT/uv"
+  export UV_PYTHON_INSTALL_DIR="$CACHE_ROOT/uv_python"
+  export XDG_CACHE_HOME="$CACHE_ROOT/xdg"
+  export TMPDIR="$CACHE_ROOT/tmp"
+  export GSM_CACHE="$CACHE_ROOT/gsm"
 fi
-mkdir -p "$CACHE_ROOT"/{hf,uv,uv_python,xdg,tmp,gsm}
-export HF_HOME="$CACHE_ROOT/hf"
-export UV_CACHE_DIR="$CACHE_ROOT/uv"
-export UV_PYTHON_INSTALL_DIR="$CACHE_ROOT/uv_python"
-export XDG_CACHE_HOME="$CACHE_ROOT/xdg"
-export TMPDIR="$CACHE_ROOT/tmp"
-export GSM_CACHE="$CACHE_ROOT/gsm"
+export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export TOKENIZERS_PARALLELISM=false
 export PYTHONUNBUFFERED=1
 
