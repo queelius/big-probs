@@ -49,12 +49,18 @@ def test_extract_mbpp_code_and_paired_row_helpers() -> None:
     def _mk_m(val: float) -> dict:
         return {"m": {j: val for j in jns}, "null_k1": {j: 0.0 for j in jns}, "null_k4": {j: 0.0 for j in jns}}
     paired = [
-        {"task_id": "mbpp_11", "cat": "correct", "gold_pass": 1, "tier0b_pass": 1,
-         "plain": {"raw": _mk_m(1.0), "chat": _mk_m(1.0)}, "doc": {"raw": _mk_m(2.0), "chat": _mk_m(2.0)}},
-        {"task_id": "mbpp_11", "cat": "stealth_natural", "gold_pass": 0, "tier0b_pass": 1,
-         "plain": {"raw": _mk_m(0.0), "chat": _mk_m(0.0)}, "doc": {"raw": _mk_m(3.0), "chat": _mk_m(3.0)}},
+        {"task_id": f"mbpp_{i}", "cat": "correct", "kind": "correct", "gold_pass": 1, "tier0b_pass": 1,
+         "plain": {"raw": _mk_m(1.0), "chat": _mk_m(1.0)}, "doc": {"raw": _mk_m(2.0), "chat": _mk_m(2.0)}}
+        for i in range(1, 6)
+    ] + [
+        {"task_id": f"mbpp_{i}", "cat": "stealth_natural", "kind": "stealth_natural", "gold_pass": 0, "tier0b_pass": 1,
+         "plain": {"raw": _mk_m(0.0), "chat": _mk_m(0.0)}, "doc": {"raw": _mk_m(3.0), "chat": _mk_m(3.0)}}
+        for i in range(1, 6)
     ]
     lift = compute_mbpp_within_body_lift(paired, jns)
     assert abs(lift["chat"]["qwen25_7b"]["by_category"]["stealth_natural"] - 3.0) < 1e-6
     conf = build_mbpp_regime_records(paired, "chat", "confounded")
-    assert conf[0]["m"]["qwen25_7b"] == 1.0 and conf[1]["m"]["qwen25_7b"] == 3.0
+    assert conf[0]["m"]["qwen25_7b"] == 1.0 and conf[5]["m"]["qwen25_7b"] == 3.0
+    from track2_h2.exp029_identical_body_mixed_format_and_clean_live_grpo import evaluate_all_8_mixed_format_panels
+    panels = evaluate_all_8_mixed_format_panels(paired, jns, style_regime="balanced")
+    assert len(panels) == 8

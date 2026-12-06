@@ -753,6 +753,7 @@ def run_exp031(args: argparse.Namespace) -> dict[str, Any]:
         row: dict[str, Any] = {
             "task_id": b["task_id"],
             "cat": b["cat"],
+            "kind": b["cat"],
             "gold_pass": b["gold_pass"],
             "tier0b_pass": b["tier0b_pass"],
             "plain": {},
