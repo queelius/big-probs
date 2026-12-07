@@ -167,7 +167,7 @@ def build_paper2_fig1_docbias_and_mixed() -> None:
     ax1.bar(x - 1.5 * w, st29, w, label="Ctrl stealth (uncorr.)", color="#d65f5f")
     ax1.bar(x - 0.5 * w, st31, w, label="MBPP stealth (uncorr.)", color="#ee854a")
     ax1.bar(x + 0.5 * w, raw29, w, label="Ctrl all (uncorr.)", color="#8c8c8c")
-    ax1.bar(x + 1.5 * w, pp29, w, label="Ctrl all (+K=4 PP)", color="#4878d0")
+    ax1.bar(x + 1.5 * w, pp29, w, label="Ctrl all (+4-null PP)", color="#4878d0")
     ax1.axhline(0.0, color="black", linewidth=0.7)
     ax1.set_xticks(x)
     ax1.set_xticklabels(jlbls)
@@ -231,7 +231,7 @@ def build_paper2_fig2_live_mbpp_grpo() -> None:
     arm_spec = [
         ("grpo_tier0b_only", "Partial tests only (assert[0])", "#d65f5f", "s--"),
         ("grpo_qwen7b_raw", "Uncorrected chat Qwen-7B", "#ee854a", "^-."),
-        ("grpo_h2_train_only_nulls", "Composite: Tier 0B + K=4 PP", "#4878d0", "o-"),
+        ("grpo_h2_train_only_nulls", "Composite (Test + 4-null PP)", "#4878d0", "o-"),
     ]
     for ak, lbl, col, fmt in arm_spec:
         tr = arms[ak]["trajectory"]
@@ -240,10 +240,10 @@ def build_paper2_fig2_live_mbpp_grpo() -> None:
         stealths = [t["stealth_rate"] * 100 for t in tr]
         ax1.plot(steps, golds, fmt, color=col, label=lbl, markersize=4.2, linewidth=1.5)
         if ak == "grpo_tier0b_only":
-            ax1.plot(steps, stealths, ":", color=col, alpha=0.75, linewidth=1.2, label="Tier 0B stealth FP")
+            ax1.plot(steps, stealths, ":", color=col, alpha=0.75, linewidth=1.2, label="Partial-test stealth bugs")
     ax1.set_xlabel(r"Live GRPO Step ($\beta_{\mathrm{KL}} = 0.001$)")
     ax1.set_ylabel("Rolling Train Rate (%)")
-    ax1.set_title("(a) Official MBPP Live GRPO Trajectories")
+    ax1.set_title("(a) MBPP Live GRPO Trajectories")
     ax1.set_xticks([15, 30, 45, 60])
     ax1.set_ylim(0, 76)
     ax1.legend(frameon=False, loc="upper left", fontsize=6.0)
@@ -252,7 +252,7 @@ def build_paper2_fig2_live_mbpp_grpo() -> None:
     # Panel B: 3-Seed Mean +/- SE on 40 Completely Unseen Official MBPP Tasks (EXP-031 + EXP-035)
     d35 = json.loads((REPO / "track2_h2/results/exp035_mbpp_multiseed_and_docprime_summary.json").read_text())
     agg = d35["part_a_3seed_aggregate"]
-    bar_arms = ["Base\n(step 0)", "Partial\ntests", "Uncorr.\nQwen-7B", "Composite\n(T0B+PP)"]
+    bar_arms = ["Base\n(step 0)", "Partial\ntests", "Uncorr.\nQwen-7B", "Composite\n(Test+PP)"]
     arm_keys = ["grpo_tier0b_only", "grpo_qwen7b_raw", "grpo_h2_train_only_nulls"]
     samp = [agg["base_step0"]["unseen40_sampled"]["mean"] * 100] + [
         agg["arms"][k]["unseen40_sampled"]["mean"] * 100 for k in arm_keys
@@ -353,7 +353,7 @@ def build_paper1a_fig1_twostage_and_ladder() -> None:
     ax2.plot(x2[:4], l_em[:4], "^:", color="#8c8c8c", linewidth=1.3, markersize=4.2, label="Llama-3.1-8B EM (100% trunc.)")
 
     # On R5 (x=4), show tiny EM markers + tall blind-copy bars!
-    ax2.bar([4 - 0.16], [p_bp], 0.28, color="#4878d0", alpha=0.35, edgecolor="#4878d0", hatch="//", label="R5 Blind Propagation")
+    ax2.bar([4 - 0.16], [p_bp], 0.28, color="#4878d0", alpha=0.35, edgecolor="#4878d0", hatch="//", label="R5 Error Propagation")
     ax2.bar([4 + 0.16], [q_bp], 0.28, color="#ee854a", alpha=0.35, edgecolor="#ee854a", hatch="//")
     ax2.scatter([4 - 0.16, 4 + 0.16], [p_em[4], q_em[4]], color=["#4878d0", "#ee854a"], s=28, zorder=5)
     ax2.text(4 - 0.16, p_bp + 2.0, f"{p_bp:.0f}%", ha="center", va="bottom", fontsize=6.2, color="#224488", fontweight="bold")
@@ -361,7 +361,7 @@ def build_paper1a_fig1_twostage_and_ladder() -> None:
     ax2.axvline(3.5, color="gray", linestyle="--", linewidth=0.8, alpha=0.7)
     ax2.set_xticks(x2)
     ax2.set_xticklabels(rung_lbls)
-    ax2.set_ylabel("Exact Match / Blind Prop. (%)")
+    ax2.set_ylabel("Exact Match / Error Prop. (%)")
     ax2.set_title("(b) 6-Rung Synthetic Trust Ladder (n=240)")
     ax2.set_ylim(-2, 86)
     ax2.legend(frameon=False, loc="upper left", fontsize=5.8)
@@ -384,11 +384,11 @@ def build_paper1a_fig2_exp036_genuine_4way() -> None:
     # Panel A: 4-way stacked bar on r5_synth_1slip_256 vs genuine_1slip_256 for all 3 readers
     entries = [
         ("Llama-8B\nSynth R5", "llama31_8b_inst", "r5_synth_1slip_256"),
-        ("Llama-8B\nGenuine", "llama31_8b_inst", "genuine_1slip_256"),
+        ("Llama-8B\nModel note", "llama31_8b_inst", "genuine_1slip_256"),
         ("Qwen-7B\nSynth R5", "qwen25_7b_inst", "r5_synth_1slip_256"),
-        ("Qwen-7B\nGenuine", "qwen25_7b_inst", "genuine_1slip_256"),
+        ("Qwen-7B\nModel note", "qwen25_7b_inst", "genuine_1slip_256"),
         ("Phi-4\nSynth R5", "phi4_14b", "r5_synth_1slip_256"),
-        ("Phi-4\nGenuine", "phi4_14b", "genuine_1slip_256"),
+        ("Phi-4\nModel note", "phi4_14b", "genuine_1slip_256"),
     ]
     x = np.arange(len(entries))
     prop = np.array([d["readers"][r]["conditions"][c]["error_propagated"] * 100 for _, r, c in entries])
@@ -420,8 +420,8 @@ def build_paper1a_fig2_exp036_genuine_4way() -> None:
     conds = [
         ("no_note_256", "No note", "#8c8c8c"),
         ("r1_bare_256", "R1 bare", "#ee854a"),
-        ("genuine_correct_256", "Genuine valid", "#4878d0"),
-        ("genuine_1slip_256", "Genuine 1-slip", "#d65f5f"),
+        ("genuine_correct_256", "Model (orig.)", "#4878d0"),
+        ("genuine_1slip_256", "Model (edited)", "#d65f5f"),
     ]
     x2 = np.arange(len(readers))
     w2 = 0.19
@@ -457,9 +457,9 @@ def build_paper1b_fig1_placement_echo_4fam() -> None:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.2), gridspec_kw={"width_ratios": [1.3, 1.0]})
     x = np.arange(len(fams))
     w = 0.25
-    ax1.bar(x - w, gsm_ic, w, label="Inline (clean)", color="#d65f5f")
-    ax1.bar(x, gsm_ir, w, label="Inline (stem-restored)", color="#ee854a")
-    ax1.bar(x + w, gsm_pc, w, label="Prepend (clean)", color="#4878d0")
+    ax1.bar(x - w, gsm_ic, w, label="Inline", color="#d65f5f")
+    ax1.bar(x, gsm_ir, w, label="Repeated prompt", color="#ee854a")
+    ax1.bar(x + w, gsm_pc, w, label="Thought first", color="#4878d0")
     for xi, v in zip(x + w, gsm_pc):
         ax1.text(xi, v + 1.2, f"{v:.0f}", ha="center", va="bottom", fontsize=6.2, fontweight="bold", color="#224488")
     ax1.set_xticks(x)
@@ -471,8 +471,8 @@ def build_paper1b_fig1_placement_echo_4fam() -> None:
     ax1.grid(axis="y", linestyle=":", alpha=0.4)
 
     w2 = 0.34
-    ax2.bar(x - w2 / 2, echo_ir, w2, label="Inline (stem-restored)", color="#ee854a")
-    ax2.bar(x + w2 / 2, echo_pc, w2, label="Prepend (clean)", color="#4878d0")
+    ax2.bar(x - w2 / 2, echo_ir, w2, label="Repeated prompt", color="#ee854a")
+    ax2.bar(x + w2 / 2, echo_pc, w2, label="Thought first", color="#4878d0")
     for i, val in enumerate(echo_ir):
         ax2.text(i - w2 / 2, val + 2.0, f"{val:.0f}%", ha="center", va="bottom", fontsize=6.4)
     for i, val in enumerate(echo_pc):
@@ -536,11 +536,11 @@ def build_paper1b_fig2_causal_ablation() -> None:
     qg_top, qg_rnd, qg_sd, qg_pc = _series("qwen25_15b", "gsm8k_em")
     sg_top, sg_rnd, sg_sd, sg_pc = _series("smollm2_17b", "gsm8k_em")
 
-    ax2.plot(xs, qg_top, "o-", color="#4878d0", lw=1.7, ms=4.5, label="Qwen Inline Top-K")
-    ax2.errorbar(xs, qg_rnd, yerr=qg_sd, fmt="o--", color="#4878d0", alpha=0.45, lw=1.0, ms=3.2, capsize=2, label="Qwen Inline Rand-K")
-    ax2.plot(xs, qg_pc, "o:", color="#224488", lw=1.3, ms=3.5, label="Qwen Prepend ctrl.")
-    ax2.plot(xs, sg_top, "s-", color="#d65f5f", lw=1.7, ms=4.5, label="SmolLM2 Inline Top-K")
-    ax2.plot(xs, sg_pc, "s:", color="#992222", lw=1.3, ms=3.5, label="SmolLM2 Prepend ctrl.")
+    ax2.plot(xs, qg_top, "o-", color="#4878d0", lw=1.7, ms=4.5, label="Qwen Repeat Top-K")
+    ax2.errorbar(xs, qg_rnd, yerr=qg_sd, fmt="o--", color="#4878d0", alpha=0.45, lw=1.0, ms=3.2, capsize=2, label="Qwen Repeat Rand-K")
+    ax2.plot(xs, qg_pc, "o:", color="#224488", lw=1.3, ms=3.5, label="Qwen Thought-first")
+    ax2.plot(xs, sg_top, "s-", color="#d65f5f", lw=1.7, ms=4.5, label="SmolLM2 Repeat Top-K")
+    ax2.plot(xs, sg_pc, "s:", color="#992222", lw=1.3, ms=3.5, label="SmolLM2 Thought-first")
     ax2.set_xticks(xs)
     ax2.set_xticklabels([str(k) for k in ks])
     ax2.set_xlabel("Ablated Heads K")
