@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Programmatically generate publication-quality vector PDF figures for Paper 1 & Paper 2
+"""Programmatically generate publication-quality vector PDF figures for Papers 1A, 1B, & 2
 directly from audited repository JSON artifacts (zero hand-transcribed numbers).
 """
 
@@ -14,11 +14,10 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 REPO = Path(__file__).resolve().parents[1]
-P1_FIGS = REPO / "papers" / "paper1_auditable_coprocessor" / "figs"
 P1A_FIGS = REPO / "papers" / "paper1a_error_propagation" / "figs"
 P1B_FIGS = REPO / "papers" / "paper1b_prepend_tag_echo" / "figs"
 P2_FIGS = REPO / "papers" / "paper2_correlated_code_judges" / "figs"
-for _d in (P1_FIGS, P1A_FIGS, P1B_FIGS, P2_FIGS):
+for _d in (P1A_FIGS, P1B_FIGS, P2_FIGS):
     _d.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
@@ -34,114 +33,6 @@ plt.rcParams.update({
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })
-
-
-def build_paper1_fig1_placement_and_echo() -> None:
-    """Paper 1 Fig 1: 4-family Placement Law (GSM8K & Cloze) + Top-1 '<' Echo Rate (EXP-024)."""
-    d = json.loads((REPO / "phase1_pilot/results/exp024_cross_arch_placement_summary.json").read_text())
-    fams = ["qwen25_15b", "smollm2_17b", "llama31_8b_inst", "phi4_14b"]
-    labels = ["Qwen2.5\n1.5B", "SmolLM2\n1.7B", "Llama-3.1\n8B-Inst", "Phi-4\n14B"]
-
-    res = d["families"]
-    # Panel A: GSM8K EM across inline_clean, inline_stem_restored, prepend_clean
-    gsm_ic = [res[f]["modes"]["inline_clean"]["gsm8k_em"] * 100 for f in fams]
-    gsm_ir = [res[f]["modes"]["inline_stem_restored"]["gsm8k_em"] * 100 for f in fams]
-    gsm_pc = [res[f]["modes"]["prepend_clean"]["gsm8k_em"] * 100 for f in fams]
-
-    # Panel B: Top-1 '<' echo rate under inline_stem_restored vs prepend_clean
-    echo_ir = [res[f]["echo_probe_gsm8k"]["inline_stem_restored"]["top1_open_echo_rate"] * 100 for f in fams]
-    echo_pc = [res[f]["echo_probe_gsm8k"]["prepend_clean"]["top1_open_echo_rate"] * 100 for f in fams]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.25), gridspec_kw={"width_ratios": [1.35, 1.0]})
-    x = np.arange(len(fams))
-    w = 0.25
-
-    ax1.bar(x - w, gsm_ic, w, label="Inline (clean)", color="#d65f5f")
-    ax1.bar(x, gsm_ir, w, label="Inline (stem-restored)", color="#ee854a")
-    ax1.bar(x + w, gsm_pc, w, label="Prepend (clean)", color="#4878d0")
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(labels)
-    ax1.set_ylabel("GSM8K Exact Match (%)")
-    ax1.set_title("(a) 4-Family Placement Law (GSM8K)")
-    ax1.set_ylim(0, max(gsm_pc) + 12)
-    ax1.legend(frameon=False, loc="upper left", ncol=1)
-    ax1.grid(axis="y", linestyle=":", alpha=0.4)
-
-    w2 = 0.34
-    ax2.bar(x - w2 / 2, echo_ir, w2, label="Inline (stem-restored)", color="#ee854a")
-    ax2.bar(x + w2 / 2, echo_pc, w2, label="Prepend (clean)", color="#4878d0")
-    for i, val in enumerate(echo_ir):
-        ax2.text(i - w2 / 2, val + 2.0, f"{val:.0f}%", ha="center", va="bottom", fontsize=6.5)
-    for i, val in enumerate(echo_pc):
-        ax2.text(i + w2 / 2, val + 2.0, f"{val:.0f}%", ha="center", va="bottom", fontsize=6.5)
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(labels)
-    ax2.set_ylabel("Top-1 '<' Tag Echo Rate (%)")
-    ax2.set_title("(b) Induction-Head Echo Mechanism")
-    ax2.set_ylim(0, 120)
-    ax2.legend(frameon=False, loc="upper right")
-    ax2.grid(axis="y", linestyle=":", alpha=0.4)
-
-    fig.tight_layout(pad=0.6)
-    fig.savefig(P1_FIGS / "fig1_placement_echo.pdf", bbox_inches="tight")
-    plt.close(fig)
-
-
-def build_paper1_fig2_routing_and_twins() -> None:
-    """Paper 1 Fig 2: 100%-Charged Single-Pass Pareto (EXP-028) + Exact-Twin Inversion (EXP-030)."""
-    d28 = json.loads((REPO / "phase1_pilot/results/exp028_unleakable_twostage_and_singlepass_router_summary.json").read_text())
-    d30 = json.loads((REPO / "phase1_pilot/results/exp030_untruncated_twostage_and_exact_twins_summary.json").read_text())
-
-    b2_acc = d28["b2_3b_gsm8k"]["gsm8k_em"] * 100
-    rt = d28["part_b_singlepass_fullcost_router"]["pure_gsm8k_full_cost_routing"]
-    budgets = ["budget_015", "budget_025", "budget_035", "budget_050", "budget_075"]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.25), gridspec_kw={"width_ratios": [1.3, 1.0]})
-
-    styles = [
-        ("vot_t2_surface", "VoT T2-self (surface)", "#4878d0", "o-"),
-        ("length_digit_only", "Length + Digit only", "#6acc64", "s--"),
-        ("entropy", "First-token Entropy", "#d65f5f", "^:"),
-    ]
-    for key, lbl, col, fmt in styles:
-        xs = [rt[key][b]["fully_charged_flops_ratio_vs_3b"] for b in budgets]
-        ys = [rt[key][b]["acc"] * 100 for b in budgets]
-        ax1.plot(xs, ys, fmt, color=col, label=lbl, markersize=4.5, linewidth=1.4)
-
-    ax1.scatter([1.0], [b2_acc], marker="*", s=100, color="black", zorder=5, label=f"B2 3B Dense ({b2_acc:.1f}%)")
-    ax1.axvline(1.0, color="gray", linestyle="--", linewidth=0.8, alpha=0.7)
-    ax1.set_xlabel("100%-Charged Executed FLOPs (vs. B2 3B)")
-    ax1.set_ylabel("Pure GSM8K EM (%)")
-    ax1.set_title("(a) Full-Cost Single-Pass Routing Pareto")
-    ax1.set_xlim(0.65, 2.60)
-    ax1.set_ylim(14, 44)
-    ax1.legend(frameon=False, loc="lower right")
-    ax1.grid(linestyle=":", alpha=0.4)
-
-    # Panel B: Exact 0-digit / 0.03-tok matched twin AUCs (EXP-030)
-    tw = d30["part_b_exact_twins_router"]["exact_twins_full_cost_routing"]
-    m_keys = ["entropy", "length_digit_only", "vot_t2_hidden", "vot_t2_logits"]
-    m_lbls = ["Entropy", "Len+Digit\n(blind)", "VoT\nHidden", "VoT\nLogits"]
-    aucs = [tw[k]["solvable_vs_twin_auc"] for k in m_keys]
-    cols = ["#4878d0", "#999999", "#ee854a", "#d65f5f"]
-    y_pos = np.arange(len(m_keys))
-    bars = ax2.barh(y_pos, aucs, color=cols, height=0.58)
-    ax2.axvline(0.5, color="black", linestyle="--", linewidth=0.8)
-    for bar, v in zip(bars, aucs):
-        ax2.text(min(v + 0.03, 0.96), bar.get_y() + bar.get_height() / 2, f"{v:.3f}",
-                 va="center", ha="left" if v < 0.85 else "right",
-                 color="black" if v < 0.85 else "white", fontsize=7.0, fontweight="bold")
-    ax2.set_yticks(y_pos)
-    ax2.set_yticklabels(m_lbls)
-    ax2.invert_yaxis()
-    ax2.set_xlim(0, 1.08)
-    ax2.set_xlabel("Solvable vs. Exact-Twin AUC")
-    ax2.set_title("(b) Exact-Twin Format-Narrowing Inversion")
-    ax2.grid(axis="x", linestyle=":", alpha=0.4)
-
-    fig.tight_layout(pad=0.6)
-    fig.savefig(P1_FIGS / "fig2_routing_twins.pdf", bbox_inches="tight")
-    plt.close(fig)
 
 
 def build_paper2_fig1_docbias_and_mixed() -> None:
@@ -556,8 +447,6 @@ def build_paper1b_fig2_causal_ablation() -> None:
 
 
 if __name__ == "__main__":
-    build_paper1_fig1_placement_and_echo()
-    build_paper1_fig2_routing_and_twins()
     build_paper1a_fig1_twostage_and_ladder()
     build_paper1a_fig2_exp036_genuine_4way()
     build_paper1b_fig1_placement_echo_4fam()
