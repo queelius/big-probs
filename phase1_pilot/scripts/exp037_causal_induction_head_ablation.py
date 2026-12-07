@@ -187,18 +187,17 @@ def eval_context_bundle(
     batch_size: int,
 ) -> dict[str, Any]:
     """Evaluate echo probability, top-1 `<` echo rate, GSM8K EM, and Cloze accuracy."""
-    _, g_first = evaluate_multitoken_continuation_logits(
-        model, gsm_ctx, gsm_tg, pad_id=pad_id, device=device, batch_size=batch_size
+    g_log, _, _ = evaluate_multitoken_continuation_logits(
+        model, gsm_ctx, gsm_tg, pad_id=pad_id, device=device, chunk_size=batch_size
     )
-    echo = measure_echo_diagnostics(g_first, tok, in_open, gsm_z0)
+    echo = measure_echo_diagnostics(g_log[:, 0, :], tok, in_open, gsm_z0)
     g_hits = greedy_decode_numeric_hits(
         model, tok, gsm_ctx, gsm_golds, pad_id=pad_id, device=device, max_new_tokens=16, batch_size=batch_size
     )
-    _, c_first = evaluate_multitoken_continuation_logits(
-        model, clz_ctx, clz_tg, pad_id=pad_id, device=device, batch_size=batch_size
+    c_log, c_t, _ = evaluate_multitoken_continuation_logits(
+        model, clz_ctx, clz_tg, pad_id=pad_id, device=device, chunk_size=batch_size
     )
-    c_top1 = c_first.argmax(dim=-1).cpu().tolist()
-    c_hits = [int(c_top1[i] == clz_tg[i][0]) for i in range(len(clz_tg))]
+    c_hits = (c_log[:, 0, :].argmax(dim=-1) == c_t[:, 0]).long().cpu().tolist()
     return {
         "gsm8k_em": sum(g_hits) / max(1, len(g_hits)),
         "cloze_acc": sum(c_hits) / max(1, len(c_hits)),

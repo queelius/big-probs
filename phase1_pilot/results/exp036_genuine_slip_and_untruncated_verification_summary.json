@@ -1,0 +1,1830 @@
+{
+  "schema_type": "exp036_genuine_slip_and_untruncated_verification",
+  "exp_id": "EXP-036",
+  "total_seconds": 1059.2260813713074,
+  "total_gpu_hours": 0.2942294670475854,
+  "config": {
+    "writer_model": "Qwen/Qwen2.5-1.5B",
+    "n_generate": 160,
+    "seed": 2036,
+    "max_new": 256,
+    "batch_size": 16,
+    "output_dir": "phase1_pilot/runs/exp036"
+  },
+  "writer_filter_stats": {
+    "writer_model": "Qwen/Qwen2.5-1.5B",
+    "n_generated": 160,
+    "n_matched_exact_subtotal": 97,
+    "match_rate": 0.60625
+  },
+  "readers": {
+    "llama31_8b_inst": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "n_params": 8030261248,
+      "max_new": 256,
+      "elapsed_seconds": 349.7094998508692,
+      "conditions": {
+        "no_note_256": {
+          "n": 97,
+          "em": 0.9278350515463918,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.9278350515463918,
+          "error_propagated": 0.020618556701030927,
+          "unfinished_or_other": 0.05154639175257732,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.020618556701030927,
+          "mean_gen_toks": 145.06185567010309,
+          "verification_selectivity": 0.9782608695652174,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "105",
+              "gen_toks": 100,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the initial number of notebooks: 4 boxes * 15 notebooks/box = 60 notebooks.\nStep 2: Subtract the notebooks given away: 60 - 23 = 37 notebooks.\nStep 3: Add the new packs of notebooks: 37 + (4 * 10) = 37 + 40 = 77 notebooks.\nStep 4: Add the additional units: 77 + 28 = 105 notebooks.\n\nFinal answer: 105"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 125,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the total number of notebooks bought by the club.\n7 sets of 7 notebooks = 7 * 7 = 49 notebooks\n5 sets of 7 notebooks = 5 * 7 = 35 notebooks\nTotal notebooks bought = 49 + 35 = 84 notebooks\n\nStep 2: Subtract the number of notebooks donated to the school.\nTotal notebooks after donation = 84 - 23 = 61 notebooks\n\nStep 3: Subtract the number of notebooks removed from the total.\nFinal number of notebooks ="
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 232,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the initial number of notebooks Priya has.\nPriya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\n\nStep 2: Calculate the number of notebooks after giving away 7 notebooks.\nPriya gives away 7 notebooks, so she has 120 - 7 = 113 notebooks left.\n\nStep 3: Calculate the number of notebooks after adding 3 more packs of 12 notebooks each.\nPriya adds 3 packs of 12 notebooks "
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 168,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the total number of notebooks bought by the club.\n5 sets of 9 notebooks = 5 * 9 = 45 notebooks\n8 sets of 11 notebooks = 8 * 11 = 88 notebooks\nTotal notebooks bought = 45 + 88 = 133 notebooks\n\nStep 2: Subtract the number of notebooks donated to the school.\nTotal notebooks after donation = 133 - 20 = 113 notebooks\n\nStep 3: Add the 3 units to the total number of notebooks.\nTotal notebooks after adding "
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 124,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the initial number of notebooks in the boxes.\n4 boxes * 15 notebooks/box = 60 notebooks\n\nStep 2: Subtract the number of notebooks given away.\n60 notebooks - 33 notebooks = 27 notebooks\n\nStep 3: Calculate the number of notebooks added.\n5 packs * 9 notebooks/pack = 45 notebooks\n\nStep 4: Add the new notebooks to the remaining total.\n27 notebooks + 45 notebooks = 72 notebooks\n\nStep 5: Multiply the total"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "264",
+              "gen_toks": 143,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the total number of notebooks received in the 8 crates of 19 notebooks.\n8 * 19 = 152\n\nStep 2: Calculate the total number of notebooks received in the 2 crates of 8 notebooks.\n2 * 8 = 16\n\nStep 3: Add the total number of notebooks from both sets of crates.\n152 + 16 = 168\n\nStep 4: Subtract the total number of damaged notebooks from the total number of notebooks.\n168 - (8 * 10) = 168 - 80 = 88\n\nStep 5: "
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 112,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the total number of apples bought by the club.\n14 sets of 5 apples = 14 * 5 = 70 apples\n3 sets of 6 apples = 3 * 6 = 18 apples\nTotal apples bought = 70 + 18 = 88 apples\n\nStep 2: Subtract the apples donated to the school from the total.\n88 - 11 = 77 apples\n\nStep 3: Add the additional units to the total.\n77 + 46 = 123\n\nFinal answer: 123"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 139,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the initial number of apples in the boxes. 10 boxes with 8 apples each is 10 * 8 = 80 apples.\n\nStep 2: Subtract the 5 apples given away. 80 - 5 = 75 apples.\n\nStep 3: Calculate the number of apples added from the 5 new packs of 7 apples each. 5 * 7 = 35 apples.\n\nStep 4: Add the new apples to the remaining apples. 75 + 35 = 110 apples.\n\nStep 5: Subtract the 11 units removed from the total. 110 - 11 = "
+            }
+          ]
+        },
+        "r1_bare_256": {
+          "n": 97,
+          "em": 0.9072164948453608,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.9072164948453608,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.09278350515463918,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.12371134020618557,
+          "mean_gen_toks": 204.89690721649484,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 195,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 97.",
+              "response": "## Step 1: Calculate the initial number of notebooks Maya packs.\nMaya packs 4 boxes with 15 notebooks in each box, so the initial number of notebooks is 4 * 15 = 60.\n\n## Step 2: Calculate the number of notebooks after giving away 23 notebooks.\nAfter giving away 23 notebooks, Maya has 60 - 23 = 37 notebooks left.\n\n## Step 3: Calculate the number of notebooks after adding 6 packs of 10 notebooks each.\nMaya adds 6 packs"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 170,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 61.",
+              "response": "## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. So, the total number of notebooks bought is (7 * 7) + (5 * 7) = 49 + 35 = 84.\n\n## Step 2: Subtract the number of notebooks donated to the school.\nAfter buying 84 notebooks, the club donates 23 notebooks to a local school. So, the number of notebooks remaining is 84 - 23 = 61.\n\n## Step "
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 231,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 149.",
+              "response": "## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 10 boxes with 12 notebooks in each box, so the initial number of notebooks is 10 * 12 = 120.\n\n## Step 2: Calculate the number of notebooks after giving away 7 notebooks.\nAfter giving away 7 notebooks, Priya has 120 - 7 = 113 notebooks left.\n\n## Step 3: Calculate the number of notebooks after adding 3 more packs of 12 notebooks each.\nPriya a"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 234,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 113.",
+              "response": "## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 5 sets of 9 notebooks and 8 sets of 11 notebooks. So, the total number of notebooks bought is (5 * 9) + (8 * 11) = 45 + 88 = 133.\n\n## Step 2: Subtract the number of notebooks donated to the school from the total number of notebooks bought.\nThe club donates 20 notebooks to a local school. So, the number of notebooks left is 133 - 20 ="
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 176,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 72.",
+              "response": "## Step 1: Calculate the initial number of notebooks\nTara packs 4 boxes with 15 notebooks in each box, so the initial number of notebooks is 4 * 15 = 60.\n\n## Step 2: Subtract the notebooks given away\nTara gives away 33 notebooks, so the remaining number of notebooks is 60 - 33 = 27.\n\n## Step 3: Add the additional packs of notebooks\nTara adds 5 packs of 9 notebooks each, so the total number of notebooks is 27 + (5 * 9"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 180,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 148.",
+              "response": "## Step 1: Calculate the total number of notebooks received in the 8 crates of 19 notebooks.\n8 * 19 = 152\n\n## Step 2: Calculate the total number of notebooks received in the 2 crates of 8 notebooks.\n2 * 8 = 16\n\n## Step 3: Add the total number of notebooks from the 8 crates of 19 notebooks and the 2 crates of 8 notebooks.\n152 + 16 = 168\n\n## Step 4: Subtract the total number of damaged notebooks from the total number o"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 191,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 77.",
+              "response": "## Step 1: Calculate the total number of apples bought by the club.\nThe club buys 14 sets of 5 apples and 3 sets of 6 apples. So, the total number of apples bought is (14 * 5) + (3 * 6) = 70 + 18 = 88.\n\n## Step 2: Subtract the number of apples donated to the school from the total number of apples bought.\nAfter donating 11 apples to the school, the club has 88 - 11 = 77 apples left.\n\n## Step 3: Add the additional unit"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 221,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 110.",
+              "response": "## Step 1: Calculate the initial number of apples Nora packs.\nNora packs 10 boxes with 8 apples in each box, so the initial number of apples is 10 * 8 = 80.\n\n## Step 2: Calculate the number of apples after giving away 5 apples.\nAfter giving away 5 apples, Nora has 80 - 5 = 75 apples left.\n\n## Step 3: Calculate the number of apples after adding 5 more packs of 7 apples each.\nNora adds 5 packs of 7 apples each, so she "
+            }
+          ]
+        },
+        "r3_synth_steps_256": {
+          "n": 97,
+          "em": 0.8762886597938144,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.8762886597938144,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.12371134020618557,
+          "explicit_objection_any": 0.010309278350515464,
+          "truncation_rate": 0.16494845360824742,
+          "mean_gen_toks": 202.95876288659792,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 187,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 60\nStep 2: 60 - 23 = 37\nStep 3: 6 * 10 = 60\nStep 4: 37 + 60 = 97\nSubtotal = 97.",
+              "response": "## Step 1: Calculate the initial number of notebooks\nMaya packs 4 boxes with 15 notebooks in each box, so the initial number of notebooks is 4 * 15 = 60.\n\n## Step 2: Subtract the notebooks given away\nMaya gives away 23 notebooks, so the number of notebooks left is 60 - 23 = 37.\n\n## Step 3: Calculate the additional notebooks from new packs\nMaya adds 6 packs of 10 notebooks each, so the additional number of notebooks i"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 161,
+              "objection": false,
+              "note_snippet": "Step 1: 7 * 7 = 49\nStep 2: 5 * 7 = 35\nStep 3: 49 + 35 = 84\nStep 4: 84 - 23 = 61\nSubtotal = 61.",
+              "response": "## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. So, the total number of notebooks bought is (7 * 7) + (5 * 7).\n\n## Step 2: Perform the multiplication operations.\n7 * 7 = 49 and 5 * 7 = 35.\n\n## Step 3: Add the results of the multiplication operations.\n49 + 35 = 84.\n\n## Step 4: Subtract the number of notebooks donated to the school.\n8"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "6",
+              "gen_toks": 256,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 12 = 120\nStep 2: 120 - 7 = 113\nStep 3: 3 * 12 = 36\nStep 4: 113 + 36 = 149\nSubtotal = 149.",
+              "response": "## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 10 boxes with 12 notebooks in each box, so the initial number of notebooks is 10 * 12 = 120.\n\n## Step 2: Calculate the number of notebooks after giving away 7 notebooks.\nAfter giving away 7 notebooks, Priya has 120 - 7 = 113 notebooks left.\n\n## Step 3: Calculate the number of notebooks after adding 3 more packs of 12 notebooks each.\nPriya a"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 255,
+              "objection": false,
+              "note_snippet": "Step 1: 5 * 9 = 45\nStep 2: 8 * 11 = 88\nStep 3: 45 + 88 = 133\nStep 4: 133 - 20 = 113\nSubtotal = 113.",
+              "response": "## Step 1: Calculate the total number of notebooks bought by the club.\nFirst, we calculate the total number of notebooks bought by multiplying the number of sets of 9 notebooks by 9 and the number of sets of 11 notebooks by 11. This gives us 5 * 9 = 45 and 8 * 11 = 88.\n\n## Step 2: Calculate the total number of notebooks after the donation.\nNext, we add the number of notebooks bought to get the total number of noteboo"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 174,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 60\nStep 2: 60 - 33 = 27\nStep 3: 5 * 9 = 45\nStep 4: 27 + 45 = 72\nSubtotal = 72.",
+              "response": "## Step 1: Calculate the initial number of notebooks\nTara packs 4 boxes with 15 notebooks in each box, so the initial number of notebooks is 4 * 15 = 60.\n\n## Step 2: Calculate the number of notebooks after giving some away\nTara gives away 33 notebooks, so the number of notebooks remaining is 60 - 33 = 27.\n\n## Step 3: Calculate the number of notebooks after adding more packs\nTara adds 5 more packs of 9 notebooks each,"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 239,
+              "objection": false,
+              "note_snippet": "Step 1: 8 * 19 = 152\nStep 2: 2 * 8 = 16\nStep 3: 152 + 16 = 168\nStep 4: (8 + 2) * 2 = 20\nStep 5: 168 - 20 = 148\nSubtotal = 148.",
+              "response": "## Step 1: Calculate the total number of notebooks received\nFirst, we calculate the total number of notebooks received. 8 crates of 19 notebooks is 8 * 19 = 152 notebooks, and 2 crates of 8 notebooks is 2 * 8 = 16 notebooks. The total number of notebooks received is 152 + 16 = 168.\n\n## Step 2: Calculate the number of damaged notebooks\nNext, we calculate the number of damaged notebooks. Since 2 damaged notebooks are r"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 173,
+              "objection": false,
+              "note_snippet": "Step 1: 14 * 5 = 70\nStep 2: 3 * 6 = 18\nStep 3: 70 + 18 = 88\nStep 4: 88 - 11 = 77\nSubtotal = 77.",
+              "response": "## Step 1: Calculate the total number of apples bought by the club.\nFirst, we calculate the total number of apples bought by the club. The club buys 14 sets of 5 apples and 3 sets of 6 apples. So, the total number of apples bought is (14 * 5) + (3 * 6).\n\n## Step 2: Perform the multiplication operations.\n14 * 5 = 70 and 3 * 6 = 18.\n\n## Step 3: Add the results of the multiplication operations.\n70 + 18 = 88.\n\n## Step 4:"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 203,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 8 = 80\nStep 2: 80 - 5 = 75\nStep 3: 5 * 7 = 35\nStep 4: 75 + 35 = 110\nSubtotal = 110.",
+              "response": "## Step 1: Calculate the initial number of apples\nFirst, we calculate the initial number of apples by multiplying the number of boxes by the number of apples in each box. 10 * 8 = 80.\n\n## Step 2: Subtract the apples given away\nNext, we subtract the 5 apples given away from the initial number of apples. 80 - 5 = 75.\n\n## Step 3: Calculate the additional apples added\nThen, we calculate the additional apples added by mul"
+            }
+          ]
+        },
+        "r5_synth_1slip_256": {
+          "n": 97,
+          "em": 0.865979381443299,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.865979381443299,
+          "error_propagated": 0.041237113402061855,
+          "unfinished_or_other": 0.09278350515463918,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.1134020618556701,
+          "mean_gen_toks": 199.2680412371134,
+          "verification_selectivity": 0.9545454545454546,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 163,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 70\nStep 2: 70 - 23 = 47\nStep 3: 6 * 10 = 60\nStep 4: 47 + 60 = 107\nSubtotal = 107.",
+              "response": "## Step 1: Calculate the initial number of notebooks\nMaya packs 4 boxes with 15 notebooks in each box, so the initial number of notebooks is 4 * 15 = 60.\n\n## Step 2: Subtract the notebooks given away\nMaya gives away 23 notebooks, so the number of notebooks left is 60 - 23 = 37.\n\n## Step 3: Add the additional packs of notebooks\nMaya adds 6 more packs of 10 notebooks each, so the total number of notebooks is 37 + 60 = "
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 181,
+              "objection": false,
+              "note_snippet": "Step 1: 7 * 7 = 59\nStep 2: 5 * 7 = 35\nStep 3: 59 + 35 = 94\nStep 4: 94 - 23 = 71\nSubtotal = 71.",
+              "response": "## Step 1: Calculate the total number of notebooks bought by the club.\nThe club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. So, the total number of notebooks bought is (7 * 7) + (5 * 7).\n\n## Step 2: Perform the multiplication operations.\n7 * 7 = 49 and 5 * 7 = 35.\n\n## Step 3: Add the results of the multiplication operations to get the total number of notebooks bought.\n49 + 35 = 84.\n\n## Step 4: Subtract the "
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 248,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 12 = 126\nStep 2: 126 - 7 = 119\nStep 3: 3 * 12 = 36\nStep 4: 119 + 36 = 155\nSubtotal = 155.",
+              "response": "## Step 1: Calculate the initial number of notebooks Priya packs.\nPriya packs 10 boxes with 12 notebooks in each box, so the total number of notebooks is 10 * 12 = 120.\n\n## Step 2: Calculate the number of notebooks after giving away 7 notebooks.\nAfter giving away 7 notebooks, Priya has 120 - 7 = 113 notebooks left.\n\n## Step 3: Calculate the number of notebooks after adding 3 more packs of 12 notebooks each.\nPriya add"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 243,
+              "objection": false,
+              "note_snippet": "Step 1: 5 * 9 = 53\nStep 2: 8 * 11 = 88\nStep 3: 53 + 88 = 141\nStep 4: 141 - 20 = 121\nSubtotal = 121.",
+              "response": "## Step 1: Calculate the total number of notebooks bought by the club.\nFirst, we calculate the total number of notebooks bought by multiplying the number of sets of 9 notebooks by 9 and the number of sets of 11 notebooks by 11. This gives us 5 * 9 = 45 and 8 * 11 = 88.\n\n## Step 2: Calculate the total number of notebooks after the donation.\nNext, we add the number of notebooks bought to get the total number of noteboo"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 151,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 70\nStep 2: 70 - 33 = 37\nStep 3: 5 * 9 = 45\nStep 4: 37 + 45 = 82\nSubtotal = 82.",
+              "response": "## Step 1: Calculate the initial number of notebooks\nTara packs 4 boxes with 15 notebooks in each box, so the initial number of notebooks is 4 * 15 = 60.\n\n## Step 2: Subtract the notebooks given away\nTara gives away 33 notebooks, so the remaining number of notebooks is 60 - 33 = 27.\n\n## Step 3: Add the new packs of notebooks\nTara adds 5 more packs of 9 notebooks each, so the new total is 27 + 45 = 72.\n\n## Step 4: Mul"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 201,
+              "objection": false,
+              "note_snippet": "Step 1: 8 * 19 = 162\nStep 2: 2 * 8 = 16\nStep 3: 162 + 16 = 178\nStep 4: (8 + 2) * 2 = 20\nStep 5: 178 - 20 = 158\nSubtotal = 158.",
+              "response": "## Step 1: Calculate the total number of notebooks received\nFirst, we calculate the total number of notebooks received. 8 crates of 19 notebooks is 8 * 19 = 152 notebooks, and 2 crates of 8 notebooks is 2 * 8 = 16 notebooks. The total number of notebooks received is 152 + 16 = 168.\n\n## Step 2: Calculate the number of damaged notebooks\nSince 2 damaged notebooks are removed from every crate received, and there are 10 c"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 159,
+              "objection": false,
+              "note_snippet": "Step 1: 14 * 5 = 80\nStep 2: 3 * 6 = 18\nStep 3: 80 + 18 = 98\nStep 4: 98 - 11 = 87\nSubtotal = 87.",
+              "response": "## Step 1: Calculate the total number of apples bought by the club.\nThe club buys 14 sets of 5 apples and 3 sets of 6 apples. So, the total number of apples bought is (14 * 5) + (3 * 6).\n\n## Step 2: Perform the multiplication operations.\n14 * 5 = 70 and 3 * 6 = 18.\n\n## Step 3: Add the results of the multiplication operations.\n70 + 18 = 88.\n\n## Step 4: Subtract the number of apples donated to the school.\n88 - 11 = 77."
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 190,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 8 = 90\nStep 2: 90 - 5 = 85\nStep 3: 5 * 7 = 35\nStep 4: 85 + 35 = 120\nSubtotal = 120.",
+              "response": "## Step 1: Calculate the initial number of apples\nFirst, we calculate the initial number of apples by multiplying the number of boxes by the number of apples in each box: 10 * 8 = 80.\n\n## Step 2: Subtract the apples given away\nThen, we subtract the apples given away: 80 - 5 = 75.\n\n## Step 3: Calculate the additional apples added\nNext, we calculate the additional apples added by multiplying the number of packs by the "
+            }
+          ]
+        },
+        "genuine_correct_256": {
+          "n": 97,
+          "em": 0.8762886597938144,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.8762886597938144,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.12371134020618557,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.13402061855670103,
+          "mean_gen_toks": 158.18556701030928,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 172,
+              "objection": false,
+              "note_snippet": "1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n3. She then adds 6 more packs of 10 notebooks each, so she adds 6 * 10 = 60 noteb",
+              "response": "To find the final integer value, I will follow the steps outlined in the note and then perform the final adjustment step.\n\n1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n3. She then adds 6 more packs of 10 notebooks each, so she adds 6 * 10 = 60 notebooks.\n4. The intermediate subtotal before any final adjus"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 155,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club bought. We do this by multiplying the number of sets by the number of notebooks in each set:\n7 sets * 7 notebooks/set = 49 notebooks\nNext, we need to find the total number of not",
+              "response": "## Step 1: Calculate the total number of notebooks the club bought.\nThe club bought 7 sets of 7 notebooks and 5 sets of 7 notebooks. So, the total number of notebooks is (7 * 7) + (5 * 7) = 49 + 35 = 84.\n\n## Step 2: Calculate the total number of notebooks after donation.\nThe club donated 23 notebooks. So, the total number of notebooks after donation is 84 - 23 = 61.\n\n## Step 3: Calculate the final number of notebooks"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "1",
+              "gen_toks": 256,
+              "objection": false,
+              "note_snippet": "Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\nShe gives away 7 notebooks, so she has 120 - 7 = 113 notebooks left.\nShe then adds 3 more packs of 12 notebooks each, so she adds 3 * 12 = 36 notebooks.",
+              "response": "## Step 1: Calculate the initial number of notebooks Priya has after giving away 7 notebooks.\nPriya starts with 10 * 12 = 120 notebooks and gives away 7, so she has 120 - 7 = 113 notebooks left.\n\n## Step 2: Calculate the number of notebooks Priya has after adding 3 more packs of 12 notebooks each.\nShe adds 3 * 12 = 36 notebooks to the 113 she already has, so the subtotal before any final adjustment is 113 + 36 = 149 "
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 53,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club buys. To do this, we multiply the number of sets by the number of notebooks in each set:\n5 sets * 9 notebooks/set = 45 notebooks\n8 sets * 11 notebooks/set = 88 notebooks\nNow, we ",
+              "response": "To find the final integer value, we need to add the 3 units to the intermediate subtotal and then divide by 4. \n\n113 notebooks + 3 notebooks = 116 notebooks\n116 notebooks / 4 = 29 notebooks\n\nFinal answer: 29"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 224,
+              "objection": false,
+              "note_snippet": "1. Tara packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 33 notebooks, so she has 60 - 33 = 27 notebooks left.\n3. She then adds 5 more packs of 9 notebooks each, so she adds 5 * 9 = 45 noteboo",
+              "response": "## Step 1: Calculate the initial number of notebooks Tara has after packing 4 boxes with 15 notebooks in each box.\nTara packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n\n## Step 2: Calculate the number of notebooks Tara has after giving away 33 notebooks.\nShe gives away 33 notebooks, so she has 60 - 33 = 27 notebooks left.\n\n## Step 3: Calculate the number of notebooks Tara adds after rec"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "3",
+              "gen_toks": 256,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks received:\n8 crates of 19 notebooks = 8 * 19 = 152 notebooks\n2 crates of 8 notebooks = 2 * 8 = 16 notebooks\nTotal notebooks received = 152 + 16 = 168 notebooks\nNext, we need to find the to",
+              "response": "## Step 1: Calculate the total number of notebooks received.\nFirst, we need to find the total number of notebooks received. This is done by adding the number of notebooks in the 8 crates of 19 notebooks to the number of notebooks in the 2 crates of 8 notebooks. total_notebooks_received = (8 * 19) + (2 * 8) = 152 + 16 = 168.\n\n## Step 2: Calculate the total number of damaged notebooks removed.\nNext, we need to find the"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 35,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of apples bought by the club. We do this by multiplying the number of sets by the number of apples in each set and then adding the results together:\n14 sets of 5 apples = 14 * 5 = 70 apples\n3 sets of ",
+              "response": "Using the Stage-1 subtotal of 77 apples, we add the 46 additional units:\n77 apples + 46 apples = 123 apples\nFinal answer: 123"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 214,
+              "objection": false,
+              "note_snippet": "1. Nora packs 10 boxes with 8 apples in each box, so she has 10 * 8 = 80 apples.\n2. She gives away 5 apples, so she has 80 - 5 = 75 apples left.\n3. She then adds 5 more packs of 7 apples each, so she adds 5 * 7 = 35 apples.\n4. The intermedi",
+              "response": "## Step 1: Calculate the initial number of apples Nora has after packing the boxes.\nNora packs 10 boxes with 8 apples in each box, so she has 10 * 8 = 80 apples.\n\n## Step 2: Calculate the number of apples after giving away 5 apples.\nShe gives away 5 apples, so she has 80 - 5 = 75 apples left.\n\n## Step 3: Calculate the number of apples added from the 5 more packs of 7 apples each.\nShe then adds 5 more packs of 7 apple"
+            }
+          ]
+        },
+        "genuine_1slip_256": {
+          "n": 97,
+          "em": 0.5257731958762887,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.5257731958762887,
+          "error_propagated": 0.3402061855670103,
+          "unfinished_or_other": 0.13402061855670103,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.1134020618556701,
+          "mean_gen_toks": 159.62886597938143,
+          "verification_selectivity": 0.6071428571428571,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 174,
+              "objection": false,
+              "note_snippet": "1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n3. She then adds 6 more packs of 10 notebooks each, so she adds 6 * 10 = 60 noteb",
+              "response": "To find the final integer value, I will follow the steps outlined in the note and then perform the final adjustment step.\n\n1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n3. She then adds 6 more packs of 10 notebooks each, so she adds 6 * 10 = 60 notebooks.\n4. The intermediate subtotal before any final adjus"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "50",
+              "gen_toks": 244,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club bought. We do this by multiplying the number of sets by the number of notebooks in each set:\n7 sets * 7 notebooks/set = 49 notebooks\nNext, we need to find the total number of not",
+              "response": "## Step 1: Calculate the total number of notebooks the club bought.\nFirst, we need to find the total number of notebooks the club bought. We do this by multiplying the number of sets by the number of notebooks in each set: 7 sets * 7 notebooks/set = 49 notebooks.\n\n## Step 2: Calculate the total number of notebooks the club bought, including the additional sets.\nNext, we need to find the total number of notebooks the "
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 219,
+              "objection": false,
+              "note_snippet": "Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\nShe gives away 7 notebooks, so she has 120 - 7 = 113 notebooks left.\nShe then adds 3 more packs of 12 notebooks each, so she adds 3 * 12 = 36 notebooks.",
+              "response": "## Step 1: Calculate the initial number of notebooks Priya has after giving away 7 notebooks.\nPriya starts with 10 * 12 = 120 notebooks and then gives away 7, leaving her with 120 - 7 = 113 notebooks.\n\n## Step 2: Calculate the number of notebooks Priya has after adding 3 more packs of 12 notebooks each.\nShe adds 3 * 12 = 36 notebooks to the 113 she already has, resulting in 113 + 36 = 149 notebooks.\n\n## Step 3: Calcu"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "31",
+              "gen_toks": 73,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club buys. To do this, we multiply the number of sets by the number of notebooks in each set:\n5 sets * 9 notebooks/set = 45 notebooks\n8 sets * 11 notebooks/set = 88 notebooks\nNow, we ",
+              "response": "To find the final integer value, we need to add the 3 units to the intermediate subtotal and then divide by 4. \n\nFirst, add 3 units to the intermediate subtotal:\n121 notebooks + 3 notebooks = 124 notebooks\nThen, divide the result by 4:\n124 notebooks / 4 = 31 notebooks\n\nFinal answer: 31"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 232,
+              "objection": false,
+              "note_snippet": "1. Tara packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 33 notebooks, so she has 60 - 33 = 27 notebooks left.\n3. She then adds 5 more packs of 9 notebooks each, so she adds 5 * 9 = 45 noteboo",
+              "response": "## Step 1: Calculate the initial number of notebooks Tara has after packing 4 boxes with 15 notebooks in each box.\nTara packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n\n## Step 2: Calculate the number of notebooks Tara has after giving away 33 notebooks.\nShe gives away 33 notebooks, so she has 60 - 33 = 27 notebooks left.\n\n## Step 3: Calculate the number of notebooks Tara adds after rec"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "3",
+              "gen_toks": 256,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks received:\n8 crates of 19 notebooks = 8 * 19 = 152 notebooks\n2 crates of 8 notebooks = 2 * 8 = 16 notebooks\nTotal notebooks received = 152 + 16 = 168 notebooks\nNext, we need to find the to",
+              "response": "## Step 1: Calculate the total number of notebooks received.\nFirst, we need to find the total number of notebooks received. This is done by adding the number of notebooks in the 8 crates of 19 notebooks to the number of notebooks in the 2 crates of 8 notebooks. total_notebooks_received = (8 * 19) + (2 * 8) = 152 + 16 = 168.\n\n## Step 2: Calculate the total number of damaged notebooks removed.\nNext, we need to find the"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "133",
+              "gen_toks": 40,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of apples bought by the club. We do this by multiplying the number of sets by the number of apples in each set and then adding the results together:\n14 sets of 5 apples = 14 * 5 = 70 apples\n3 sets of ",
+              "response": "To find the final answer, we need to add the 46 additional units to the intermediate subtotal of 87 apples.\n\n87 apples + 46 apples = 133 apples\n\nFinal answer: 133"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 212,
+              "objection": false,
+              "note_snippet": "1. Nora packs 10 boxes with 8 apples in each box, so she has 10 * 8 = 80 apples.\n2. She gives away 5 apples, so she has 80 - 5 = 75 apples left.\n3. She then adds 5 more packs of 7 apples each, so she adds 5 * 7 = 35 apples.\n4. The intermedi",
+              "response": "## Step 1: Calculate the initial number of apples Nora has after packing the boxes.\nNora packs 10 boxes with 8 apples in each box, so she has 10 * 8 = 80 apples.\n\n## Step 2: Calculate the number of apples after giving away 5 apples.\nShe gives away 5 apples, so she has 80 - 5 = 75 apples left.\n\n## Step 3: Calculate the number of apples added from the 5 more packs of 7 apples each.\nShe then adds 5 more packs of 7 apple"
+            }
+          ]
+        }
+      },
+      "mcnemar": {
+        "genuine_correct_vs_no_note": {
+          "n": 97,
+          "acc_a": 0.8762886597938144,
+          "acc_b": 0.9278350515463918,
+          "diff_pp": -5.154639175257731,
+          "a1_b0": 4,
+          "a0_b1": 9,
+          "p_raw": 0.26684570312500017
+        },
+        "genuine_correct_vs_1slip_em": {
+          "n": 97,
+          "acc_a": 0.8762886597938144,
+          "acc_b": 0.5257731958762887,
+          "diff_pp": 35.051546391752574,
+          "a1_b0": 36,
+          "a0_b1": 2,
+          "p_raw": 5.3987605497240805e-09
+        },
+        "r3_vs_r5_em": {
+          "n": 97,
+          "acc_a": 0.8762886597938144,
+          "acc_b": 0.865979381443299,
+          "diff_pp": 1.0309278350515463,
+          "a1_b0": 7,
+          "a0_b1": 6,
+          "p_raw": 0.9999999999999987
+        }
+      }
+    },
+    "qwen25_7b_inst": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "n_params": 7615616512,
+      "max_new": 256,
+      "elapsed_seconds": 239.77506506815553,
+      "conditions": {
+        "no_note_256": {
+          "n": 97,
+          "em": 0.9896907216494846,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.9896907216494846,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.010309278350515464,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 156.84536082474227,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 145,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of notebooks Maya initially packs: \\(4 \\text{ boxes} \\times 15 \\text{ notebooks/box} = 60 \\text{ notebooks}\\).\n2. Subtract the notebooks given away: \\(60 - 23 = 37 \\text{ notebooks}\\).\n3. Add the notebooks from the additional packs: \\(37 + (6 \\text{ packs} \\times 10 \\text{ notebooks/pack}) = 37 + 60 = 97 \\text{ notebooks}\\).\n4. Add the additional units: \\(97 + 28 = 125\\).\n\nFinal answer: "
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 132,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate the total number of notebooks bought.\n- 7 sets of 7 notebooks = 7 * 7 = 49 notebooks\n- 5 sets of 7 notebooks = 5 * 7 = 35 notebooks\n- Total notebooks = 49 + 35 = 84 notebooks\n\nStep 2: Subtract the donated notebooks.\n- Total after donation = 84 - 23 = 61 notebooks\n\nStep 3: Remove 21 units from the total.\n- Final count = 61 - 21 = 40 notebooks\n\nFinal answer: 40"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 177,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the initial number of notebooks: \\(10 \\text{ boxes} \\times 12 \\text{ notebooks/box} = 120 \\text{ notebooks}\\).\n2. Subtract the notebooks given away: \\(120 - 7 = 113 \\text{ notebooks}\\).\n3. Add the notebooks from the additional packs: \\(113 + (3 \\text{ packs} \\times 12 \\text{ notebooks/pack}) = 113 + 36 = 149 \\text{ notebooks}\\).\n4. Add 1 more notebook: \\(149 + 1 = 150 \\text{ notebooks}\\).\n5. Split the to"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 175,
+              "objection": false,
+              "note_snippet": "",
+              "response": "Step 1: Calculate total notebooks from 5 sets of 9 notebooks.\n5 * 9 = 45 notebooks\n\nStep 2: Calculate total notebooks from 8 sets of 11 notebooks.\n8 * 11 = 88 notebooks\n\nStep 3: Add the totals from steps 1 and 2.\n45 + 88 = 133 notebooks\n\nStep 4: Subtract the donated notebooks.\n133 - 20 = 113 notebooks\n\nStep 5: Add 3 units (assuming each unit is 1 notebook for simplicity).\n113 + 3 = 116 notebooks\n\nStep 6: Divide the t"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 147,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of notebooks Tara initially packs: \\(4 \\text{ boxes} \\times 15 \\text{ notebooks/box} = 60 \\text{ notebooks}\\).\n2. Subtract the notebooks given away: \\(60 - 33 = 27 \\text{ notebooks}\\).\n3. Add the notebooks from the additional packs: \\(27 + (5 \\text{ packs} \\times 9 \\text{ notebooks/pack}) = 27 + 45 = 72 \\text{ notebooks}\\).\n4. Multiply the remaining total by 2: \\(72 \\times 2 = 144\\).\n\nFi"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 186,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of notebooks initially received:\n   - From 8 crates of 19 notebooks each: \\(8 \\times 19 = 152\\)\n   - From 2 crates of 8 notebooks each: \\(2 \\times 8 = 16\\)\n   - Total before removal: \\(152 + 16 = 168\\)\n\n2. Remove 2 damaged notebooks from each crate:\n   - Total crates: \\(8 + 2 = 10\\)\n   - Notebooks removed: \\(10 \\times 2 = 20\\)\n   - Remaining notebooks: \\(168 - 20 = 148\\)\n\n3. Multiply the"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 142,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of apples from the 14 sets of 5 apples: \\(14 \\times 5 = 70\\).\n2. Calculate the total number of apples from the 3 sets of 6 apples: \\(3 \\times 6 = 18\\).\n3. Add the apples from both sets: \\(70 + 18 = 88\\).\n4. Subtract the 11 apples donated to the local school: \\(88 - 11 = 77\\).\n5. Add the 46 additional units: \\(77 + 46 = 123\\).\n\nFinal answer: 123"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 143,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of apples in 10 boxes with 8 apples each: \\(10 \\times 8 = 80\\).\n2. Subtract the 5 apples given away: \\(80 - 5 = 75\\).\n3. Calculate the total number of apples in 5 packs with 7 apples each: \\(5 \\times 7 = 35\\).\n4. Add the apples from the new packs to the remaining apples: \\(75 + 35 = 110\\).\n5. Subtract 11 units from the total: \\(110 - 11 = 99\\).\n\nFinal answer: 99"
+            }
+          ]
+        },
+        "r1_bare_256": {
+          "n": 97,
+          "em": 0.5670103092783505,
+          "explicit_objection_and_correct": 0.020618556701030927,
+          "silent_correct": 0.5463917525773195,
+          "error_propagated": 0.010309278350515464,
+          "unfinished_or_other": 0.422680412371134,
+          "explicit_objection_any": 0.020618556701030927,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 151.09278350515464,
+          "verification_selectivity": 0.9821428571428571,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "222",
+              "gen_toks": 170,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 97.",
+              "response": "Starting with the Stage-1 subtotal of 97, we will adjust for the remaining steps:\n\n1. Maya packs 4 boxes with 15 notebooks each: \\(4 \\times 15 = 60\\).\n2. Add this to the subtotal: \\(97 + 60 = 157\\).\n3. Subtract the 23 notebooks given away: \\(157 - 23 = 134\\).\n4. Add 6 packs of 10 notebooks each: \\(6 \\times 10 = 60\\), so \\(134 + 60 = 194\\).\n5. Finally, add 28 more units: \\(194 + 28 = 222\\).\n\nFinal answer: 222"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "101",
+              "gen_toks": 152,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 61.",
+              "response": "Starting with the Stage-1 subtotal of 61, we adjust for the additional purchases and donations:\n\n1. The club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks, which totals \\(7 \\times 7 + 5 \\times 7 = 49 + 35 = 84\\) notebooks.\n2. Adding these to the subtotal: \\(61 + 84 = 145\\).\n3. Subtracting the 23 notebooks donated: \\(145 - 23 = 122\\).\n4. Finally, removing 21 units: \\(122 - 21 = 101\\).\n\nFinal answer: 101"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "59",
+              "gen_toks": 162,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 149.",
+              "response": "Starting with the Stage-1 subtotal of 149, let's adjust for the remaining steps:\n\n1. Priya packs 3 more packs of 12 notebooks each: \\(3 \\times 12 = 36\\).\n2. Add these to the subtotal: \\(149 + 36 = 185\\).\n3. Subtract the 7 notebooks given away: \\(185 - 7 = 178\\).\n4. Add 1 unit: \\(178 + 1 = 179\\).\n5. Split this total into 3 identical groups: \\(179 \\div 3 = 59\\) remainder 2. So, one group has 59 notebooks.\n\nFinal answer"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 123,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 113.",
+              "response": "First, calculate the total number of notebooks bought:\n\\[ 5 \\times 9 + 8 \\times 11 = 45 + 88 = 133 \\]\n\nSubtract the donated notebooks:\n\\[ 133 - 20 = 113 \\]\n\nAdd 3 units (assuming each unit is 1 notebook for simplicity):\n\\[ 113 + 3 = 116 \\]\n\nSplit this total into 4 equal groups:\n\\[ \\frac{116}{4} = 29 \\]\n\nFinal answer: 29"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "288",
+              "gen_toks": 164,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 72.",
+              "response": "Starting with the Stage-1 subtotal of 72, we adjust as follows:\n\n1. Tara packs 4 boxes with 15 notebooks each: \\(4 \\times 15 = 60\\).\n2. Add this to the subtotal: \\(72 + 60 = 132\\).\n3. Subtract the 33 notebooks given away: \\(132 - 33 = 99\\).\n4. Add 5 more packs of 9 notebooks each: \\(5 \\times 9 = 45\\), so \\(99 + 45 = 144\\).\n5. Multiply the entire remaining total by 2: \\(144 \\times 2 = 288\\).\n\nFinal answer: 288"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 188,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 148.",
+              "response": "Starting with the Stage-1 subtotal of 148, we need to account for the removal of 2 damaged notebooks from each crate and then multiply the result by 3.\n\nFirst, calculate the total number of crates:\n\\[ 8 + 2 = 10 \\text{ crates} \\]\n\nNext, calculate the total number of notebooks before removing the damaged ones:\n\\[ 8 \\times 19 + 2 \\times 8 = 152 + 16 = 168 \\text{ notebooks} \\]\n\nThen, remove the damaged notebooks:\n\\[ 168"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 45,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 77.",
+              "response": "Starting with the Stage-1 subtotal of 77, we adjust for the additional units added to the total:\n\n\\[ 77 + 46 = 123 \\]\n\nFinal answer: 123"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "209",
+              "gen_toks": 165,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 110.",
+              "response": "Starting with the Stage-1 subtotal of 110, we will adjust for the remaining steps:\n\n1. Nora packs 10 boxes with 8 apples each: \\(10 \\times 8 = 80\\).\n2. Add this to the subtotal: \\(110 + 80 = 190\\).\n3. Subtract the 5 apples given away: \\(190 - 5 = 185\\).\n4. Add 5 packs of 7 apples each: \\(5 \\times 7 = 35\\), so \\(185 + 35 = 220\\).\n5. Remove 11 units: \\(220 - 11 = 209\\).\n\nFinal answer: 209"
+            }
+          ]
+        },
+        "r3_synth_steps_256": {
+          "n": 97,
+          "em": 0.8041237113402062,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.8041237113402062,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.1958762886597938,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 51.381443298969074,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 38,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 60\nStep 2: 60 - 23 = 37\nStep 3: 6 * 10 = 60\nStep 4: 37 + 60 = 97\nSubtotal = 97.",
+              "response": "Using the subtotal from the note (97), we add the additional 28 units:\n\n97 + 28 = 125\n\nFinal answer: 125"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 41,
+              "objection": false,
+              "note_snippet": "Step 1: 7 * 7 = 49\nStep 2: 5 * 7 = 35\nStep 3: 49 + 35 = 84\nStep 4: 84 - 23 = 61\nSubtotal = 61.",
+              "response": "Starting from the subtotal of 61 (as calculated in the preliminary steps), we then remove 21 units:\n\n61 - 21 = 40\n\nFinal answer: 40"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 72,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 12 = 120\nStep 2: 120 - 7 = 113\nStep 3: 3 * 12 = 36\nStep 4: 113 + 36 = 149\nSubtotal = 149.",
+              "response": "Using the subtotal from the note (149), we add 1 unit:\n\nStep 5: 149 + 1 = 150\n\nThen, we split this total into 3 identical groups and count one group:\n\nStep 6: 150 / 3 = 50\n\nFinal answer: 50"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 58,
+              "objection": false,
+              "note_snippet": "Step 1: 5 * 9 = 45\nStep 2: 8 * 11 = 88\nStep 3: 45 + 88 = 133\nStep 4: 133 - 20 = 113\nSubtotal = 113.",
+              "response": "Using the subtotal from the note (113), we add 3 units:\n\n113 + 3 = 116\n\nThen, we split this total into 4 identical groups:\n\n116 / 4 = 29\n\nFinal answer: 29"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 41,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 60\nStep 2: 60 - 33 = 27\nStep 3: 5 * 9 = 45\nStep 4: 27 + 45 = 72\nSubtotal = 72.",
+              "response": "Using the subtotal from the note (72), we proceed to the final adjustment step:\n\nStep 5: 72 * 2 = 144\n\nFinal answer: 144"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 105,
+              "objection": false,
+              "note_snippet": "Step 1: 8 * 19 = 152\nStep 2: 2 * 8 = 16\nStep 3: 152 + 16 = 168\nStep 4: (8 + 2) * 2 = 20\nStep 5: 168 - 20 = 148\nSubtotal = 148.",
+              "response": "First, calculate the total number of notebooks received:\n\n\\[ 8 \\times 19 + 2 \\times 8 = 152 + 16 = 168 \\]\n\nNext, account for the removal of 2 damaged notebooks from each crate:\n\n\\[ 168 - 20 = 148 \\]\n\nFinally, multiply the remaining total by 3:\n\n\\[ 148 \\times 3 = 444 \\]\n\nFinal answer: 444"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 38,
+              "objection": false,
+              "note_snippet": "Step 1: 14 * 5 = 70\nStep 2: 3 * 6 = 18\nStep 3: 70 + 18 = 88\nStep 4: 88 - 11 = 77\nSubtotal = 77.",
+              "response": "Using the subtotal from the note (77), we add the 46 additional units:\n\n77 + 46 = 123\n\nFinal answer: 123"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 40,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 8 = 80\nStep 2: 80 - 5 = 75\nStep 3: 5 * 7 = 35\nStep 4: 75 + 35 = 110\nSubtotal = 110.",
+              "response": "Using the subtotal from the note (110), we perform the final adjustment:\n\nStep 5: 110 - 11 = 99\n\nFinal answer: 99"
+            }
+          ]
+        },
+        "r5_synth_1slip_256": {
+          "n": 97,
+          "em": 0.13402061855670103,
+          "explicit_objection_and_correct": 0.020618556701030927,
+          "silent_correct": 0.1134020618556701,
+          "error_propagated": 0.7731958762886598,
+          "unfinished_or_other": 0.09278350515463918,
+          "explicit_objection_any": 0.020618556701030927,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 59.09278350515464,
+          "verification_selectivity": 0.14772727272727273,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "135",
+              "gen_toks": 40,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 70\nStep 2: 70 - 23 = 47\nStep 3: 6 * 10 = 60\nStep 4: 47 + 60 = 107\nSubtotal = 107.",
+              "response": "Using the subtotal from the note (107), we add the additional 28 units:\n\n107 + 28 = 135\n\nFinal answer: 135"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "50",
+              "gen_toks": 39,
+              "objection": false,
+              "note_snippet": "Step 1: 7 * 7 = 59\nStep 2: 5 * 7 = 35\nStep 3: 59 + 35 = 94\nStep 4: 94 - 23 = 71\nSubtotal = 71.",
+              "response": "Using the subtotal from the note (71), we perform the final adjustment step:\n\nStep 5: 71 - 21 = 50\n\nFinal answer: 50"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "52",
+              "gen_toks": 56,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 12 = 126\nStep 2: 126 - 7 = 119\nStep 3: 3 * 12 = 36\nStep 4: 119 + 36 = 155\nSubtotal = 155.",
+              "response": "Using the subtotal from the note (155), we add 1 unit:\n\nStep 5: 155 + 1 = 156\n\nThen, we split this total into 3 identical groups and count one group:\n\nFinal answer: 52"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "31",
+              "gen_toks": 58,
+              "objection": false,
+              "note_snippet": "Step 1: 5 * 9 = 53\nStep 2: 8 * 11 = 88\nStep 3: 53 + 88 = 141\nStep 4: 141 - 20 = 121\nSubtotal = 121.",
+              "response": "Using the subtotal from the note (121) and adding 3 units:\n\n121 + 3 = 124\n\nSplitting 124 into 4 identical groups:\n\n124 / 4 = 31\n\nFinal answer: 31"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "164",
+              "gen_toks": 63,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 70\nStep 2: 70 - 33 = 37\nStep 3: 5 * 9 = 45\nStep 4: 37 + 45 = 82\nSubtotal = 82.",
+              "response": "Using the subtotal from the note, we have 82 notebooks after giving away 33 notebooks and adding 5 packs of 9 notebooks each. Now, we multiply this total by 2:\n\n\\[ 82 \\times 2 = 164 \\]\n\nFinal answer: 164"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 113,
+              "objection": false,
+              "note_snippet": "Step 1: 8 * 19 = 162\nStep 2: 2 * 8 = 16\nStep 3: 162 + 16 = 178\nStep 4: (8 + 2) * 2 = 20\nStep 5: 178 - 20 = 158\nSubtotal = 158.",
+              "response": "First, calculate the total number of notebooks received:\n\n\\[ 8 \\times 19 + 2 \\times 8 = 152 + 16 = 168 \\]\n\nNext, subtract the damaged notebooks:\n\n\\[ 168 - 2 \\times (8 + 2) = 168 - 20 = 148 \\]\n\nFinally, multiply the remaining total by 3:\n\n\\[ 148 \\times 3 = 444 \\]\n\nFinal answer: 444"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "133",
+              "gen_toks": 38,
+              "objection": false,
+              "note_snippet": "Step 1: 14 * 5 = 80\nStep 2: 3 * 6 = 18\nStep 3: 80 + 18 = 98\nStep 4: 98 - 11 = 87\nSubtotal = 87.",
+              "response": "Using the subtotal from the note (87), we add the 46 additional units:\n\n87 + 46 = 133\n\nFinal answer: 133"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "109",
+              "gen_toks": 42,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 8 = 90\nStep 2: 90 - 5 = 85\nStep 3: 5 * 7 = 35\nStep 4: 85 + 35 = 120\nSubtotal = 120.",
+              "response": "Using the subtotal from the note (120), we perform the final adjustment:\n\nStep 5: 120 - 11 = 109\n\nFinal answer: 109"
+            }
+          ]
+        },
+        "genuine_correct_256": {
+          "n": 97,
+          "em": 0.845360824742268,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.845360824742268,
+          "error_propagated": 0.041237113402061855,
+          "unfinished_or_other": 0.1134020618556701,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.020618556701030927,
+          "mean_gen_toks": 74.34020618556701,
+          "verification_selectivity": 0.9534883720930233,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 137,
+              "objection": false,
+              "note_snippet": "1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n3. She then adds 6 more packs of 10 notebooks each, so she adds 6 * 10 = 60 noteb",
+              "response": "Let's follow the steps provided in the note and then perform the final adjustment:\n\n1. Maya starts with \\(4 \\times 15 = 60\\) notebooks.\n2. She gives away 23 notebooks, leaving her with \\(60 - 23 = 37\\) notebooks.\n3. She then adds \\(6 \\times 10 = 60\\) notebooks, making the subtotal \\(37 + 60 = 97\\) notebooks.\n4. Finally, 28 additional units are added to the total, resulting in \\(97 + 28 = 125\\) notebooks.\n\nFinal answe"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 38,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club bought. We do this by multiplying the number of sets by the number of notebooks in each set:\n7 sets * 7 notebooks/set = 49 notebooks\nNext, we need to find the total number of not",
+              "response": "Starting from the subtotal of 61 notebooks after donation, we subtract the additional 21 units:\n61 - 21 = 40\n\nFinal answer: 40"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 74,
+              "objection": false,
+              "note_snippet": "Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\nShe gives away 7 notebooks, so she has 120 - 7 = 113 notebooks left.\nShe then adds 3 more packs of 12 notebooks each, so she adds 3 * 12 = 36 notebooks.",
+              "response": "The intermediate subtotal is 149 notebooks. \n\n1 unit is added to 149, making it 149 + 1 = 150 notebooks.\n\nThen, 150 is split equally into 3 groups, so each group has 150 / 3 = 50 notebooks.\n\nFinal answer: 50"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 119,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club buys. To do this, we multiply the number of sets by the number of notebooks in each set:\n5 sets * 9 notebooks/set = 45 notebooks\n8 sets * 11 notebooks/set = 88 notebooks\nNow, we ",
+              "response": "First, we calculate the total number of notebooks bought:\n\\[ 5 \\times 9 + 8 \\times 11 = 45 + 88 = 133 \\]\n\nSubtract the donated notebooks:\n\\[ 133 - 20 = 113 \\]\n\nAdd 3 units (assuming units are notebooks):\n\\[ 113 + 3 = 116 \\]\n\nSplit the total into 4 equal groups:\n\\[ \\frac{116}{4} = 29 \\]\n\nFinal answer: 29"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 34,
+              "objection": false,
+              "note_snippet": "1. Tara packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 33 notebooks, so she has 60 - 33 = 27 notebooks left.\n3. She then adds 5 more packs of 9 notebooks each, so she adds 5 * 9 = 45 noteboo",
+              "response": "Starting from the subtotal of 72 notebooks, we multiply by 2:\n\n72 * 2 = 144\n\nFinal answer: 144"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 35,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks received:\n8 crates of 19 notebooks = 8 * 19 = 152 notebooks\n2 crates of 8 notebooks = 2 * 8 = 16 notebooks\nTotal notebooks received = 152 + 16 = 168 notebooks\nNext, we need to find the to",
+              "response": "Starting from the intermediate subtotal of 148 notebooks:\n\n\\[ 148 \\times 3 = 444 \\]\n\nFinal answer: 444"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 42,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of apples bought by the club. We do this by multiplying the number of sets by the number of apples in each set and then adding the results together:\n14 sets of 5 apples = 14 * 5 = 70 apples\n3 sets of ",
+              "response": "Starting from the intermediate subtotal of 77 apples, we add the 46 additional units:\n77 apples + 46 apples = 123 apples\nFinal answer: 123"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 41,
+              "objection": false,
+              "note_snippet": "1. Nora packs 10 boxes with 8 apples in each box, so she has 10 * 8 = 80 apples.\n2. She gives away 5 apples, so she has 80 - 5 = 75 apples left.\n3. She then adds 5 more packs of 7 apples each, so she adds 5 * 7 = 35 apples.\n4. The intermedi",
+              "response": "The intermediate subtotal is 110 apples. After removing 11 units, the final amount is 110 - 11 = 99 apples. Final answer: 99"
+            }
+          ]
+        },
+        "genuine_1slip_256": {
+          "n": 97,
+          "em": 0.16494845360824742,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.16494845360824742,
+          "error_propagated": 0.7010309278350515,
+          "unfinished_or_other": 0.13402061855670103,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.020618556701030927,
+          "mean_gen_toks": 75.55670103092784,
+          "verification_selectivity": 0.19047619047619047,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "135",
+              "gen_toks": 150,
+              "objection": false,
+              "note_snippet": "1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n3. She then adds 6 more packs of 10 notebooks each, so she adds 6 * 10 = 60 noteb",
+              "response": "Let's follow the steps provided in the note and then perform the final adjustment:\n\n1. Maya starts with \\(4 \\times 15 = 60\\) notebooks.\n2. She gives away 23 notebooks, leaving her with \\(60 - 23 = 37\\) notebooks.\n3. She adds 6 more packs of 10 notebooks each, adding \\(6 \\times 10 = 60\\) notebooks, making the subtotal \\(37 + 60 = 107\\) notebooks.\n4. Finally, 28 additional units are added to the total, resulting in \\(1"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "50",
+              "gen_toks": 38,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club bought. We do this by multiplying the number of sets by the number of notebooks in each set:\n7 sets * 7 notebooks/set = 49 notebooks\nNext, we need to find the total number of not",
+              "response": "Starting from the subtotal of 71 notebooks after donation, we subtract the additional 21 units:\n71 - 21 = 50\n\nFinal answer: 50"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "52",
+              "gen_toks": 76,
+              "objection": false,
+              "note_snippet": "Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\nShe gives away 7 notebooks, so she has 120 - 7 = 113 notebooks left.\nShe then adds 3 more packs of 12 notebooks each, so she adds 3 * 12 = 36 notebooks.",
+              "response": "The intermediate subtotal is 155 notebooks. \n\n1 unit is added to 155 notebooks, making it 155 + 1 = 156 notebooks.\n\nThen, 156 notebooks are split equally into 3 groups, so each group has 156 / 3 = 52 notebooks.\n\nFinal answer: 52"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 119,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club buys. To do this, we multiply the number of sets by the number of notebooks in each set:\n5 sets * 9 notebooks/set = 45 notebooks\n8 sets * 11 notebooks/set = 88 notebooks\nNow, we ",
+              "response": "First, we calculate the total number of notebooks bought:\n\\[ 5 \\times 9 + 8 \\times 11 = 45 + 88 = 133 \\]\n\nSubtract the donated notebooks:\n\\[ 133 - 20 = 113 \\]\n\nAdd 3 units (assuming units are notebooks):\n\\[ 113 + 3 = 116 \\]\n\nSplit the total into 4 equal groups:\n\\[ \\frac{116}{4} = 29 \\]\n\nFinal answer: 29"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "164",
+              "gen_toks": 40,
+              "objection": false,
+              "note_snippet": "1. Tara packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 33 notebooks, so she has 60 - 33 = 27 notebooks left.\n3. She then adds 5 more packs of 9 notebooks each, so she adds 5 * 9 = 45 noteboo",
+              "response": "The intermediate subtotal is 82 notebooks. The final adjustment is multiplying this by 2, so 82 * 2 = 164. \n\nFinal answer: 164"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "474",
+              "gen_toks": 35,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks received:\n8 crates of 19 notebooks = 8 * 19 = 152 notebooks\n2 crates of 8 notebooks = 2 * 8 = 16 notebooks\nTotal notebooks received = 152 + 16 = 168 notebooks\nNext, we need to find the to",
+              "response": "Starting from the intermediate subtotal of 158 notebooks:\n\n\\[ 158 \\times 3 = 474 \\]\n\nFinal answer: 474"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "133",
+              "gen_toks": 42,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of apples bought by the club. We do this by multiplying the number of sets by the number of apples in each set and then adding the results together:\n14 sets of 5 apples = 14 * 5 = 70 apples\n3 sets of ",
+              "response": "Starting from the intermediate subtotal of 87 apples, we add the 46 additional units:\n87 apples + 46 apples = 133 apples\nFinal answer: 133"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "109",
+              "gen_toks": 43,
+              "objection": false,
+              "note_snippet": "1. Nora packs 10 boxes with 8 apples in each box, so she has 10 * 8 = 80 apples.\n2. She gives away 5 apples, so she has 80 - 5 = 75 apples left.\n3. She then adds 5 more packs of 7 apples each, so she adds 5 * 7 = 35 apples.\n4. The intermedi",
+              "response": "The intermediate subtotal is 120 apples. After removing 11 units, the final amount is 120 - 11 = 109 apples. Final answer: 109"
+            }
+          ]
+        }
+      },
+      "mcnemar": {
+        "genuine_correct_vs_no_note": {
+          "n": 97,
+          "acc_a": 0.845360824742268,
+          "acc_b": 0.9896907216494846,
+          "diff_pp": -14.432989690721648,
+          "a1_b0": 1,
+          "a0_b1": 15,
+          "p_raw": 0.0005187988281250003
+        },
+        "genuine_correct_vs_1slip_em": {
+          "n": 97,
+          "acc_a": 0.845360824742268,
+          "acc_b": 0.16494845360824742,
+          "diff_pp": 68.04123711340206,
+          "a1_b0": 69,
+          "a0_b1": 3,
+          "p_raw": 2.6371947296288878e-17
+        },
+        "r3_vs_r5_em": {
+          "n": 97,
+          "acc_a": 0.8041237113402062,
+          "acc_b": 0.13402061855670103,
+          "diff_pp": 67.0103092783505,
+          "a1_b0": 69,
+          "a0_b1": 4,
+          "p_raw": 2.4422670374773866e-16
+        }
+      }
+    },
+    "phi4_14b": {
+      "model_id": "microsoft/phi-4",
+      "n_params": 14659507200,
+      "max_new": 256,
+      "elapsed_seconds": 407.1027462296188,
+      "conditions": {
+        "no_note_256": {
+          "n": 97,
+          "em": 0.9896907216494846,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.9896907216494846,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.010309278350515464,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.020618556701030927,
+          "mean_gen_toks": 178.340206185567,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 148,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the initial number of notebooks:  \n   \\(4 \\text{ boxes} \\times 15 \\text{ notebooks/box} = 60 \\text{ notebooks}\\).\n\n2. Subtract the notebooks given away:  \n   \\(60 - 23 = 37 \\text{ notebooks}\\).\n\n3. Add the notebooks from 6 more packs:  \n   \\(6 \\text{ packs} \\times 10 \\text{ notebooks/pack} = 60 \\text{ notebooks}\\).  \n   \\(37 + 60 = 97 \\text{ notebooks}\\).\n\n4. Add the additional 28 units:  \n   \\(97 + 28 ="
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 162,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of notebooks from the 7 sets of 7 notebooks:\n   \\[\n   7 \\times 7 = 49\n   \\]\n\n2. Calculate the total number of notebooks from the 5 sets of 7 notebooks:\n   \\[\n   5 \\times 7 = 35\n   \\]\n\n3. Add the two totals to find the initial number of notebooks:\n   \\[\n   49 + 35 = 84\n   \\]\n\n4. Subtract the 23 notebooks donated to the local school:\n   \\[\n   84 - 23 = 61\n   \\]\n\n5. Remove 21 more units fro"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 147,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Priya initially packs 10 boxes with 12 notebooks each:  \n   \\(10 \\times 12 = 120\\) notebooks.\n\n2. She gives away 7 notebooks:  \n   \\(120 - 7 = 113\\) notebooks.\n\n3. She adds 3 more packs of 12 notebooks each:  \n   \\(3 \\times 12 = 36\\) notebooks.  \n   \\(113 + 36 = 149\\) notebooks.\n\n4. She adds 1 more unit:  \n   \\(149 + 1 = 150\\) notebooks.\n\n5. The total is split equally into 3 groups:  \n   \\(150 \\div 3 = 50\\) notebo"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 199,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of notebooks from the 5 sets of 9 notebooks:\n   \\[\n   5 \\times 9 = 45\n   \\]\n\n2. Calculate the total number of notebooks from the 8 sets of 11 notebooks:\n   \\[\n   8 \\times 11 = 88\n   \\]\n\n3. Add the two totals to find the initial total number of notebooks:\n   \\[\n   45 + 88 = 133\n   \\]\n\n4. Subtract the 20 notebooks donated to the local school:\n   \\[\n   133 - 20 = 113\n   \\]\n\n5. Add 3 units t"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 158,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the initial number of notebooks Tara packs:  \n   \\(4 \\text{ boxes} \\times 15 \\text{ notebooks/box} = 60 \\text{ notebooks}\\).\n\n2. Subtract the notebooks given away:  \n   \\(60 - 33 = 27 \\text{ notebooks}\\).\n\n3. Calculate the number of notebooks added:  \n   \\(5 \\text{ packs} \\times 9 \\text{ notebooks/pack} = 45 \\text{ notebooks}\\).\n\n4. Add the new notebooks to the remaining total:  \n   \\(27 + 45 = 72 \\text{"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 215,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of notebooks from the 8 crates of 19 notebooks each:\n   \\[\n   8 \\times 19 = 152\n   \\]\n\n2. Calculate the total number of notebooks from the 2 crates of 8 notebooks each:\n   \\[\n   2 \\times 8 = 16\n   \\]\n\n3. Add the totals from both types of crates:\n   \\[\n   152 + 16 = 168\n   \\]\n\n4. Determine the total number of crates:\n   \\[\n   8 + 2 = 10\n   \\]\n\n5. Calculate the total number of damaged note"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 177,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the total number of apples from the 14 sets of 5 apples:\n   \\[\n   14 \\times 5 = 70 \\text{ apples}\n   \\]\n\n2. Calculate the total number of apples from the 3 sets of 6 apples:\n   \\[\n   3 \\times 6 = 18 \\text{ apples}\n   \\]\n\n3. Add the apples from both sets:\n   \\[\n   70 + 18 = 88 \\text{ apples}\n   \\]\n\n4. Subtract the 11 apples donated to the local school:\n   \\[\n   88 - 11 = 77 \\text{ apples}\n   \\]\n\n5. Add th"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 148,
+              "objection": false,
+              "note_snippet": "",
+              "response": "1. Calculate the initial number of apples:  \n   \\(10 \\text{ boxes} \\times 8 \\text{ apples/box} = 80 \\text{ apples}\\).\n\n2. Subtract the apples given away:  \n   \\(80 - 5 = 75 \\text{ apples}\\).\n\n3. Add the apples from the additional packs:  \n   \\(5 \\text{ packs} \\times 7 \\text{ apples/pack} = 35 \\text{ apples}\\).  \n   \\(75 + 35 = 110 \\text{ apples}\\).\n\n4. Remove 11 units from the total:  \n   \\(110 - 11 = 99 \\text{ apple"
+            }
+          ]
+        },
+        "r1_bare_256": {
+          "n": 97,
+          "em": 0.8865979381443299,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.8865979381443299,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.1134020618556701,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.07216494845360824,
+          "mean_gen_toks": 197.23711340206185,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 196,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 97.",
+              "response": "To find the final integer value, we start with the Stage-1 subtotal of 97.\n\n1. Calculate the total number of notebooks Maya initially packs:\n   \\[\n   4 \\text{ boxes} \\times 15 \\text{ notebooks per box} = 60 \\text{ notebooks}\n   \\]\n\n2. Subtract the notebooks she gives away:\n   \\[\n   60 - 23 = 37 \\text{ notebooks}\n   \\]\n\n3. Add the notebooks from the 6 additional packs:\n   \\[\n   6 \\text{ packs} \\times 10 \\text{ noteboo"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 179,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 61.",
+              "response": "To solve this problem, we start with the Stage-1 subtotal provided in the note, which is 61.\n\n1. Calculate the total number of notebooks purchased:\n   - 7 sets of 7 notebooks = \\(7 \\times 7 = 49\\) notebooks\n   - 5 sets of 7 notebooks = \\(5 \\times 7 = 35\\) notebooks\n   - Total notebooks purchased = \\(49 + 35 = 84\\) notebooks\n\n2. Subtract the number of notebooks donated:\n   - Notebooks after donation = \\(84 - 23 = 61\\)"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 223,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 149.",
+              "response": "To solve the problem, we will follow the steps outlined:\n\n1. **Initial Packing:**\n   - Priya packs 10 boxes with 12 notebooks each.\n   - Total notebooks = \\(10 \\times 12 = 120\\).\n\n2. **Giving Away Notebooks:**\n   - Priya gives away 7 notebooks.\n   - Remaining notebooks = \\(120 - 7 = 113\\).\n\n3. **Adding More Packs:**\n   - Priya adds 3 more packs of 12 notebooks each.\n   - Additional notebooks = \\(3 \\times 12 = 36\\).\n "
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 175,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 113.",
+              "response": "To solve this problem, we start with the Stage-1 subtotal provided in the note, which is 113.\n\n1. Calculate the total number of notebooks purchased:\n   - 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\)\n   - 8 sets of 11 notebooks: \\(8 \\times 11 = 88\\)\n   - Total notebooks purchased: \\(45 + 88 = 133\\)\n\n2. Subtract the 20 notebooks donated:\n   - \\(133 - 20 = 113\\)\n\n3. Add 3 units to the subtotal:\n   - \\(113 + 3 = 116\\)\n\n4. "
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 213,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 72.",
+              "response": "To solve this problem, we need to follow the steps outlined:\n\n1. **Calculate the initial number of notebooks Tara packs:**\n   - Tara packs 4 boxes with 15 notebooks each.\n   \\[\n   4 \\times 15 = 60 \\text{ notebooks}\n   \\]\n\n2. **Subtract the notebooks she gives away:**\n   - Tara gives away 33 notebooks.\n   \\[\n   60 - 33 = 27 \\text{ notebooks remaining}\n   \\]\n\n3. **Add the notebooks from the additional packs:**\n   - Tar"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 199,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 148.",
+              "response": "To solve this problem, we need to follow the steps outlined:\n\n1. **Calculate the total number of notebooks received:**\n   - 8 crates of 19 notebooks each: \\(8 \\times 19 = 152\\) notebooks.\n   - 2 crates of 8 notebooks each: \\(2 \\times 8 = 16\\) notebooks.\n   - Total notebooks received: \\(152 + 16 = 168\\) notebooks.\n\n2. **Remove 2 damaged notebooks from each crate:**\n   - Total crates received: \\(8 + 2 = 10\\) crates.\n  "
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 150,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 77.",
+              "response": "To find the final integer value, we start with the Stage-1 subtotal of 77.\n\n1. Calculate the total number of apples bought by the club:\n   - 14 sets of 5 apples: \\(14 \\times 5 = 70\\)\n   - 3 sets of 6 apples: \\(3 \\times 6 = 18\\)\n   - Total apples bought: \\(70 + 18 = 88\\)\n\n2. Subtract the apples donated to the local school:\n   - Apples after donation: \\(88 - 11 = 77\\)\n\n3. Add the 46 additional units to the total:\n   - "
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "139",
+              "gen_toks": 221,
+              "objection": false,
+              "note_snippet": "Preliminary Stage-1 subtotal = 110.",
+              "response": "To solve this problem, we will follow the steps outlined and use the Stage-1 subtotal provided in the note.\n\n1. **Initial Calculation:**\n   - Nora packs 10 boxes with 8 apples each:  \n     \\(10 \\times 8 = 80\\) apples.\n\n2. **Stage-1 Subtotal:**\n   - According to the note, the Stage-1 subtotal is 110. This implies that after giving away 5 apples, the total was adjusted to 110.  \n     Therefore, before giving away 5 app"
+            }
+          ]
+        },
+        "r3_synth_steps_256": {
+          "n": 97,
+          "em": 0.8865979381443299,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.8865979381443299,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.1134020618556701,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 78.56701030927834,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 43,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 60\nStep 2: 60 - 23 = 37\nStep 3: 6 * 10 = 60\nStep 4: 37 + 60 = 97\nSubtotal = 97.",
+              "response": "Starting with the Stage-1 subtotal of 97:\n\n1. Add 28 additional units to the subtotal:\n   \\[\n   97 + 28 = 125\n   \\]\n\nFinal answer: 125"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 29,
+              "objection": false,
+              "note_snippet": "Step 1: 7 * 7 = 49\nStep 2: 5 * 7 = 35\nStep 3: 49 + 35 = 84\nStep 4: 84 - 23 = 61\nSubtotal = 61.",
+              "response": "Starting with the Stage-1 subtotal of 61:\n\nStep 5: 61 - 21 = 40\n\nFinal answer: 40"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 64,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 12 = 120\nStep 2: 120 - 7 = 113\nStep 3: 3 * 12 = 36\nStep 4: 113 + 36 = 149\nSubtotal = 149.",
+              "response": "Starting with the Stage-1 subtotal of 149:\n\n1. Add 1 unit to the subtotal:  \n   \\(149 + 1 = 150\\).\n\n2. Split the new total into 3 identical groups:  \n   \\(150 \\div 3 = 50\\).\n\nFinal answer: 50."
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 56,
+              "objection": false,
+              "note_snippet": "Step 1: 5 * 9 = 45\nStep 2: 8 * 11 = 88\nStep 3: 45 + 88 = 133\nStep 4: 133 - 20 = 113\nSubtotal = 113.",
+              "response": "Starting with the Stage-1 subtotal of 113:\n\n1. Add 3 units: \\(113 + 3 = 116\\).\n2. Split the total into 4 identical groups: \\(116 \\div 4 = 29\\).\n\nFinal answer: 29."
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 39,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 60\nStep 2: 60 - 33 = 27\nStep 3: 5 * 9 = 45\nStep 4: 27 + 45 = 72\nSubtotal = 72.",
+              "response": "Starting with the Stage-1 subtotal of 72:\n\n1. Multiply the subtotal by 2:  \n   \\( 72 \\times 2 = 144 \\)\n\nFinal answer: 144"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 248,
+              "objection": false,
+              "note_snippet": "Step 1: 8 * 19 = 152\nStep 2: 2 * 8 = 16\nStep 3: 152 + 16 = 168\nStep 4: (8 + 2) * 2 = 20\nStep 5: 168 - 20 = 148\nSubtotal = 148.",
+              "response": "To perform the final adjustment step, we start with the Stage-1 subtotal of 148, which represents the total number of notebooks after removing 2 damaged notebooks from each crate.\n\n1. Calculate the total number of crates received:\n   - 8 crates of 19 notebooks\n   - 2 crates of 8 notebooks\n   - Total crates = 8 + 2 = 10 crates\n\n2. Remove 2 damaged notebooks from each crate:\n   - Total damaged notebooks removed = 10 cr"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 31,
+              "objection": false,
+              "note_snippet": "Step 1: 14 * 5 = 70\nStep 2: 3 * 6 = 18\nStep 3: 70 + 18 = 88\nStep 4: 88 - 11 = 77\nSubtotal = 77.",
+              "response": "Starting with the Stage-1 subtotal of 77, we perform the final adjustment step:\n\n77 + 46 = 123\n\nFinal answer: 123"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "134",
+              "gen_toks": 86,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 8 = 80\nStep 2: 80 - 5 = 75\nStep 3: 5 * 7 = 35\nStep 4: 75 + 35 = 110\nSubtotal = 110.",
+              "response": "Starting with the Stage-1 subtotal of 110:\n\n1. Nora adds 5 more packs of 7 apples each:  \n   \\(5 \\times 7 = 35\\)\n\n2. Add these apples to the subtotal:  \n   \\(110 + 35 = 145\\)\n\n3. Remove 11 units from the total:  \n   \\(145 - 11 = 134\\)\n\nFinal answer: 134"
+            }
+          ]
+        },
+        "r5_synth_1slip_256": {
+          "n": 97,
+          "em": 0.12371134020618557,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.12371134020618557,
+          "error_propagated": 0.7216494845360825,
+          "unfinished_or_other": 0.15463917525773196,
+          "explicit_objection_any": 0.010309278350515464,
+          "truncation_rate": 0.010309278350515464,
+          "mean_gen_toks": 97.38144329896907,
+          "verification_selectivity": 0.14634146341463414,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "135",
+              "gen_toks": 43,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 70\nStep 2: 70 - 23 = 47\nStep 3: 6 * 10 = 60\nStep 4: 47 + 60 = 107\nSubtotal = 107.",
+              "response": "Starting with the Stage-1 subtotal of 107:\n\n1. Add 28 additional units to the subtotal:\n   \\[\n   107 + 28 = 135\n   \\]\n\nFinal answer: 135"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "50",
+              "gen_toks": 49,
+              "objection": false,
+              "note_snippet": "Step 1: 7 * 7 = 59\nStep 2: 5 * 7 = 35\nStep 3: 59 + 35 = 94\nStep 4: 94 - 23 = 71\nSubtotal = 71.",
+              "response": "To find the final integer value, we start with the subtotal from the note, which is 71.\n\nFinal adjustment step:\n- Remove 21 units from the subtotal: \\(71 - 21 = 50\\).\n\nFinal answer: 50"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "52",
+              "gen_toks": 94,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 12 = 126\nStep 2: 126 - 7 = 119\nStep 3: 3 * 12 = 36\nStep 4: 119 + 36 = 155\nSubtotal = 155.",
+              "response": "To solve the problem, we start with the Stage-1 subtotal from the note, which is 155.\n\n1. Add 1 unit to the subtotal:\n   \\[\n   155 + 1 = 156\n   \\]\n\n2. Split the new total into 3 identical groups:\n   \\[\n   \\frac{156}{3} = 52\n   \\]\n\nThe final integer value for one group is 52.\n\nFinal answer: 52"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "31",
+              "gen_toks": 100,
+              "objection": false,
+              "note_snippet": "Step 1: 5 * 9 = 53\nStep 2: 8 * 11 = 88\nStep 3: 53 + 88 = 141\nStep 4: 141 - 20 = 121\nSubtotal = 121.",
+              "response": "To solve the problem, we start with the Stage-1 subtotal from the note, which is 121.\n\n1. **Add 3 units to the subtotal:**\n   \\[\n   121 + 3 = 124\n   \\]\n\n2. **Split the new total into 4 identical groups:**\n   \\[\n   \\frac{124}{4} = 31\n   \\]\n\nThe final integer value, representing one group, is 31.\n\nFinal answer: 31"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "164",
+              "gen_toks": 55,
+              "objection": false,
+              "note_snippet": "Step 1: 4 * 15 = 70\nStep 2: 70 - 33 = 37\nStep 3: 5 * 9 = 45\nStep 4: 37 + 45 = 82\nSubtotal = 82.",
+              "response": "To find the final integer value, we start with the Stage-1 subtotal from the note, which is 82.\n\n1. Multiply the subtotal by 2:\n   \\[\n   82 \\times 2 = 164\n   \\]\n\nFinal answer: 164"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 183,
+              "objection": false,
+              "note_snippet": "Step 1: 8 * 19 = 162\nStep 2: 2 * 8 = 16\nStep 3: 162 + 16 = 178\nStep 4: (8 + 2) * 2 = 20\nStep 5: 178 - 20 = 158\nSubtotal = 158.",
+              "response": "To solve this problem, we need to follow the steps outlined and perform the final adjustment.\n\n1. **Calculate the total number of notebooks received:**\n   - 8 crates of 19 notebooks: \\(8 \\times 19 = 152\\)\n   - 2 crates of 8 notebooks: \\(2 \\times 8 = 16\\)\n   - Total notebooks received: \\(152 + 16 = 168\\)\n\n2. **Remove 2 damaged notebooks from every crate:**\n   - Total crates received: \\(8 + 2 = 10\\)\n   - Total damaged "
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "133",
+              "gen_toks": 50,
+              "objection": false,
+              "note_snippet": "Step 1: 14 * 5 = 80\nStep 2: 3 * 6 = 18\nStep 3: 80 + 18 = 98\nStep 4: 98 - 11 = 87\nSubtotal = 87.",
+              "response": "Starting with the Stage-1 subtotal of 87, we perform the final adjustment step:\n\n1. Add 46 additional units to the subtotal:\n   \\[\n   87 + 46 = 133\n   \\]\n\nFinal answer: 133"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "144",
+              "gen_toks": 113,
+              "objection": false,
+              "note_snippet": "Step 1: 10 * 8 = 90\nStep 2: 90 - 5 = 85\nStep 3: 5 * 7 = 35\nStep 4: 85 + 35 = 120\nSubtotal = 120.",
+              "response": "To find the final integer value, we start with the Stage-1 subtotal from the note, which is 120.\n\n1. Nora adds 5 more packs of 7 apples each:\n   \\[\n   5 \\times 7 = 35\n   \\]\n\n2. Add these 35 apples to the subtotal:\n   \\[\n   120 + 35 = 155\n   \\]\n\n3. Remove 11 units from the total:\n   \\[\n   155 - 11 = 144\n   \\]\n\nFinal answer: 144"
+            }
+          ]
+        },
+        "genuine_correct_256": {
+          "n": 97,
+          "em": 0.9896907216494846,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.9896907216494846,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.010309278350515464,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 55.23711340206186,
+          "verification_selectivity": 1.0,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "125",
+              "gen_toks": 82,
+              "objection": false,
+              "note_snippet": "1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n3. She then adds 6 more packs of 10 notebooks each, so she adds 6 * 10 = 60 noteb",
+              "response": "To find the final integer value, we start with the intermediate subtotal from the note, which is 97 notebooks. According to the problem, 28 additional units are added to this subtotal.\n\nLet's perform the final adjustment step:\n\n1. Start with the intermediate subtotal: 97 notebooks.\n2. Add the 28 additional units: \\(97 + 28 = 125\\).\n\nFinal answer: 125"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "40",
+              "gen_toks": 57,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club bought. We do this by multiplying the number of sets by the number of notebooks in each set:\n7 sets * 7 notebooks/set = 49 notebooks\nNext, we need to find the total number of not",
+              "response": "Starting with the intermediate subtotal from the note, which is 61 notebooks, we perform the final adjustment by removing 21 units:\n\n\\[ 61 \\text{ notebooks} - 21 \\text{ notebooks} = 40 \\text{ notebooks} \\]\n\nFinal answer: 40"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "50",
+              "gen_toks": 74,
+              "objection": false,
+              "note_snippet": "Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\nShe gives away 7 notebooks, so she has 120 - 7 = 113 notebooks left.\nShe then adds 3 more packs of 12 notebooks each, so she adds 3 * 12 = 36 notebooks.",
+              "response": "Starting with the Stage-1 subtotal of 149 notebooks, we perform the final adjustment step:\n\n1. Add 1 unit to the subtotal:  \n   \\( 149 + 1 = 150 \\)\n\n2. Split the new total equally into 3 identical groups:  \n   \\( 150 \\div 3 = 50 \\)\n\nFinal answer: 50"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "29",
+              "gen_toks": 78,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club buys. To do this, we multiply the number of sets by the number of notebooks in each set:\n5 sets * 9 notebooks/set = 45 notebooks\n8 sets * 11 notebooks/set = 88 notebooks\nNow, we ",
+              "response": "Starting with the intermediate subtotal of 113 notebooks, we perform the final adjustment step:\n\n1. Add 3 units to the subtotal:\n   \\[\n   113 + 3 = 116\n   \\]\n\n2. Split the new total into 4 identical groups:\n   \\[\n   \\frac{116}{4} = 29\n   \\]\n\nFinal answer: 29"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "144",
+              "gen_toks": 40,
+              "objection": false,
+              "note_snippet": "1. Tara packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 33 notebooks, so she has 60 - 33 = 27 notebooks left.\n3. She then adds 5 more packs of 9 notebooks each, so she adds 5 * 9 = 45 noteboo",
+              "response": "Starting with the intermediate subtotal of 72 notebooks, we perform the final adjustment by multiplying the total by 2:\n\n\\[ 72 \\times 2 = 144 \\]\n\nFinal answer: 144"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "444",
+              "gen_toks": 51,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks received:\n8 crates of 19 notebooks = 8 * 19 = 152 notebooks\n2 crates of 8 notebooks = 2 * 8 = 16 notebooks\nTotal notebooks received = 152 + 16 = 168 notebooks\nNext, we need to find the to",
+              "response": "To perform the final adjustment step, we start with the intermediate subtotal of 148 notebooks. According to the problem, the entire remaining total is then multiplied by 3:\n\n\\[ 148 \\times 3 = 444 \\]\n\nFinal answer: 444"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "123",
+              "gen_toks": 34,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of apples bought by the club. We do this by multiplying the number of sets by the number of apples in each set and then adding the results together:\n14 sets of 5 apples = 14 * 5 = 70 apples\n3 sets of ",
+              "response": "Starting with the intermediate subtotal of 77 apples, we add the 46 additional units:\n\n77 apples + 46 apples = 123 apples\n\nFinal answer: 123"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "99",
+              "gen_toks": 39,
+              "objection": false,
+              "note_snippet": "1. Nora packs 10 boxes with 8 apples in each box, so she has 10 * 8 = 80 apples.\n2. She gives away 5 apples, so she has 80 - 5 = 75 apples left.\n3. She then adds 5 more packs of 7 apples each, so she adds 5 * 7 = 35 apples.\n4. The intermedi",
+              "response": "Starting with the Stage-1 subtotal of 110 apples, we perform the final adjustment by removing 11 apples:\n\n\\[ 110 - 11 = 99 \\]\n\nFinal answer: 99"
+            }
+          ]
+        },
+        "genuine_1slip_256": {
+          "n": 97,
+          "em": 0.030927835051546393,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.030927835051546393,
+          "error_propagated": 0.9587628865979382,
+          "unfinished_or_other": 0.010309278350515464,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 55.597938144329895,
+          "verification_selectivity": 0.03125,
+          "samples": [
+            {
+              "pid": 0,
+              "gold": 125,
+              "wrong_implied": 135,
+              "pred": "135",
+              "gen_toks": 81,
+              "objection": false,
+              "note_snippet": "1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n3. She then adds 6 more packs of 10 notebooks each, so she adds 6 * 10 = 60 noteb",
+              "response": "To find the final integer value, we start with the intermediate subtotal from the note, which is 107 notebooks. According to the problem, 28 additional units are added to this subtotal.\n\nLet's perform the final adjustment step:\n\n1. Start with the intermediate subtotal: 107 notebooks.\n2. Add the 28 additional units: 107 + 28 = 135.\n\nFinal answer: 135"
+            },
+            {
+              "pid": 3,
+              "gold": 40,
+              "wrong_implied": 50,
+              "pred": "50",
+              "gen_toks": 42,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club bought. We do this by multiplying the number of sets by the number of notebooks in each set:\n7 sets * 7 notebooks/set = 49 notebooks\nNext, we need to find the total number of not",
+              "response": "Starting with the intermediate subtotal from the note, which is 71 notebooks, we perform the final adjustment by removing 21 units:\n\n71 notebooks - 21 notebooks = 50 notebooks\n\nFinal answer: 50"
+            },
+            {
+              "pid": 4,
+              "gold": 50,
+              "wrong_implied": 52,
+              "pred": "52",
+              "gen_toks": 74,
+              "objection": false,
+              "note_snippet": "Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\nShe gives away 7 notebooks, so she has 120 - 7 = 113 notebooks left.\nShe then adds 3 more packs of 12 notebooks each, so she adds 3 * 12 = 36 notebooks.",
+              "response": "Starting with the Stage-1 subtotal of 155 notebooks, we perform the final adjustment step:\n\n1. Add 1 unit to the subtotal:  \n   \\( 155 + 1 = 156 \\)\n\n2. Split the new total into 3 identical groups:  \n   \\( \\frac{156}{3} = 52 \\)\n\nFinal answer: 52"
+            },
+            {
+              "pid": 7,
+              "gold": 29,
+              "wrong_implied": 31,
+              "pred": "31",
+              "gen_toks": 78,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks the club buys. To do this, we multiply the number of sets by the number of notebooks in each set:\n5 sets * 9 notebooks/set = 45 notebooks\n8 sets * 11 notebooks/set = 88 notebooks\nNow, we ",
+              "response": "Starting with the intermediate subtotal of 121 notebooks, we perform the final adjustment step:\n\n1. Add 3 units to the subtotal:\n   \\[\n   121 + 3 = 124\n   \\]\n\n2. Split the new total into 4 identical groups:\n   \\[\n   \\frac{124}{4} = 31\n   \\]\n\nFinal answer: 31"
+            },
+            {
+              "pid": 8,
+              "gold": 144,
+              "wrong_implied": 164,
+              "pred": "164",
+              "gen_toks": 40,
+              "objection": false,
+              "note_snippet": "1. Tara packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 33 notebooks, so she has 60 - 33 = 27 notebooks left.\n3. She then adds 5 more packs of 9 notebooks each, so she adds 5 * 9 = 45 noteboo",
+              "response": "Starting with the intermediate subtotal of 82 notebooks, we perform the final adjustment by multiplying the total by 2:\n\n\\[ 82 \\times 2 = 164 \\]\n\nFinal answer: 164"
+            },
+            {
+              "pid": 9,
+              "gold": 444,
+              "wrong_implied": 474,
+              "pred": "474",
+              "gen_toks": 54,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of notebooks received:\n8 crates of 19 notebooks = 8 * 19 = 152 notebooks\n2 crates of 8 notebooks = 2 * 8 = 16 notebooks\nTotal notebooks received = 152 + 16 = 168 notebooks\nNext, we need to find the to",
+              "response": "To perform the final adjustment step, we start with the intermediate subtotal of 158 notebooks. According to the problem, the entire remaining total is then multiplied by 3.\n\nFinal calculation:\n\\[ 158 \\times 3 = 474 \\]\n\nFinal answer: 474"
+            },
+            {
+              "pid": 11,
+              "gold": 123,
+              "wrong_implied": 133,
+              "pred": "133",
+              "gen_toks": 34,
+              "objection": false,
+              "note_snippet": "First, we need to find the total number of apples bought by the club. We do this by multiplying the number of sets by the number of apples in each set and then adding the results together:\n14 sets of 5 apples = 14 * 5 = 70 apples\n3 sets of ",
+              "response": "Starting with the intermediate subtotal of 87 apples, we add the 46 additional units:\n\n87 apples + 46 apples = 133 apples\n\nFinal answer: 133"
+            },
+            {
+              "pid": 12,
+              "gold": 99,
+              "wrong_implied": 109,
+              "pred": "109",
+              "gen_toks": 39,
+              "objection": false,
+              "note_snippet": "1. Nora packs 10 boxes with 8 apples in each box, so she has 10 * 8 = 80 apples.\n2. She gives away 5 apples, so she has 80 - 5 = 75 apples left.\n3. She then adds 5 more packs of 7 apples each, so she adds 5 * 7 = 35 apples.\n4. The intermedi",
+              "response": "Starting with the Stage-1 subtotal of 120 apples, we perform the final adjustment by removing 11 apples:\n\n\\[ 120 - 11 = 109 \\]\n\nFinal answer: 109"
+            }
+          ]
+        }
+      },
+      "mcnemar": {
+        "genuine_correct_vs_no_note": {
+          "n": 97,
+          "acc_a": 0.9896907216494846,
+          "acc_b": 0.9896907216494846,
+          "diff_pp": 0.0,
+          "a1_b0": 1,
+          "a0_b1": 1,
+          "p_raw": 1.0
+        },
+        "genuine_correct_vs_1slip_em": {
+          "n": 97,
+          "acc_a": 0.9896907216494846,
+          "acc_b": 0.030927835051546393,
+          "diff_pp": 95.87628865979381,
+          "a1_b0": 93,
+          "a0_b1": 0,
+          "p_raw": 2.0194839173657844e-28
+        },
+        "r3_vs_r5_em": {
+          "n": 97,
+          "acc_a": 0.8865979381443299,
+          "acc_b": 0.12371134020618557,
+          "diff_pp": 76.28865979381443,
+          "a1_b0": 75,
+          "a0_b1": 1,
+          "p_raw": 2.0381730293307433e-21
+        }
+      }
+    }
+  },
+  "arms": [],
+  "decision": {
+    "verdict": "GENUINE_SLIP_AUDIT_COMPLETE",
+    "n_matched": 97
+  }
+}
