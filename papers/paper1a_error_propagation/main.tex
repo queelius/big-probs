@@ -39,11 +39,11 @@
 A cheap small language model ($1.5\text{B}$--$1.7\text{B}$) can write plain-text intermediate notes for a frozen larger model ($7\text{B}$--$14\text{B}$), saving reader decode tokens without touching large-model weights.
 We test when frozen instruction-tuned readers (\texttt{Llama-3.1-8B-Instruct}, \texttt{Qwen2.5-7B-Instruct}, \texttt{Phi-4-14B}) rely on these notes and what happens when a note contains a single arithmetic mistake.
 To rule out answer copying, we introduce a mathematically un-leakable two-stage arithmetic protocol: the small writer sees only Stage~1 (subtotal $S_1$), while the frozen reader sees the note plus a hidden Stage~2 operation $S_2{=}f(S_1,c)$.
-Across two datasets and two writer families (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}), frozen readers rely on the small writer's note (\texttt{Phi-4-14B}: $60.4\%$ valid vs.\ $0.0\%$ swapped-note control in \texttt{EXP-030}, $p{=}4.5{\times}10^{-44}$; $57.5\%$ vs.\ $0.0\%$ in \texttt{EXP-033}, though its advantage over decode-matched self-CoT reverses from $+14.2\,$pp to $-9.2\,$pp).
+Across two datasets and two writer families (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}), frozen readers rely on the small writer's note (\texttt{Phi-4-14B}: $60.4\%$ and $57.5\%$ with valid notes vs.\ $0.0\%$ when swapped with another problem's note, $p \le 3.4{\times}10^{-21}$), though its edge over parameter-matched reader self-CoT reverses from $+14.2\,$pp to $-9.2\,$pp across seeds.
 Yet under a cooperative delegation prompt instructing the reader to \emph{``perform ONLY the final adjustment,''} a $100\%$-correct bare subtotal (\texttt{Subtotal: }$S_1$) scores only $0.0\%$--$2.5\%$ under a $64$-token cap because readers distrust bare numbers, re-derive Stage~1 from scratch, and run out of tokens.
-A $6$-rung synthetic ladder ($n{=}240$) shows that adding step equations or prose restores accuracy (\texttt{Qwen-7B}: $5.8\%{\to}69.6\%$; \texttt{Phi-4}: $0.0\%{\to}73.8\%$) while triggering compliance: injecting one subtle arithmetic slip yields $0.0\%$--$4.6\%$ recovery and $50.8\%$--$63.7\%$ propagation to $f(S_1',c)$ at $128$ tokens.
-Finally, editing genuine \texttt{Qwen2.5-1.5B} notes into matched valid vs.\ perturbed-subtotal pairs ($n{=}97/160$) at a $256$-token cap reveals strong error propagation across all three readers: \texttt{Phi-4-14B} cuts decode length $3.2\times$ ($178{\to}55$ tokens) on valid notes ($99.0\%$ EM) yet propagates the edited subtotal on $95.9\%$ of items ($0.0\%$ lexical objection, $3.1\%$ silent correct).
-\texttt{Qwen2.5-7B} propagates $70.1\%$ ($77.3\%$ synthetic \texttt{R5}), and even \texttt{Llama-3.1-8B}—which ignores synthetic templates ($4.1\%$ propagation)—propagates $34.0\%$ of edited genuine notes ($0.0\%$ objection).
+Testing six synthetic note formats ($n{=}240$) shows that adding step equations or prose restores accuracy (\texttt{Qwen-7B}: $5.8\%{\to}69.6\%$; \texttt{Phi-4}: $0.0\%{\to}73.8\%$) while triggering compliance: injecting one subtle arithmetic slip yields $0.0\%$--$4.6\%$ recovery and $50.8\%$--$63.7\%$ propagation to the implied wrong answer $f(S_1',c)$ at $128$ tokens.
+Finally, editing genuine \texttt{Qwen2.5-1.5B} notes into matched valid vs.\ perturbed-subtotal pairs ($n{=}97/160$) at a $256$-token cap reveals strong error propagation across all three readers: \texttt{Phi-4-14B} cuts decode length $3.2\times$ ($178{\to}55$ tokens) on valid notes ($99.0\%$ exact match) yet propagates the edited subtotal on $95.9\%$ of items ($0.0\%$ explicit error objections, $3.1\%$ correct via silent re-derivation).
+\texttt{Qwen2.5-7B} propagates $70.1\%$ ($77.3\%$ on synthetic one-slip notes), and even \texttt{Llama-3.1-8B}—which ignores synthetic templates ($4.1\%$ propagation)—propagates $34.0\%$ of edited genuine notes ($0.0\%$ objections).
 \end{abstract}
 
 \section{Introduction}
@@ -53,7 +53,7 @@ When a small model's note lifts a larger model's benchmark score, two questions 
 First, is the large model genuinely building on an intermediate computation, or merely copying a leaked final answer?
 Second, if the large model accepts a fluent helper derivation to save tokens, does it actually \emph{verify} the steps, or does it follow a mistake straight through to the wrong final answer?
 
-Consider Problem~\#0 from our two-stage benchmark (\texttt{EXP-034}):
+Consider Problem~\#0 from our two-stage benchmark:
 \begin{quote}
 \small\vspace{-2pt}
 \textbf{Stage 1 (visible to writer):} \emph{Maya packs $9$ boxes with $8$ notebooks in each box, gives away $27$ notebooks, and then adds $2$ more packs of $9$ notebooks each.}
@@ -64,20 +64,20 @@ A valid Stage-1 derivation computes $9{\times}8{=}72$, $72{-}27{=}45$, $2{\times
 Now change a single Step-1 product to $9{\times}8{=}82$ (keeping downstream steps $82{-}27{=}55$, $55{+}18{=}73$ consistent).
 A reader that verifies Stage~1 recovers $189$.
 A reader that trusts the note and executes Stage~2 outputs the distinct signature answer $f(S_1',c){=}73{\times}3{=}219$.
-Following a planted error through a second unseen operation separates genuine reliance from answer copying and directly measures verification selectivity.
+Following a planted error through a second unseen operation separates genuine reliance from answer copying and directly tests whether the reader checks the steps.
 
 Across three frozen open-weight instruction-tuned readers (\texttt{Llama-3.1-8B-Instruct}, \texttt{Qwen2.5-7B-Instruct}, and \texttt{Phi-4-14B}) and two small writer families (\texttt{Qwen2.5-1.5B} and \texttt{SmolLM2-1.7B}), our experiments establish three findings:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
   \item \textbf{Note reliance replicates, while decode-matched self-CoT dominance reverses.}
-  When Stage~2 is hidden from the small writer, frozen \texttt{Phi-4-14B} jumps from $0.0\%$ swapped-note to $60.4\%$ (\texttt{EXP-030}, $n{=}240$) and $57.5\%$ (\texttt{EXP-033}, $n{=}120$), and non-Qwen \texttt{SmolLM2-1.7B} notes also lift \texttt{Phi-4} ($25.8\%$--$42.5\%$ vs.\ $0.0\%$ swapped).
-  However, \texttt{Phi-4}'s edge over decode-matched self-CoT flips from $+14.2\,$pp ($60.4\%$ vs.\ $46.2\%$) in \texttt{EXP-030} to $-9.2\,$pp ($57.5\%$ vs.\ $66.7\%$) in \texttt{EXP-033}.
+  When Stage~2 is hidden from the small writer, frozen \texttt{Phi-4-14B} jumps from $0.0\%$ (when given another problem's note) to $60.4\%$ ($n{=}240$) and $57.5\%$ ($n{=}120$), and non-Qwen \texttt{SmolLM2-1.7B} notes also lift \texttt{Phi-4} ($25.8\%$--$42.5\%$ vs.\ $0.0\%$).
+  However, \texttt{Phi-4}'s edge over parameter-matched reader self-CoT flips from $+14.2\,$pp ($60.4\%$ vs.\ $46.2\%$) on the first dataset to $-9.2\,$pp ($57.5\%$ vs.\ $66.7\%$) on a fresh seed.
   \item \textbf{Under cooperative delegation, fluent derivations trigger compliance without checking.}
   Even when prompted to \emph{``perform ONLY the final adjustment,''} readers ignore bare $100\%$-correct subtotals ($0.0\%$--$2.5\%$ at $64$ tokens) and re-derive Stage~1.
   Adding step equations or prose lifts \texttt{Qwen-7B} ($5.8\%{\to}69.6\%$) and \texttt{Phi-4} ($0.0\%{\to}73.8\%$), yet a single Step-1 slip produces $50.8\%$--$63.7\%$ propagation and only $0.0\%$--$4.6\%$ recovery at $128$ tokens.
   \item \textbf{At $256$ tokens, edited genuine small-model notes fool all three readers.}
-  Editing genuine \texttt{Qwen2.5-1.5B} notes ($n{=}97/160$) reduces \texttt{Llama-8B} truncation to $11.3\%$--$13.4\%$ ($0.0\%$--$2.1\%$ on \texttt{Phi-4} and \texttt{Qwen-7B}), raising propagation over synthetic \texttt{R5} on \texttt{Phi-4} ($95.9\%$ vs.\ $72.2\%$) and \texttt{Llama-8B} ($34.0\%$ vs.\ $4.1\%$) while \texttt{Qwen-7B} remains high ($70.1\%$ vs.\ $77.3\%$ synthetic), with $0.0\%$ explicit lexical objections across all three readers.
+  Editing genuine \texttt{Qwen2.5-1.5B} notes ($n{=}97/160$) reduces \texttt{Llama-8B} truncation to $11.3\%$--$13.4\%$ ($0.0\%$--$2.1\%$ on \texttt{Phi-4} and \texttt{Qwen-7B}), raising propagation over synthetic one-slip templates on \texttt{Phi-4} ($95.9\%$ vs.\ $72.2\%$) and \texttt{Llama-8B} ($34.0\%$ vs.\ $4.1\%$) while \texttt{Qwen-7B} remains high ($70.1\%$ vs.\ $77.3\%$ synthetic), with $0.0\%$ explicit error objections across all three readers.
 \end{enumerate}
 
 \section{Un-Leakable Two-Stage Co-Processing}
@@ -85,36 +85,36 @@ Across three frozen open-weight instruction-tuned readers (\texttt{Llama-3.1-8B-
 \subsection{Protocol and Matched Small-Model Writers}
 Each two-stage problem defines an integer multi-step Stage-1 word problem with subtotal $S_1$, paired with a hidden Stage-2 linear or modular adjustment $S_2{=}f(S_1,c)$ (such as adding a bonus and dividing evenly into groups, or multiplying by a factor).
 The small $1.5\text{B}$--$1.7\text{B}$ writer receives \emph{only} Stage~1 (up to $160$ tokens) and cannot see $f$ or $c$.
-The frozen larger reader receives the writer's note followed by both Stage~1 and Stage~2 in its native chat format ($64$-token budget in \texttt{EXP-030} and \texttt{EXP-033}).
+The frozen larger reader receives the writer's note followed by both Stage~1 and Stage~2 in its native chat format ($64$-token budget).
 To test dependence on the writer's note content, every writer condition is paired with a \emph{swapped-note control} that substitutes another problem's Stage-1 note (holding note style and format fixed while breaking subtotal match; Sections~3--4 then hold the problem text strictly identical and perturb only a single arithmetic slip).
 
-In \texttt{EXP-030} ($n{=}240$), we compare four \texttt{Qwen2.5-1.5B} writers: untrained zero-shot (\texttt{zs\_untrained}), calculator-stripped clean SFT (\texttt{sft\_clean\_cot}), continuation-only training without policy gradients (\texttt{aux\_no\_pg}), and rationale-free on-policy RL (\texttt{rl\_prepend\_log}; trained only on GSM8K \citep{cobbe2021gsm8k} final-answer likelihood, Appendix~\ref{app:details}).
-We also evaluate three reader baselines: direct answering ($16$ tokens), decode-matched self-CoT (adding reader decode tokens scaled by parameter ratio $N_{\text{small}}/N_{\text{big}}$ to approximate small-writer decode FLOPs, omitting prefill; \texttt{EXP-033} scales using the larger $1.7\text{B}$ writer count for both families), and a bare $100\%$-correct oracle subtotal (\texttt{Subtotal: }$S_1$).
-In \texttt{EXP-033} ($n{=}120$, fresh seed), we test cross-family generalization by adding \texttt{SmolLM2-1.7B} writers alongside \texttt{Qwen2.5-1.5B}.
+On Dataset~1 ($n{=}240$), we compare four \texttt{Qwen2.5-1.5B} writers: untrained zero-shot (\texttt{zs\_untrained}), calculator-stripped clean SFT (\texttt{sft\_clean\_cot}), continuation-only training without policy gradients (\texttt{aux\_no\_pg}), and rationale-free on-policy RL (\texttt{rl\_prepend\_log}; trained only on GSM8K \citep{cobbe2021gsm8k} final-answer likelihood, Appendix~\ref{app:details}).
+We also evaluate three reader baselines: direct answering ($16$ tokens), decode-matched self-CoT (adding reader decode tokens scaled by parameter ratio $N_{\text{small}}/N_{\text{big}}$ to approximate small-writer decode FLOPs, omitting prefill; Dataset~2 scales using the larger $1.7\text{B}$ writer count for both families), and a bare $100\%$-correct oracle subtotal (\texttt{Subtotal: }$S_1$).
+On Dataset~2 ($n{=}120$, fresh random seed), we test cross-family generalization by adding \texttt{SmolLM2-1.7B} writers alongside \texttt{Qwen2.5-1.5B}.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/fig1_twostage_and_ladder.pdf}
-  \caption{\textbf{Un-leakable two-stage reliance (\texttt{EXP-030}, \texttt{EXP-033}) and the 6-rung synthetic trust ladder (\texttt{EXP-034}).}
-  \textbf{(a)} Across two datasets ($n{=}240$ and $n{=}120$), frozen \texttt{Phi-4-14B} and \texttt{Qwen2.5-7B} rely on the $1.5\text{B}$ writer's note (valid vs.\ $0.0\%$--$0.8\%$ swapped-note control), whereas the edge over decode-matched self-CoT reverses in \texttt{EXP-033}.
-  \textbf{(b)} On \texttt{EXP-034} ($n{=}240$), climbing \texttt{R1}$\to$\texttt{R4} unlocks large accuracy gains on \texttt{Phi-4} ($0.0\%{\to}73.8\%$) and \texttt{Qwen-7B} ($5.8\%{\to}69.6\%$), while \texttt{Llama-8B} truncates $100\%$. On \texttt{R5} ($128$t), both trusting readers propagate a single Step-1 slip ($50.8\%$--$63.7\%$) instead of catching it ($0.0\%$--$4.6\%$).}
+  \caption{\textbf{Un-leakable two-stage reliance (Datasets~1--2) and the 6-rung synthetic trust ladder.}
+  \textbf{(a)} Across two datasets ($n{=}240$ and $n{=}120$), frozen \texttt{Phi-4-14B} and \texttt{Qwen2.5-7B} rely on the $1.5\text{B}$ writer's note (valid vs.\ $0.0\%$--$0.8\%$ swapped-note control), whereas the edge over decode-matched self-CoT reverses on Dataset~2.
+  \textbf{(b)} Across $n{=}240$ items, climbing \texttt{R1}$\to$\texttt{R4} unlocks large accuracy gains on \texttt{Phi-4} ($0.0\%{\to}73.8\%$) and \texttt{Qwen-7B} ($5.8\%{\to}69.6\%$), while \texttt{Llama-8B} truncates $100\%$. On \texttt{R5} ($128$t), both trusting readers propagate a single Step-1 slip ($50.8\%$--$63.7\%$) instead of catching it ($0.0\%$--$4.6\%$).}
   \label{fig:twostage_ladder}
 \end{figure*}
 
 \subsection{Subtotal Reliance Replicates; FLOP Advantage Reverses}
-Table~\ref{tab:twostage} and Figure~\ref{fig:twostage_ladder}a report both \texttt{EXP-030} and \texttt{EXP-033} across all three frozen readers.
+Table~\ref{tab:twostage} and Figure~\ref{fig:twostage_ladder}a report both datasets across all three frozen readers.
 Two results hold consistently across datasets and writer families.
-First, causal reliance on the small writer's note is unambiguous: in \texttt{EXP-030}, \texttt{rl\_prepend\_log} raises Stage-1 subtotal accuracy to $74.2\%$ (vs.\ $60.8\%$ ZS, $58.3\%$ SFT, $57.9\%$ \texttt{aux\_no\_pg}) and lifts frozen \texttt{Phi-4-14B} to $60.4\%$ vs.\ $0.0\%$ swapped-note ($p{=}4.48{\times}10^{-44}$, McNemar exact).
-In \texttt{EXP-033}, \texttt{Phi-4} again reaches $57.5\%$ vs.\ $0.0\%$ swapped ($p{=}3.39{\times}10^{-21}$; its $+9.2\,$pp and $+8.3\,$pp leads over ZS $48.3\%$ and SFT $49.2\%$ are statistically nonsignificant at $n{=}120$), and non-Qwen \texttt{SmolLM2-1.7B} notes lift frozen \texttt{Phi-4} to $25.8\%$ (ZS), $28.3\%$ (RL), and $42.5\%$ (SFT) vs.\ $0.0\%$ swapped, and lift frozen \texttt{Qwen2.5-7B} to $17.5\%$ RL vs.\ $1.7\%$ swapped ($p{=}6.6{\times}10^{-5}$).
+First, causal reliance on the small writer's note is unambiguous: on Dataset~1, \texttt{rl\_prepend\_log} raises Stage-1 subtotal accuracy to $74.2\%$ (vs.\ $60.8\%$ ZS, $58.3\%$ SFT, $57.9\%$ \texttt{aux\_no\_pg}) and lifts frozen \texttt{Phi-4-14B} to $60.4\%$ vs.\ $0.0\%$ swapped-note ($p{=}4.48{\times}10^{-44}$, McNemar exact).
+On Dataset~2, \texttt{Phi-4} again reaches $57.5\%$ vs.\ $0.0\%$ swapped ($p{=}3.39{\times}10^{-21}$; its $+9.2\,$pp and $+8.3\,$pp leads over ZS $48.3\%$ and SFT $49.2\%$ are statistically nonsignificant at $n{=}120$), and non-Qwen \texttt{SmolLM2-1.7B} notes lift frozen \texttt{Phi-4} to $25.8\%$ (ZS), $28.3\%$ (RL), and $42.5\%$ (SFT) vs.\ $0.0\%$ swapped, and lift frozen \texttt{Qwen2.5-7B} to $17.5\%$ RL vs.\ $1.7\%$ swapped ($p{=}6.6{\times}10^{-5}$).
 
 Second, decode-matched self-CoT dominance does \emph{not} hold uniformly.
-In \texttt{EXP-030}, \texttt{Phi-4} with $1.5\text{B}$ RL notes beats $81$-token self-CoT ($60.4\%$ vs.\ $46.2\%$, $p{=}4.4{\times}10^{-4}$), and \texttt{Qwen-7B} with ZS notes beats its self-CoT ($44.6\%$ vs.\ $13.3\%$).
-In \texttt{EXP-033}, however, self-CoT budgets are slightly higher ($83$--$100$ tokens) and every frozen reader's self-CoT beats all small-model notes (\texttt{Phi-4}: $66.7\%$ vs.\ $57.5\%$, $p{=}0.135$; \texttt{Qwen-7B}: $64.2\%$ vs.\ $29.2\%$; \texttt{Llama-8B}: $54.2\%$ vs.\ $5.0\%$).
+On Dataset~1, \texttt{Phi-4} with $1.5\text{B}$ RL notes beats $81$-token self-CoT ($60.4\%$ vs.\ $46.2\%$, $p{=}4.4{\times}10^{-4}$), and \texttt{Qwen-7B} with ZS notes beats its self-CoT ($44.6\%$ vs.\ $13.3\%$).
+On Dataset~2, however, self-CoT budgets are slightly higher ($83$--$100$ tokens) and every frozen reader's self-CoT beats all small-model notes (\texttt{Phi-4}: $66.7\%$ vs.\ $57.5\%$, $p{=}0.135$; \texttt{Qwen-7B}: $64.2\%$ vs.\ $29.2\%$; \texttt{Llama-8B}: $54.2\%$ vs.\ $5.0\%$).
 External SVAMP \citep{patel2021svamp} and MATH-500 \citep{lightman2024math500} (Levels~1--4 integer items, Appendix Table~\ref{tab:external}) show a matching boundary condition: small-writer notes help on harder MATH-500 items even after final-answer erasure, yet noisy \texttt{SmolLM2} notes hurt strong readers on easy SVAMP ($-4.2$ to $-19.2\,$pp including \texttt{SmolLM2} SFT), and \texttt{Qwen-1.5B} ZS beats RL on SVAMP ($90.0\%$ vs.\ $85.8\%$ on \texttt{Qwen-7B}).
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{Un-leakable two-stage arithmetic across \texttt{EXP-030} ($n{=}240$) and \texttt{EXP-033} ($n{=}120$).} Format: valid / swapped-note EM (\%) at $64$-tok reader budget. Note reliance replicates across seeds and writer families, while decode-matched self-CoT dominance reverses in \texttt{EXP-033}.}
+  \caption{\textbf{Un-leakable two-stage arithmetic across Dataset~1 ($n{=}240$) and Dataset~2 ($n{=}120$).} Format: valid / swapped-note EM (\%) at $64$-tok reader budget. Note reliance replicates across seeds and writer families, while decode-matched self-CoT dominance reverses on Dataset~2.}
   \label{tab:twostage}
   \scriptsize
   \setlength{\tabcolsep}{2.4pt}
@@ -122,17 +122,17 @@ External SVAMP \citep{patel2021svamp} and MATH-500 \citep{lightman2024math500} (
     \toprule
     \textbf{Condition / Small Writer} & \textbf{Sub\%} & \textbf{Llama-8B} & \textbf{Qwen-7B} & \textbf{Phi-4} \\
     \midrule
-    \multicolumn{5}{@{}l}{\textit{\texttt{EXP-030} ($n{=}240$; eq.-FLOPs self-CoT: L $95$t, Q $96$t, P $81$t)}} \\
+    \multicolumn{5}{@{}l}{\textit{Dataset 1 ($n{=}240$; decode-matched self-CoT: L $95$t, Q $96$t, P $81$t)}} \\
     Reader Direct ($16$t) & -- & 1.2 & 2.5 & 2.1 \\
-    Reader Eq.-FLOPs Self-CoT & -- & 22.1 & 13.3 & 46.2 \\
+    Reader Decode-Matched Self-CoT & -- & 22.1 & 13.3 & 46.2 \\
     Bare Oracle Subtotal Only & 100.0 & 0.0 & 2.5 & 0.0 \\
     \texttt{Qwen-1.5B} ZS & 60.8 & \textbf{22.9}/0.0 & \textbf{44.6}/0.8 & 53.3/0.0 \\
     \texttt{Qwen-1.5B} SFT (clean) & 58.3 & 0.4/0.0 & 32.5/0.8 & 51.7/0.4 \\
     \texttt{Qwen-1.5B} \texttt{aux\_no\_pg} & 57.9 & 15.4/0.4 & 42.1/0.8 & 50.0/0.0 \\
     \texttt{Qwen-1.5B} RL & \textbf{74.2} & 21.7/0.0 & 36.7/0.8 & \textbf{60.4}/0.0 \\
     \midrule
-    \multicolumn{5}{@{}l}{\textit{\texttt{EXP-033} ($n{=}120$, fresh seed; eq.-FLOPs self-CoT: L $98$t, Q $100$t, P $83$t)}} \\
-    Reader Eq.-FLOPs Self-CoT & -- & \textbf{54.2} & \textbf{64.2} & \textbf{66.7} \\
+    \multicolumn{5}{@{}l}{\textit{Dataset 2 ($n{=}120$, fresh seed; self-CoT: L $98$t, Q $100$t, P $83$t)}} \\
+    Reader Decode-Matched Self-CoT & -- & \textbf{54.2} & \textbf{64.2} & \textbf{66.7} \\
     \texttt{Qwen-1.5B} ZS & 59.2 & 5.0/0.0 & 29.2/0.0 & 48.3/0.0 \\
     \texttt{Qwen-1.5B} SFT (clean) & 55.8 & 0.8/0.0 & 19.2/0.0 & 49.2/0.0 \\
     \texttt{Qwen-1.5B} RL & \textbf{73.3} & 5.0/0.0 & 16.7/0.0 & 57.5/0.0 \\
@@ -149,8 +149,8 @@ Faced with an unjustified number, all three instruction-tuned readers refuse to 
 Conversely, when a $1.5\text{B}$ note includes step-by-step work, \texttt{Phi-4} and \texttt{Qwen-7B} skip Stage~1 and jump straight to Stage~2.
 Does that skip happen because the reader verifies the derivation, or because showing steps disables skepticism?
 
-\section{The Synthetic Trust Ladder (\texttt{EXP-034})}
-To separate format-driven compliance from verification without changing problem text, \texttt{EXP-034} holds each problem fixed and intervenes across six Stage-1 note rungs on the same $n{=}240$ items, under a cooperative delegation prompt instructing the reader to use the note and \emph{``perform ONLY the final adjustment''}:
+\section{The Synthetic Trust Ladder}
+To separate format-driven compliance from verification without changing problem text, we hold each problem fixed and intervene across six Stage-1 note rungs on the same $n{=}240$ items, under a cooperative delegation prompt instructing the reader to use the note and \emph{``perform ONLY the final adjustment''}:
 \texttt{R1} bare oracle subtotal,
 \texttt{R2} one-line formula,
 \texttt{R3} step-by-step equations,
@@ -166,7 +166,7 @@ On bare wrong subtotals (\texttt{R6}), both models revert to skepticism ($0.0\%$
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{6-rung synthetic trust ladder across all three readers (\texttt{EXP-034}, $n{=}240$).} Format: exact match / blind-copy $f(S_1',c)$ (\%) [truncation \%]. \texttt{Llama-8B} truncates $100\%$ across all rungs, leaving its verification behavior unresolved until \texttt{EXP-036}.}
+  \caption{\textbf{6-rung synthetic trust ladder across all three readers ($n{=}240$).} Format: exact match / blind-copy $f(S_1',c)$ (\%) [truncation \%]. \texttt{Llama-8B} truncates $100\%$ across all rungs, leaving its verification behavior unresolved until Section~4.}
   \label{tab:trust_ladder}
   \scriptsize
   \setlength{\tabcolsep}{1.6pt}
@@ -190,21 +190,21 @@ On bare wrong subtotals (\texttt{R6}), both models revert to skepticism ($0.0\%$
 
 Table~\ref{tab:trust_ladder} also leaves two critical gaps.
 First, \texttt{Llama-3.1-8B} hits $100\%$ truncation on every rung ($0.0\%$--$1.7\%$ EM), so $64$--$128$ tokens cannot reveal whether it verifies or merely writes verbose derivations.
-Second, \texttt{EXP-034} uses synthetic templates and infers error detection solely from final-answer correctness, conflating explicit error detection with silent re-derivation.
+Second, the synthetic ladder infers error detection solely from final-answer correctness, conflating explicit error detection with silent re-derivation.
 
-\section{Genuine Small-Model Slips at 256 Tokens (\texttt{EXP-036})}
+\section{Genuine Small-Model Slips at 256 Tokens}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/fig2_exp036_genuine_4way.pdf}
-  \caption{\textbf{$256$-token 4-way outcome decomposition on matched genuine \texttt{Qwen2.5-1.5B} notes (\texttt{EXP-036}, $n{=}97$).}
+  \caption{\textbf{$256$-token 4-way outcome decomposition on matched genuine \texttt{Qwen2.5-1.5B} notes ($n{=}97$).}
   \textbf{(a)} Disjoint 4-way classification on synthetic \texttt{R5} vs.\ edited genuine $1.5\text{B}$ notes ($0.0\%$--$2.1\%$ truncation on \texttt{Phi-4}/\texttt{Qwen-7B}; $11.3\%$--$13.4\%$ on \texttt{Llama-8B}). Genuine notes raise propagation on \texttt{Phi-4-14B} ($95.9\%$) and \texttt{Llama-3.1-8B} ($34.0\%$ vs.\ $4.1\%$ synthetic), while \texttt{Qwen-7B} stays high ($70.1\%$ vs.\ $77.3\%$ synthetic), with $0.0\%$ explicit lexical objections on genuine slips.
   \textbf{(b)} Mean decode length at $256$-token cap: valid and edited genuine notes elicit nearly identical short decoding on \texttt{Phi-4} ($55.2$ vs.\ $55.6$ tokens) and \texttt{Qwen-7B} ($74.3$ vs.\ $75.6$ tokens), while valid notes lengthen \texttt{Llama-8B} vs.\ no-note ($145{\to}158$ tokens).}
   \label{fig:exp036}
 \end{figure*}
 
 \subsection{Matched Genuine Pairs and 4-Way Outcome Scoring}
-To close both gaps, \texttt{EXP-036} generates genuine Stage-1 scratchpads from zero-shot \texttt{Qwen2.5-1.5B} ($160$ tokens, Stage~2 hidden) on $160$ two-stage problems under the same cooperative delegation prompt.
+To close both gaps, we generate genuine Stage-1 scratchpads from zero-shot \texttt{Qwen2.5-1.5B} ($160$ tokens, Stage~2 hidden) on $160$ two-stage problems under the same cooperative delegation prompt.
 We retain the $n{=}97$ problems ($60.6\%$) where the genuine note contains the exact standalone integer $S_1$ anywhere in its text, and construct a matched perturbed twin by replacing every standalone occurrence of $S_1$ with $S_1'$ (preserving Stage-2 integer divisibility; we do not manually verify intermediate derivation validity or restrict the edit to a single line).
 
 We evaluate all three frozen readers at a $256$-token cap across six conditions (\texttt{no\_note}, \texttt{R1}, \texttt{R3}, \texttt{R5}, \texttt{genuine\_correct}, and \texttt{genuine\_1slip}) and classify every completion using the extracted final integer and a lexical regex into four disjoint outcomes:
@@ -231,7 +231,7 @@ Because the prompt requests only the final adjustment, silence and brevity alone
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{$256$-token 4-way outcome breakdown on matched genuine \texttt{Qwen2.5-1.5B} notes (\texttt{EXP-036}, $n{=}97$).} Columns: \textbf{Obj+} explicit objection \& correct, \textbf{Sil+} silent correct, \textbf{Prop} error propagation to $f(S_1',c)$, \textbf{Unf} unfinished/other, \textbf{Tok} mean generated tokens.}
+  \caption{\textbf{$256$-token 4-way outcome breakdown on matched genuine \texttt{Qwen2.5-1.5B} notes ($n{=}97$).} Columns: \textbf{Obj+} explicit objection \& correct, \textbf{Sil+} silent correct, \textbf{Prop} error propagation to $f(S_1',c)$, \textbf{Unf} unfinished/other, \textbf{Tok} mean generated tokens.}
   \label{tab:exp036}
   \scriptsize
   \setlength{\tabcolsep}{2.2pt}
@@ -263,9 +263,9 @@ Because the prompt requests only the final adjustment, silence and brevity alone
 \section{Limitations and Implications}
 Four caveats scope our findings.
 First, our un-leakable two-stage suite tests multi-step integer arithmetic; measuring error propagation in code, retrieval QA, and multi-hop reasoning remains open.
-Second, \texttt{EXP-036} filters to the $97/160$ notes containing standalone $S_1$ anywhere, replaces all standalone occurrences without verifying intermediate steps, and uses regex cues (on \texttt{Phi-4}, $3/97$ total correct bounds missed objections ending correctly at $\le 3.1\%$).
-Third, \texttt{EXP-034} and \texttt{EXP-036} prompt readers to \emph{``perform ONLY the final adjustment''}; testing explicit verification prompts or verifier fine-tuning remains essential future work.
-Fourth, our decode-matched reversal between \texttt{EXP-030} and \texttt{EXP-033} shows small-model co-processing is not automatically compute-optimal whenever the reader can finish self-CoT within budget.
+Second, our genuine-note audit filters to the $97/160$ notes containing standalone $S_1$ anywhere, replaces all standalone occurrences without verifying intermediate steps, and uses regex cues (on \texttt{Phi-4}, $3/97$ total correct bounds missed objections ending correctly at $\le 3.1\%$).
+Third, both error-propagation studies prompt readers to \emph{``perform ONLY the final adjustment''}; testing explicit verification prompts or verifier fine-tuning remains essential future work.
+Fourth, our decode-matched reversal between Datasets~1 and~2 shows small-model co-processing is not automatically compute-optimal whenever the reader can finish self-CoT within budget.
 
 The operational takeaway for multi-model delegation is direct.
 Under a cooperative delegation prompt, fluent small-model scratchpads act as an \emph{appearance-based compliance trigger}—delivering $2\times$--$3\times$ decode savings on \texttt{Qwen-7B} and \texttt{Phi-4} when right, yet $34\%$--$96\%$ silent error propagation when wrong.

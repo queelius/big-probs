@@ -302,7 +302,7 @@ def build_paper1a_fig1_twostage_and_ladder() -> None:
     r33_p = d33["readers"]["phi4_14b"]["benchmarks"]["twostage"]
     r33_q = d33["readers"]["qwen25_7b_inst"]["benchmarks"]["twostage"]
 
-    groups = ["Phi-4\n(EXP-030)", "Phi-4\n(EXP-033)", "Qwen-7B\n(EXP-030)", "Qwen-7B\n(EXP-033)"]
+    groups = ["Phi-4\n(Set 1)", "Phi-4\n(Set 2)", "Qwen-7B\n(Set 1)", "Qwen-7B\n(Set 2)"]
     rl_val = [
         r30_p["writers"]["rl_prepend_log_15b"]["valid_note_em"] * 100,
         r33_p["writers"]["qwen15b__rl_prepend_log"]["valid_em"] * 100,
@@ -362,7 +362,7 @@ def build_paper1a_fig1_twostage_and_ladder() -> None:
     ax2.set_xticks(x2)
     ax2.set_xticklabels(rung_lbls)
     ax2.set_ylabel("Exact Match / Blind Prop. (%)")
-    ax2.set_title("(b) 6-Rung Synthetic Trust Ladder (EXP-034)")
+    ax2.set_title("(b) 6-Rung Synthetic Trust Ladder (n=240)")
     ax2.set_ylim(-2, 86)
     ax2.legend(frameon=False, loc="upper left", fontsize=5.8)
     ax2.grid(axis="y", linestyle=":", alpha=0.4)
@@ -527,7 +527,7 @@ def build_paper1b_fig2_causal_ablation() -> None:
     ax1.set_xticklabels([str(k) for k in ks])
     ax1.set_xlabel("Ablated Heads K (of 336 Qwen / 768 SmolLM2)")
     ax1.set_ylabel("Top-1 '<' Echo Rate (%)")
-    ax1.set_title("(a) Causal Tag-Echo Suppression (EXP-037)")
+    ax1.set_title("(a) Causal Tag-Echo Suppression")
     ax1.set_ylim(-5, 118)
     ax1.legend(frameon=False, loc="lower left", fontsize=5.8)
     ax1.grid(linestyle=":", alpha=0.4)

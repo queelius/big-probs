@@ -37,14 +37,14 @@
 
 \begin{abstract}
 Latent-thought and test-time scratchpad interfaces commonly insert reasoning tokens \emph{inline} between a prompt $x$ and its continuation $y$: $[x, \texttt{<think>} z \texttt{</think>}] \to y$.
-Across four pretrained open-weight model families ($1.5\text{B}$--$14.7\text{B}$: \texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}), we show that zero-shot inline insertion disrupts continuation boundaries (GSM8K exact match $1\%$--$20\%$; Cloze-100 $1\%$--$59\%$), even when \texttt{</think>} carries no trailing space that could collide with BPE leading-space targets.
-A natural repair—repeating the prompt stem after the inline thought ($[x, \texttt{<think>} z \texttt{</think>}, x] \to y$)—triggers a severe \emph{repeated-prefix tag echo}: the opening \texttt{<} tag becomes the top-1 next token on $55\%$--$100\%$ of GSM8K prompts across all four families.
-Relocating the identical ephemeral thought \emph{before} the prompt ($[\texttt{<think>} z \texttt{</think>}, x] \to y$) removes the repeated prefix, driving top-1 tag echo to $0\%$ on $4/4$ families while lifting zero-shot GSM8K by $+13$ to $+31\,$pp over stem restoration (all $p_{\text{bonf12}} \le 3.0{\times}10^{-3}$) and Cloze-100 to $85\%$--$93\%$.
-To test the mechanism causally, we localize induction heads on a disjoint synthetic repeated-token set and zero-ablate top-$K$ induction heads versus $3$-seed layer-matched random heads on held-out GSM8K and Cloze (\texttt{EXP-037}).
-On \texttt{Qwen2.5-1.5B}, ablating just $K{=}8$ induction heads ($2.4\%$ of $336$ heads) cuts tag echo from $100\%$ to $32\%$ (vs.\ $94.3\%$ random) and recovers $61\%$ of the GSM8K gap ($0\%{\to}14\%$ vs.\ $23\%$ intact prepend; $1.7\%$ random) and $88\%$ of Cloze ($45\%{\to}82\%$, $87\%$ at $K{=}16$).
+Across four pretrained open-weight model families ($1.5\text{B}$--$14.7\text{B}$: \texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}), we show that zero-shot inline insertion disrupts continuation boundaries (GSM8K exact match $1\%$--$20\%$; $100$ English cloze prompts $1\%$--$59\%$), even when \texttt{</think>} carries no trailing space that could collide with leading-space subword targets.
+A natural repair—repeating the prompt stem after the inline thought ($[x, \texttt{<think>} z \texttt{</think>}, x] \to y$, \emph{stem restoration})—triggers a severe \emph{repeated-prefix tag echo}: the opening \texttt{<} tag becomes the top-1 next token on $55\%$--$100\%$ of GSM8K prompts across all four families.
+Relocating the identical ephemeral thought \emph{before} the prompt ($[\texttt{<think>} z \texttt{</think>}, x] \to y$) removes the repeated prefix, driving top-1 tag echo to $0\%$ on $4/4$ families while lifting zero-shot GSM8K by $+13$ to $+31\,$pp over stem restoration (all Bonferroni-adjusted $p \le 3.0{\times}10^{-3}$) and English cloze to $85\%$--$93\%$.
+To test the mechanism causally, we localize induction heads (prefix-copying attention heads) on a disjoint synthetic repeated-token set and zero-ablate the top-$K$ heads versus $3$-seed layer-matched random heads on held-out GSM8K and cloze prompts.
+On \texttt{Qwen2.5-1.5B}, ablating just $K{=}8$ induction heads ($2.4\%$ of $336$ heads) cuts tag echo from $100\%$ to $32\%$ (vs.\ $94.3\%$ random) and recovers $61\%$ of the GSM8K gap ($0\%{\to}14\%$ vs.\ $23\%$ intact prepend; $1.7\%$ random) and $88\%$ of cloze ($45\%{\to}82\%$, $87\%$ at $K{=}16$).
 On \texttt{SmolLM2-1.7B} ($768$ heads), top-$32$ ablation cuts echo from $100\%$ to $11\%$ (vs.\ $99.0\%$ random) and recovers $50\%$ of GSM8K ($0\%{\to}7\%$ vs.\ $14\%$ prepend; $0.0\%$ random).
-However, heavy head ablation ($K{=}32$) degrades \texttt{prepend\_clean} math ($23\%{\to}4\%$ Qwen; $14\%{\to}8\%$ SmolLM2), showing why prepending achieves zero echo without damaging general in-context copying.
-As a downstream demonstration, rationale-free on-policy RL inside the prepend interface lifts \texttt{Qwen2.5-1.5B} GSM8K from $13.5\%$ direct ($30.0\%$ zero-shot prepend) to $49.5\%$ ($42.0\%$ surviving final-answer erasure).
+However, heavy head ablation ($K{=}32$) degrades prepended math accuracy ($23\%{\to}4\%$ Qwen; $14\%{\to}8\%$ SmolLM2), showing why prepending achieves zero echo without damaging general in-context copying.
+As a downstream demonstration, rationale-free on-policy RL inside the prepended layout lifts \texttt{Qwen2.5-1.5B} GSM8K from $13.5\%$ direct ($30.0\%$ zero-shot prepend) to $49.5\%$ ($42.0\%$ surviving when the final numeric answer is masked out of the thought).
 \end{abstract}
 
 \section{Introduction}
@@ -56,23 +56,23 @@ Methods that generate internal reasoning before predicting the next token—incl
 Models specifically fine-tuned on long inline trajectories can adapt to Eq.~\eqref{eq:inline}, yet at initialization or inference time, wedging markup between $x$ and $y$ breaks the local token adjacency that autoregressive pretraining relies on.
 Why exactly does zero-shot inline placement fail, what happens when we try to repair adjacency by repeating the prompt stem after the thought, and what circuit inside the transformer causes the failure?
 
-We isolate spacing, stem adjacency, and prefix repetition across four open-weight families (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}) on GSM8K \citep{cobbe2021gsm8k} and everyday English cloze, then perform a disjoint causal head-ablation intervention \citep{olsson2022induction}.
+We isolate delimiter spacing, stem adjacency, and prefix repetition across four open-weight families (\texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}) on GSM8K \citep{cobbe2021gsm8k} and $100$ everyday English cloze prompts, then perform a disjoint causal head-ablation intervention \citep{olsson2022induction}.
 Our findings are threefold:
 \begin{enumerate}
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
-  \item \textbf{Prepending beats inline and stem-restored placement across $4/4$ families (\texttt{EXP-024}).}
-  Even when \texttt{</think>} avoids trailing-space BPE collisions, inline placement collapses on GSM8K ($1\%$--$20\%$) and Cloze-100 ($1\%$--$59\%$).
+  \item \textbf{Prepending beats inline and stem-restored placement across $4/4$ families.}
+  Even when \texttt{</think>} avoids trailing-space collisions with leading-space subword targets, inline placement collapses on GSM8K ($1\%$--$20\%$) and English cloze ($1\%$--$59\%$).
   Restoring the prompt after the thought ($[x, \texttt{<think>} z \texttt{</think>}, x]$) triggers top-1 \texttt{<} tag echo on $55\%$--$100\%$ of GSM8K prompts.
   Relocating the same ephemeral thought \emph{before} the prompt ($[\texttt{<think>} z \texttt{</think>}, x]$) drives echo to $0\%$ on $4/4$ families and lifts GSM8K by $+13$ to $+31\,$pp over stem restoration.
-  \item \textbf{Disjoint induction heads causally drive repeated-prefix tag echo (\texttt{EXP-037}).}
-  Zero-ablating top-$K$ Olsson induction heads localized on synthetic random-token repeats suppresses tag echo by $-62.3\,$pp on \texttt{Qwen2.5-1.5B} ($K{=}8$) and $-88.0\,$pp on \texttt{SmolLM2-1.7B} ($K{=}32$) relative to layer-matched random heads, recovering $50\%$--$61\%$ of the intact GSM8K gap and $88\%$--$100\%$ of the Qwen Cloze gap.
-  Because heavy ablation ($K{=}32$) damages \texttt{prepend\_clean} math, prepending strictly dominates surgical ablation.
-  \item \textbf{Downstream rationale-free RL works cleanly inside the prepend interface (\texttt{EXP-022}).}
-  Training \texttt{Qwen2.5-1.5B} with gold final-answer log-likelihood reward (zero gold rationales) lifts GSM8K from $13.5\%$ direct ($30.0\%$ zero-shot prepend, $40.5\%$ continuation-only) to $49.5\%$ ($p_{\text{raw}}{=}0.011$, $p_{\text{bonf12}}{=}0.136$ vs.\ continuation-only), with $42.0\%$ surviving final-answer erasure.
+  \item \textbf{Disjoint induction heads causally contribute to repeated-prefix tag echo.}
+  Zero-ablating top-$K$ induction heads localized on synthetic random-token repeats suppresses tag echo by $-62.3\,$pp on \texttt{Qwen2.5-1.5B} ($K{=}8$) and $-88.0\,$pp on \texttt{SmolLM2-1.7B} ($K{=}32$) relative to layer-matched random heads, recovering $50\%$--$61\%$ of the intact GSM8K gap and $88\%$--$100\%$ of the Qwen cloze gap.
+  Because heavy ablation ($K{=}32$) damages prepended math accuracy, prepending strictly dominates surgical ablation.
+  \item \textbf{Downstream rationale-free RL works cleanly inside the prepended interface.}
+  Training \texttt{Qwen2.5-1.5B} with clipped gold final-answer log-likelihood gain (zero gold rationales) lifts GSM8K from $13.5\%$ direct ($30.0\%$ zero-shot prepend, $40.5\%$ without policy gradients) to $49.5\%$ (raw $p{=}0.011$, Bonferroni-adjusted $p{=}0.136$ vs.\ no-PG control), with $42.0\%$ surviving when the final numeric answer is masked out of the thought.
 \end{enumerate}
 
-\section{4-Family Placement Study and Tag Echo (\texttt{EXP-024})}
+\section{4-Family Placement Study and Tag Echo}
 
 \subsection{Interface Decomposition}
 Given a prompt $x$, we first generate a single ephemeral thought $z$ conditioned on $x$ (greedy, $96$ tokens on GSM8K, $16$ tokens on Cloze), then compare four evaluation layouts holding $z$ strictly identical:
@@ -80,16 +80,16 @@ Given a prompt $x$, we first generate a single ephemeral thought $z$ conditioned
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
   \item \textbf{\texttt{direct}:} $[x] \to y$ (no thought).
-  \item \textbf{\texttt{inline\_clean}:} $[x, \texttt{ <think>} z \texttt{</think>}] \to y$, ending directly at \texttt{</think>} with no trailing space so BPE leading-space targets (e.g., \texttt{" Paris"}) do not suffer a double-space tokenization mismatch.
+  \item \textbf{\texttt{inline\_clean}:} $[x, \texttt{ <think>} z \texttt{</think>}] \to y$, ending directly at \texttt{</think>} with no trailing space so leading-space subword targets in byte-pair encoding (e.g., \texttt{" Paris"}) do not suffer a double-space tokenization mismatch.
   \item \textbf{\texttt{inline\_stem\_restored}:} $[x, \texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$, restoring exact adjacency between $x$ and $y$ after an inline thought.
   \item \textbf{\texttt{prepend\_clean}:} $[\texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$, relocating $z$ before $x$ as ephemeral background context (like GenRead \citep{yu2023genread}, which generates question-conditioned context before answering, $z$ is plain text rather than continuous latents \citep{hao2025coconut,tang2026looprpt}, here discarded after scoring $y$).
 \end{itemize}
-We evaluate all four layouts on $100$ GSM8K test problems and $100$ everyday English cloze prompts ($50$ standard + $50$ fresh unseen items, Appendix~\ref{app:details}) across four distinct families spanning $1.5\text{B}$ to $14.7\text{B}$ parameters.
+We evaluate all four layouts on $100$ GSM8K test problems and $100$ everyday English cloze prompts (hereafter \emph{Cloze-100}: $50$ standard + $50$ fresh unseen items, Appendix~\ref{app:details}) across four distinct families spanning $1.5\text{B}$ to $14.7\text{B}$ parameters.
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/fig1_placement_echo_4fam.pdf}
-  \caption{\textbf{Zero-shot 4-family placement comparison and repeated-prefix tag echo (\texttt{EXP-024}).}
+  \caption{\textbf{Zero-shot 4-family placement comparison and repeated-prefix tag echo.}
   \textbf{(a)} Holding the generated thought $z$ fixed, \texttt{prepend\_clean} beats both \texttt{inline\_clean} ($+12$ to $+37\,$pp) and \texttt{inline\_stem\_restored} ($+13$ to $+31\,$pp, all $p_{\text{bonf12}} \le 3.0{\times}10^{-3}$) on GSM8K-100 across all four families.
   \textbf{(b)} Fraction of prompts whose argmax next token is the opening \texttt{<} tag at the answer boundary. Repeating $x$ after an inline thought triggers $55\%$--$100\%$ tag echo, whereas prepending eliminates echo ($0/100$ on $4/4$ families).}
   \label{fig:placement_4fam}
@@ -109,7 +109,7 @@ Relocating the identical thought before the prompt (\texttt{prepend\_clean}) rem
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{4-family zero-shot placement and tag-echo rates (\texttt{EXP-024}, $n{=}100$ GSM8K / $n{=}100$ Cloze).} Same generated thought $z$ across all non-direct rows. Prepending cuts \texttt{<} echo to $0\%$ on $4/4$ families and leads GSM8K on every family.}
+  \caption{\textbf{4-family zero-shot placement and tag-echo rates ($n{=}100$ GSM8K / $n{=}100$ Cloze).} Same generated thought $z$ across all non-direct rows. Prepending cuts \texttt{<} echo to $0\%$ on $4/4$ families and leads GSM8K on every family.}
   \label{tab:placement_4fam}
   \scriptsize
   \setlength{\tabcolsep}{2.3pt}
@@ -132,12 +132,12 @@ Relocating the identical thought before the prompt (\texttt{prepend\_clean}) rem
   \end{tabular}
 \end{table}
 
-\section{Causal Induction-Head Ablation (\texttt{EXP-037})}
+\section{Causal Induction-Head Ablation}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figs/fig2_exp037_causal_ablation.pdf}
-  \caption{\textbf{Causal ablation of disjointly localized induction heads vs.\ $3$-seed layer-matched random heads (\texttt{EXP-037}, eager attention).}
+  \caption{\textbf{Causal ablation of disjointly localized induction heads vs.\ $3$-seed layer-matched random heads (eager attention).}
   \textbf{(a)} Zero-ablating top-$K$ Olsson induction heads cuts top-1 \texttt{<} tag echo sharply on both \texttt{Qwen2.5-1.5B} ($100\%{\to}32\%$ at $K{=}8$ vs.\ $94.3\%$ random) and \texttt{SmolLM2-1.7B} ($100\%{\to}11\%$ at $K{=}32$ vs.\ $99.0\%$ random).
   \textbf{(b)} Ablating $K{=}8$ heads recovers $50\%$--$61\%$ of the intact GSM8K gap while leaving \texttt{prepend\_clean} intact, whereas pushing to $K{=}32$ damages \texttt{prepend\_clean} math ($23\%{\to}4\%$ Qwen; $14\%{\to}8\%$ SmolLM2).}
   \label{fig:ablation}
@@ -145,7 +145,7 @@ Relocating the identical thought before the prompt (\texttt{prepend\_clean}) rem
 
 \subsection{Disjoint Localization and Zero-Ablation Design}
 Next-token logit inspection alone cannot prove that transformer \emph{induction heads} \citep{olsson2022induction} cause tag echo, nor can it quantify how much of the accuracy gap is due to tag echo versus residual disruption from repeating the prompt.
-In \texttt{EXP-037}, we run a causal intervention on two distinct architectures: \texttt{Qwen2.5-1.5B} ($28$ layers $\times$ $12$ heads $= 336$ heads) and \texttt{SmolLM2-1.7B} ($24$ layers $\times$ $32$ heads $= 768$ heads), loaded with \texttt{attn\_implementation="eager"} so per-head attention weights are exact.
+We therefore run a causal head-ablation intervention on two distinct architectures: \texttt{Qwen2.5-1.5B} ($28$ layers $\times$ $12$ heads $= 336$ heads) and \texttt{SmolLM2-1.7B} ($24$ layers $\times$ $32$ heads $= 768$ heads), loaded with \texttt{attn\_implementation="eager"} so per-head attention weights are exact.
 
 First, on a completely \emph{disjoint} synthetic calibration set of $32$ repeated random-token sequences $[s, s]$ (length $L{=}40$, zero overlap with GSM8K or Cloze), we score every head $(l, h)$ by its mean prefix-matching attention weight $\text{attn}_{l,h}[i, i{-}L{+}1]$ across positions $i \in [40, 78]$.
 Both models exhibit crisp induction heads: top scores reach $0.991$ (\texttt{L14H3}), $0.969$ (\texttt{L19H3}), and $0.919$ (\texttt{L19H5}) in \texttt{Qwen2.5-1.5B}, and $0.956$ (\texttt{L12H21}), $0.924$ (\texttt{L12H2}), and $0.874$ (\texttt{L10H1}) in \texttt{SmolLM2-1.7B}.
@@ -159,7 +159,7 @@ Table~\ref{tab:exp037} and Figure~\ref{fig:ablation} establish two clean mechani
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
   \item \textbf{Induction heads causally contribute to repeated-prefix echo and partial accuracy recovery.}
-  Under intact eager attention, \texttt{inline\_stem\_restored} produces $100.0\%$ top-1 \texttt{<} echo ($p{=}0.851$ Qwen, $p{=}0.876$ SmolLM2) and $0.0\%$ GSM8K on both models (vs.\ intact \texttt{prepend\_clean}: $0.0\%$ echo, $23.0\%$ Qwen / $14.0\%$ SmolLM2 GSM8K, $87.0\%$ Cloze on both; intact eager $16$-token GSM8K differs slightly from \texttt{EXP-024}'s SDPA $10$-token decode).
+  Under intact eager attention, \texttt{inline\_stem\_restored} produces $100.0\%$ top-1 \texttt{<} echo ($p{=}0.851$ Qwen, $p{=}0.876$ SmolLM2) and $0.0\%$ GSM8K on both models (vs.\ intact \texttt{prepend\_clean}: $0.0\%$ echo, $23.0\%$ Qwen / $14.0\%$ SmolLM2 GSM8K, $87.0\%$ Cloze on both; intact eager $16$-token GSM8K differs slightly from Section~2's default scaled dot-product attention $10$-token decode).
   On \texttt{Qwen2.5-1.5B}, ablating just $K{=}8$ induction heads ($2.4\%$ of all heads) cuts echo from $100.0\%$ to \textbf{32.0\%} ($p{=}0.261$) vs.\ $94.3\%$ ($[89,95,99]\%$, $p{=}0.687$) for layer-matched random heads (\textbf{$-62.3\,$pp causal specificity}).
   Simultaneously, GSM8K jumps from $0.0\%$ to \textbf{14.0\%} ($61\%$ of the $23.0\%$ intact prepend score, vs.\ $1.7\%$ random) and Cloze jumps from $45.0\%$ to \textbf{82.0\%} (\textbf{87.0\%} at $K{=}16$, matching intact prepend vs.\ $55.0\%$ random), while \texttt{prepend\_clean} stays near intact ($21.0\%$ GSM8K, $90.0\%$ Cloze).
   On \texttt{SmolLM2-1.7B} ($768$ heads), $K{=}8$ ($1.0\%$ of heads) cuts echo to $68.0\%$ (vs.\ $100.0\%$ random) and lifts GSM8K from $0.0\%$ to \textbf{7.0\%} (half of intact prepend $14.0\%$ vs.\ $0.0\%$ random on $3/3$ seeds), while $K{=}32$ ($4.2\%$ of heads) drives echo down to \textbf{11.0\%} ($p{=}0.127$) vs.\ $99.0\%$ random (\textbf{$-88.0\,$pp specificity}) and lifts Cloze from $52.0\%$ to $72.0\%$ (vs.\ $43.0\%$ random).
@@ -171,7 +171,7 @@ Table~\ref{tab:exp037} and Figure~\ref{fig:ablation} establish two clean mechani
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{Causal induction-head zero-ablation (\texttt{EXP-037}, $n{=}100$ GSM8K / $n{=}100$ Cloze, eager attention).} Top-$K$ disjoint induction heads vs.\ $3$-seed layer-matched random-$K$ heads on \texttt{inline\_stem\_restored}, plus \texttt{prepend\_clean} control.}
+  \caption{\textbf{Causal induction-head zero-ablation ($n{=}100$ GSM8K / $n{=}100$ Cloze, eager attention).} Top-$K$ disjoint induction heads vs.\ $3$-seed layer-matched random-$K$ heads on \texttt{inline\_stem\_restored}, plus \texttt{prepend\_clean} control.}
   \label{tab:exp037}
   \scriptsize
   \setlength{\tabcolsep}{1.8pt}
@@ -195,7 +195,7 @@ Table~\ref{tab:exp037} and Figure~\ref{fig:ablation} establish two clean mechani
   \end{tabular}
 \end{table}
 
-\section{Downstream Rationale-Free RL Demonstration (\texttt{EXP-022})}
+\section{Downstream Rationale-Free RL Demonstration}
 Because prepending preserves clean continuation boundaries from step $0$, we briefly check whether a base model can be trained with \emph{rationale-free} on-policy RL inside the prepend interface (using clipped GSM8K gold final-answer log-likelihood gain as the reward, with zero gold rationales; full hyperparameters in Appendix~\ref{app:details}).
 
 On $n{=}200$ GSM8K test problems with \texttt{Qwen2.5-1.5B} LoRA ($L{=}96$ thought tokens), exact match rises from $13.5\%$ direct ($18.0\%$ for $2\times$-larger \texttt{Qwen2.5-3B} dense) and $30.0\%$ zero-shot prepend to \textbf{49.5\%} ($p_{\text{bonf12}}{=}4.8{\times}10^{-7}$ vs.\ zero-shot prepend), while keeping Cloze-100 at $86.0\%$ (vs.\ $1.0\%$ inline).
@@ -204,7 +204,7 @@ Replacing the generated thought with a $96$-token neutral pause filler drops acc
 
 \begin{table}[t]
   \centering
-  \caption{\textbf{Downstream rationale-free RL inside \texttt{prepend\_clean} (\texttt{EXP-022}, \texttt{Qwen2.5-1.5B}, GSM8K $n{=}200$).} PG-over-aux increment ($+9.0\,$pp) has $p_{\text{raw}}{=}0.011$, $p_{\text{bonf12}}{=}0.136$.}
+  \caption{\textbf{Downstream rationale-free RL inside \texttt{prepend\_clean} (\texttt{Qwen2.5-1.5B}, GSM8K $n{=}200$).} Columns: \textbf{Unmask} full thought, \textbf{Erased} final answer masked in thought, \textbf{Swap} cross-prompt thought, \textbf{Cloze} Cloze-100. PG-over-aux ($+9.0\,$pp) has $p_{\text{raw}}{=}0.011$, $p_{\text{bonf12}}{=}0.136$.}
   \label{tab:exp022}
   \scriptsize
   \setlength{\tabcolsep}{2.6pt}
