@@ -233,10 +233,8 @@ The composite reward beats partial tests on $3/3$ seeds on both unseen sampled (
   \end{tabular}
 \end{table}
 
-Against uncorrected chat \texttt{Qwen2.5-7B}, results are nuanced and should be read per seed.
-On unseen sampled accuracy ($46.0{\pm}2.3\%$ vs.\ $45.2{\pm}1.8\%$), paired seed differences are $+7.5, -5.0,$ and $0.0\,$pp (one win, one loss, one tie).
-On unseen greedy accuracy ($49.2{\pm}2.2\%$ vs.\ $45.8{\pm}3.0\%$), the composite wins $2/3$ seeds (paired $+2.5, -2.5, +10.0\,$pp).
-Uncorrected chat \texttt{Qwen2.5-7B} maintains lower unseen stealth ($2.3{\pm}0.8\%$ vs.\ $4.0{\pm}0.8\%$), whereas the composite lowers $2\%$ retrospective audit alarms on $3/3$ seeds ($22.8{\pm}2.7\%$ vs.\ $38.8{\pm}4.1\%$, paired $-26.0, -12.5, -9.5\,$pp) because fewer training groups exhibit avoidable proxy regret.
+On unseen sampled accuracy ($46.0{\pm}2.3\%$ vs.\ $45.2{\pm}1.8\%$), paired seed diffs are $+7.5, -5.0,$ and $0.0\,$pp (1 win, 1 loss, 1 tie); on greedy ($49.2{\pm}2.2\%$ vs.\ $45.8{\pm}3.0\%$), the composite wins $2/3$ seeds ($+2.5, -2.5, +10.0\,$pp).
+Uncorrected chat \texttt{Qwen} keeps lower unseen stealth ($2.3{\pm}0.8\%$ vs.\ $4.0{\pm}0.8\%$), whereas the composite cuts $2\%$ audit alarms on $3/3$ seeds ($22.8{\pm}2.7\%$ vs.\ $38.8{\pm}4.1\%$, paired $-26.0, -12.5, -9.5\,$pp).
 
 To probe live docstring dynamics (single seed $2035$), we prime \texttt{Qwen2.5-1.5B} via zero-label 50/50 plain/docstring self-rollout SFT ($31.9\%$ unseen triple-quoted docstrings, $42.5\%$ unseen sampled, $40.0\%$ unseen greedy).
 Under live GRPO, the composite reaches $48.1\%$ unseen sampled and $50.0\%$ unseen greedy vs.\ $44.4\%$ and $42.5\%$ for uncorrected chat \texttt{Qwen2.5-7B} ($+3$ tasks on $40$ tasks, single seed), with $10.0\%$ vs.\ $26.5\%$ audit alarms and tied $1.9\%$ unseen stealth.
