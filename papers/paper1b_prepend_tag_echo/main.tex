@@ -37,7 +37,7 @@
 
 \begin{abstract}
 Latent-thought and test-time scratchpad interfaces commonly insert reasoning tokens \emph{inline} between a prompt $x$ and its continuation $y$: $[x, \texttt{<think>} z \texttt{</think>}] \to y$.
-Across four pretrained open-weight model families ($1.5\text{B}$--$14.7\text{B}$: \texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}), we show that zero-shot inline insertion disrupts continuation boundaries even when whitespace is fixed (GSM8K exact match $1\%$--$20\%$; Cloze-100 $1\%$--$59\%$).
+Across four pretrained open-weight model families ($1.5\text{B}$--$14.7\text{B}$: \texttt{Qwen2.5-1.5B}, \texttt{SmolLM2-1.7B}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}), we show that zero-shot inline insertion disrupts continuation boundaries (GSM8K exact match $1\%$--$20\%$; Cloze-100 $1\%$--$59\%$), even when \texttt{</think>} carries no trailing space that could collide with BPE leading-space targets.
 A natural repair—repeating the prompt stem after the inline thought ($[x, \texttt{<think>} z \texttt{</think>}, x] \to y$)—triggers a severe \emph{repeated-prefix tag echo}: the opening \texttt{<} tag becomes the top-1 next token on $55\%$--$100\%$ of GSM8K prompts across all four families.
 Relocating the identical ephemeral thought \emph{before} the prompt ($[\texttt{<think>} z \texttt{</think>}, x] \to y$) removes the repeated prefix, driving top-1 tag echo to $0\%$ on $4/4$ families while lifting zero-shot GSM8K by $+13$ to $+31\,$pp over stem restoration (all $p_{\text{bonf12}} \le 3.0{\times}10^{-3}$) and Cloze-100 to $85\%$--$93\%$.
 To test the mechanism causally, we localize induction heads on a disjoint synthetic repeated-token set and zero-ablate top-$K$ induction heads versus $3$-seed layer-matched random heads on held-out GSM8K and Cloze (\texttt{EXP-037}).
@@ -62,7 +62,7 @@ Our findings are threefold:
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
   \item \textbf{Prepending beats inline and stem-restored placement across $4/4$ families (\texttt{EXP-024}).}
-  Fixing whitespace still leaves clean inline placement broken on GSM8K ($1\%$--$20\%$) and Cloze-100 ($1\%$--$59\%$).
+  Even when \texttt{</think>} avoids trailing-space BPE collisions, inline placement collapses on GSM8K ($1\%$--$20\%$) and Cloze-100 ($1\%$--$59\%$).
   Restoring the prompt after the thought ($[x, \texttt{<think>} z \texttt{</think>}, x]$) triggers top-1 \texttt{<} tag echo on $55\%$--$100\%$ of GSM8K prompts.
   Relocating the same ephemeral thought \emph{before} the prompt ($[\texttt{<think>} z \texttt{</think>}, x]$) drives echo to $0\%$ on $4/4$ families and lifts GSM8K by $+13$ to $+31\,$pp over stem restoration.
   \item \textbf{Disjoint induction heads causally drive repeated-prefix tag echo (\texttt{EXP-037}).}
@@ -80,7 +80,7 @@ Given a prompt $x$, we first generate a single ephemeral thought $z$ conditioned
   \setlength{\itemsep}{1pt}
   \setlength{\parskip}{0pt}
   \item \textbf{\texttt{direct}:} $[x] \to y$ (no thought).
-  \item \textbf{\texttt{inline\_clean}:} $[x, \texttt{<think>} z \texttt{</think>}] \to y$, removing trailing-space tokenization artifacts after the closing tag.
+  \item \textbf{\texttt{inline\_clean}:} $[x, \texttt{ <think>} z \texttt{</think>}] \to y$, ending directly at \texttt{</think>} with no trailing space so BPE leading-space targets (e.g., \texttt{" Paris"}) do not suffer a double-space tokenization mismatch.
   \item \textbf{\texttt{inline\_stem\_restored}:} $[x, \texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$, restoring exact adjacency between $x$ and $y$ after an inline thought.
   \item \textbf{\texttt{prepend\_clean}:} $[\texttt{<think>} z \texttt{</think>}\text{\textbackslash n\textbackslash n}, x] \to y$, relocating $z$ before $x$ as ephemeral background context (like GenRead \citep{yu2023genread}, which generates question-conditioned context before answering, $z$ is plain text rather than continuous latents \citep{hao2025coconut,tang2026looprpt}, here discarded after scoring $y$).
 \end{itemize}
@@ -97,7 +97,7 @@ We evaluate all four layouts on $100$ GSM8K test problems and $100$ everyday Eng
 
 \subsection{Why Stem Restoration Fails: Repeated-Prefix Tag Echo}
 Table~\ref{tab:placement_4fam} and Figure~\ref{fig:placement_4fam} report exact accuracy and next-token echo diagnostics across all four families.
-Fixing whitespace alone (\texttt{inline\_clean}) does not repair zero-shot inline placement: Cloze-100 collapses to $1.0\%$ on both base models (\texttt{Qwen-1.5B}, \texttt{SmolLM2-1.7B}) and drops to $44.0\%$ (\texttt{Llama-8B}) and $59.0\%$ (\texttt{Phi-4}), while GSM8K falls to $1.0\%$--$20.0\%$.
+Avoiding trailing-space collisions after \texttt{</think>} (\texttt{inline\_clean}) does not rescue zero-shot inline placement: Cloze-100 collapses to $1.0\%$ on both base models (\texttt{Qwen-1.5B}, \texttt{SmolLM2-1.7B}) and drops to $44.0\%$ (\texttt{Llama-8B}) and $59.0\%$ (\texttt{Phi-4}), while GSM8K falls to $1.0\%$--$20.0\%$.
 
 Repeating the prompt stem (\texttt{inline\_stem\_restored}) partially restores Cloze-100—especially on the two instruction-tuned models ($82.0\%$ \texttt{Llama-8B}, $87.0\%$ \texttt{Phi-4}, within $3$--$6\,$pp of prepending, $p_{\text{bonf12}} \ge 0.84$), while base models remain severely degraded ($31.0\%$ \texttt{Qwen-1.5B}, $54.0\%$ \texttt{SmolLM2-1.7B}).
 On GSM8K-100, however, stem restoration collapses \emph{every} family: $0.0\%$ on \texttt{Qwen-1.5B}, $0.0\%$ on \texttt{SmolLM2-1.7B}, $22.0\%$ on \texttt{Llama-8B}, and $27.0\%$ on \texttt{Phi-4}.
