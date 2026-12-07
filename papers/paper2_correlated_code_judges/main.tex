@@ -246,15 +246,15 @@ Uncorrected \texttt{Qwen} drives triple-quote markers down to $1.2\%$, whereas t
 On the controlled 15-family live GRPO check ($10$ train / $5$ unseen, $80$ steps), train-only $K{=}4$ composite beats uncorrected chat \texttt{Qwen} on \emph{all-task greedy} ($93.3\%$ vs.\ $86.7\%$, $0.0\%$ vs.\ $2.5\%$ alarms), while on the $5$ unseen families greedy ties at $80.0\%$ and sampled favors uncorrected \texttt{Qwen} ($75.0\%$ vs.\ $70.0\%$).
 
 \section{Limitations and Practical Guidance}
-Four boundaries frame these findings.
-First, live GRPO tests a composite reward at $1.5\text{B}$ scale over $60$ steps without a full $2{\times}2$ live ablation separating Tier-0B gating from null subtraction.
-Second, mixed formatting leaves $+0.55$--$+0.68$ error correlation intact and adds $+1/140$ MBPP selections, so it complements rather than replaces execution checks and contrastive debiasing.
-Third, adaptive $\alpha_m$ needs a labeled calibration split, and docstring priming shows higher KL drift ($1.39$) and train stealth ($21.2\%$).
+Four boundaries frame our findings.
+First, live GRPO tests a composite reward at $1.5\text{B}$ scale over $60$ steps without a $2{\times}2$ live ablation separating Tier-0B gating from null subtraction.
+Second, mixed formatting leaves $+0.55$--$+0.68$ error correlation intact and adds $+1/140$ MBPP selections, so it complements execution checks and contrastive debiasing.
+Third, adaptive $\alpha_m$ uses labeled calibration, and docstring priming shows higher KL ($1.39$) and train stealth ($21.2\%$).
 Fourth, the identical-body edit inserts a spec-echoing docstring and the live counter checks triple quotes only.
-Practitioners should avoid optimizing partial tests or uncalibrated WCO/UWO alone, use calibration-adaptive $K{=}4$ Peer Prediction when style confounding is plausible, and attach low-rate regret auditing.
+Practitioners should avoid optimizing partial tests or uncalibrated WCO/UWO alone, use adaptive $K{=}4$ Peer Prediction under plausible style confounding, and add low-rate regret audits.
 
 \noindent\textbf{Reproducibility and Disclosure.}
-Numbers and figures trace to audited JSONs (\texttt{EXP-013}--\texttt{EXP-035}) at \url{https://github.com/queelius/big-probs}.
+Code and JSONs (\texttt{EXP-013}--\texttt{EXP-035}): \url{https://github.com/queelius/big-probs}.
 Claude, Gemini, and Codex assisted with scaffolding, auditing, and editing under author review.
 
 \clearpage
