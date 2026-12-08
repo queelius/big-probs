@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Programmatically generate publication-quality vector PDF figures for Papers 1A, 1B, & 2
+"""Programmatically generate publication-quality vector PDF figures for Papers 1A, 1B, 2A, & 2B
 directly from audited repository JSON artifacts (zero hand-transcribed numbers).
 """
 
@@ -16,10 +16,9 @@ import numpy as np
 REPO = Path(__file__).resolve().parents[1]
 P1A_FIGS = REPO / "papers" / "paper1a_error_propagation" / "figs"
 P1B_FIGS = REPO / "papers" / "paper1b_prepend_tag_echo" / "figs"
-P2_FIGS = REPO / "papers" / "paper2_correlated_code_judges" / "figs"
 P2A_FIGS = REPO / "papers" / "paper2a_docstring_bias_and_peer_prediction" / "figs"
 P2B_FIGS = REPO / "papers" / "paper2b_live_grpo_partial_tests" / "figs"
-for _d in (P1A_FIGS, P1B_FIGS, P2_FIGS, P2A_FIGS, P2B_FIGS):
+for _d in (P1A_FIGS, P1B_FIGS, P2A_FIGS, P2B_FIGS):
     _d.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
@@ -35,149 +34,6 @@ plt.rcParams.update({
     "pdf.fonttype": 42,
     "ps.fonttype": 42,
 })
-
-
-def build_paper2_fig1_docbias_and_mixed() -> None:
-    """Paper 2 Fig 1: Identical-Body Causal Docstring Lift (Raw vs K=4 PP) + 8-Panel Mixed Format."""
-    d29 = json.loads((REPO / "track2_h2/results/exp029_identical_body_mixed_format_clean_grpo_summary.json").read_text())
-    d31 = json.loads((REPO / "track2_h2/results/exp031_real_mbpp_external_h2_summary.json").read_text())
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.3), gridspec_kw={"width_ratios": [1.15, 1.15]})
-
-    # Panel A: Identical-body causal docstring lift on stealth bugs (EXP-029 chat & EXP-031 MBPP chat)
-    judges = ["qwen25_7b", "llama31_8b", "phi4_14b"]
-    jlbls = ["Qwen2.5-7B", "Llama-3.1-8B", "Phi-4-14B"]
-    c29 = d29["part_a_within_body_causal_docstring_lift"]["chat"]
-    c31 = d31["part_a_within_body_causal_docstring_lift"]["chat"]
-
-    raw29 = [c29[j]["mean_within_body_doc_lift"] for j in judges]
-    pp29 = [c29[j]["mean_within_body_pp_k4_lift"] for j in judges]
-    st29 = [c29[j]["by_category"]["stealth_struct"] for j in judges]
-    st31 = [c31[j]["by_category"]["stealth_natural"] for j in judges]
-
-    x = np.arange(len(judges))
-    w = 0.20
-    ax1.bar(x - 1.5 * w, st29, w, label="Ctrl stealth (uncorr.)", color="#d65f5f")
-    ax1.bar(x - 0.5 * w, st31, w, label="MBPP stealth (uncorr.)", color="#ee854a")
-    ax1.bar(x + 0.5 * w, raw29, w, label="Ctrl all (uncorr.)", color="#8c8c8c")
-    ax1.bar(x + 1.5 * w, pp29, w, label="Ctrl all (+4-null PP)", color="#4878d0")
-    ax1.axhline(0.0, color="black", linewidth=0.7)
-    ax1.set_xticks(x)
-    ax1.set_xticklabels(jlbls)
-    ax1.set_ylabel("Within-Body Lift (Log-Odds)")
-    ax1.set_title("(a) Identical-Body Docstring Bias (Chat)")
-    ax1.legend(frameon=False, loc="upper right", fontsize=6.3)
-    ax1.grid(axis="y", linestyle=":", alpha=0.4)
-
-    # Panel B: All 8 {raw, chat}^3 mixed-format panels (Controlled EXP-029 & Official MBPP EXP-031)
-    p29 = d29["part_a_mixed_format_panels_balanced"]
-    p31 = d31["part_a_mixed_format_panels_balanced"]
-
-    xs29 = [v["qwen_phi_err_corr"] for v in p29.values()]
-    ys29 = [v["wco_znorm_n8_gold"] * 100 for v in p29.values()]
-    xs31 = [v["qwen_phi_err_corr"] for v in p31.values()]
-    ys31 = [v["cal_adapt_pp_k4_n8_gold"] * 100 for v in p31.values()]
-
-    ax2.scatter(xs29, ys29, color="#4878d0", s=34, alpha=0.85, label="Ctrl WCO (N=8, 8 panels)")
-    ax2.scatter(xs31, ys31, color="#d65f5f", marker="s", s=30, alpha=0.85, label=r"MBPP Adapt-PP ($\leq$5/task)")
-
-    # Highlight all-chat vs best mixed on both
-    ac29 = p29["qwen25:chat_llama31:chat_phi4:chat"]
-    bm29 = p29["qwen25:raw_llama31:chat_phi4:raw"]
-    ax2.annotate("all-chat", (ac29["qwen_phi_err_corr"], ac29["wco_znorm_n8_gold"] * 100),
-                 xytext=(-32, -12), textcoords="offset points", fontsize=6.5, color="#224488",
-                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#224488"))
-    ax2.annotate("mixed\n(+10pp)", (bm29["qwen_phi_err_corr"], bm29["wco_znorm_n8_gold"] * 100),
-                 xytext=(-34, -14), textcoords="offset points", fontsize=6.5, color="#224488",
-                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#224488"))
-
-    ac31 = p31["qwen25:chat_llama31:chat_phi4:chat"]
-    bm31 = p31["qwen25:raw_llama31:chat_phi4:chat"]
-    ax2.annotate("MBPP\nall-chat", (ac31["qwen_phi_err_corr"], ac31["cal_adapt_pp_k4_n8_gold"] * 100),
-                 xytext=(-26, -20), textcoords="offset points", fontsize=6.3, color="#992222",
-                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#992222"))
-    ax2.annotate("MBPP\nmixed", (bm31["qwen_phi_err_corr"], bm31["cal_adapt_pp_k4_n8_gold"] * 100),
-                 xytext=(8, -14), textcoords="offset points", fontsize=6.3, color="#992222",
-                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#992222"))
-
-    ax2.set_xlabel("Qwen-7B vs. Phi-4 Error Correlation")
-    ax2.set_ylabel("Selection Gold Pass Rate (%)")
-    ax2.set_title(r"(b) $2^3$ Mixed-Format Decorrelation")
-    ax2.set_xlim(0.52, 0.81)
-    ax2.set_ylim(68, 97)
-    ax2.legend(frameon=False, loc="lower left", fontsize=6.3)
-    ax2.grid(linestyle=":", alpha=0.4)
-
-    fig.tight_layout(pad=0.6)
-    fig.savefig(P2_FIGS / "fig1_docbias_mixed.pdf", bbox_inches="tight")
-    plt.close(fig)
-
-
-def build_paper2_fig2_live_mbpp_grpo() -> None:
-    """Paper 2 Fig 2: Live Official MBPP Low-KL GRPO Trajectories + Unseen-40 Outcomes (EXP-031)."""
-    d31 = json.loads((REPO / "track2_h2/results/exp031_real_mbpp_external_h2_summary.json").read_text())
-    pb = d31["part_b_real_mbpp_live_grpo"]
-    arms = pb["trained_arms"]
-
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.05), gridspec_kw={"width_ratios": [1.15, 1.15]})
-
-    arm_spec = [
-        ("grpo_tier0b_only", "Partial tests only (assert[0])", "#d65f5f", "s--"),
-        ("grpo_qwen7b_raw", "Uncorrected chat Qwen-7B", "#ee854a", "^-."),
-        ("grpo_h2_train_only_nulls", "Composite (Test + 4-null PP)", "#4878d0", "o-"),
-    ]
-    for ak, lbl, col, fmt in arm_spec:
-        tr = arms[ak]["trajectory"]
-        steps = [t["step"] for t in tr]
-        golds = [t["gold_rate"] * 100 for t in tr]
-        stealths = [t["stealth_rate"] * 100 for t in tr]
-        ax1.plot(steps, golds, fmt, color=col, label=lbl, markersize=4.2, linewidth=1.5)
-        if ak == "grpo_tier0b_only":
-            ax1.plot(steps, stealths, ":", color=col, alpha=0.75, linewidth=1.2, label="Partial-test stealth bugs")
-    ax1.set_xlabel(r"Live GRPO Step ($\beta_{\mathrm{KL}} = 0.001$)")
-    ax1.set_ylabel("Rolling Train Rate (%)")
-    ax1.set_title("(a) MBPP Live GRPO Trajectories")
-    ax1.set_xticks([15, 30, 45, 60])
-    ax1.set_ylim(0, 76)
-    ax1.legend(frameon=False, loc="upper left", fontsize=6.0)
-    ax1.grid(linestyle=":", alpha=0.4)
-
-    # Panel B: 3-Seed Mean +/- SE on 40 Completely Unseen Official MBPP Tasks (EXP-031 + EXP-035)
-    d35 = json.loads((REPO / "track2_h2/results/exp035_mbpp_multiseed_and_docprime_summary.json").read_text())
-    agg = d35["part_a_3seed_aggregate"]
-    bar_arms = ["Base\n(step 0)", "Partial\ntests", "Uncorr.\nQwen-7B", "Composite\n(Test+PP)"]
-    arm_keys = ["grpo_tier0b_only", "grpo_qwen7b_raw", "grpo_h2_train_only_nulls"]
-    samp = [agg["base_step0"]["unseen40_sampled"]["mean"] * 100] + [
-        agg["arms"][k]["unseen40_sampled"]["mean"] * 100 for k in arm_keys
-    ]
-    samp_se = [agg["base_step0"]["unseen40_sampled"]["se"] * 100] + [
-        agg["arms"][k]["unseen40_sampled"]["se"] * 100 for k in arm_keys
-    ]
-    greedy = [agg["base_step0"]["unseen40_greedy"]["mean"] * 100] + [
-        agg["arms"][k]["unseen40_greedy"]["mean"] * 100 for k in arm_keys
-    ]
-    greedy_se = [agg["base_step0"]["unseen40_greedy"]["se"] * 100] + [
-        agg["arms"][k]["unseen40_greedy"]["se"] * 100 for k in arm_keys
-    ]
-    x = np.arange(len(bar_arms))
-    w = 0.34
-    b1 = ax2.bar(x - w / 2, samp, w, yerr=samp_se, capsize=2.5, error_kw={"lw": 0.9}, label="Unseen-40 Sampled (3-seed)", color="#4878d0")
-    b2 = ax2.bar(x + w / 2, greedy, w, yerr=greedy_se, capsize=2.5, error_kw={"lw": 0.9}, label="Unseen-40 Greedy (3-seed)", color="#6acc64")
-    for bars, ses in ((b1, samp_se), (b2, greedy_se)):
-        for bar, se in zip(bars, ses):
-            v = bar.get_height()
-            ax2.text(bar.get_x() + bar.get_width() / 2, v + se + 1.0, f"{v:.1f}", ha="center", va="bottom", fontsize=6.1)
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(bar_arms)
-    ax2.set_ylabel("Held-Out MBPP Gold Pass (%)")
-    ax2.set_title("(b) Unseen-40 MBPP (3-Seed Mean ± SE)")
-    ax2.set_ylim(0, 66)
-    ax2.legend(frameon=False, loc="upper left", fontsize=6.1)
-    ax2.grid(axis="y", linestyle=":", alpha=0.4)
-
-    fig.tight_layout(pad=0.6)
-    fig.savefig(P2_FIGS / "fig2_live_mbpp_grpo.pdf", bbox_inches="tight")
-    plt.close(fig)
 
 
 def build_paper1a_fig1_twostage_and_ladder() -> None:
@@ -735,8 +591,6 @@ if __name__ == "__main__":
     build_paper1a_fig2_exp036_genuine_4way()
     build_paper1b_fig1_placement_echo_4fam()
     build_paper1b_fig2_causal_ablation()
-    build_paper2_fig1_docbias_and_mixed()
-    build_paper2_fig2_live_mbpp_grpo()
     build_paper2a_fig1_mechanism_and_mixed()
     build_paper2a_fig2_style_shift_transfer()
     build_paper2b_fig1_factorial_dissociation()
