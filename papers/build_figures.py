@@ -17,7 +17,9 @@ REPO = Path(__file__).resolve().parents[1]
 P1A_FIGS = REPO / "papers" / "paper1a_error_propagation" / "figs"
 P1B_FIGS = REPO / "papers" / "paper1b_prepend_tag_echo" / "figs"
 P2_FIGS = REPO / "papers" / "paper2_correlated_code_judges" / "figs"
-for _d in (P1A_FIGS, P1B_FIGS, P2_FIGS):
+P2A_FIGS = REPO / "papers" / "paper2a_docstring_bias_and_peer_prediction" / "figs"
+P2B_FIGS = REPO / "papers" / "paper2b_live_grpo_partial_tests" / "figs"
+for _d in (P1A_FIGS, P1B_FIGS, P2_FIGS, P2A_FIGS, P2B_FIGS):
     _d.mkdir(parents=True, exist_ok=True)
 
 plt.rcParams.update({
@@ -446,6 +448,288 @@ def build_paper1b_fig2_causal_ablation() -> None:
     plt.close(fig)
 
 
+def build_paper2a_fig1_mechanism_and_mixed() -> None:
+    """Paper 2A Fig 1: Operational Stealth Generic vs Spec-Echo Lift (EXP-038 unified) + 2^3 Mixed-Format."""
+    du = json.loads((REPO / "track2_h2/results/exp038_unified_paper2a_metrics.json").read_text())
+    d29 = json.loads((REPO / "track2_h2/results/exp029_identical_body_mixed_format_clean_grpo_summary.json").read_text())
+    d31 = json.loads((REPO / "track2_h2/results/exp031_real_mbpp_external_h2_summary.json").read_text())
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.3), gridspec_kw={"width_ratios": [1.18, 1.12]})
+
+    judges = ["qwen25_7b", "llama31_8b", "phi4_14b"]
+    jlbls = ["Qwen2.5-7B", "Llama-3.1-8B", "Phi-4-14B"]
+    mc = du["mechanism"]["controlled"]["judges"]
+    mm = du["mechanism"]["mbpp"]["judges"]
+
+    c_gen = [mc[j]["generic_doc"]["stealth_raw_lift"] for j in judges]
+    c_ech = [mc[j]["spec_echo_doc"]["stealth_raw_lift"] for j in judges]
+    m_gen = [mm[j]["generic_doc"]["stealth_raw_lift"] for j in judges]
+    m_ech = [mm[j]["spec_echo_doc"]["stealth_raw_lift"] for j in judges]
+
+    x = np.arange(len(judges))
+    w = 0.20
+    ax1.bar(x - 1.5 * w, c_gen, w, label="Ctrl generic (n=41)", color="#4878d0")
+    ax1.bar(x - 0.5 * w, c_ech, w, label="Ctrl spec-echo (n=41)", color="#d65f5f")
+    ax1.bar(x + 0.5 * w, m_gen, w, label="MBPP generic (n=54)", color="#6acc64")
+    ax1.bar(x + 1.5 * w, m_ech, w, label="MBPP spec-echo (n=54)", color="#ee854a")
+    ax1.axhline(0.0, color="black", linewidth=0.7)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels(jlbls)
+    ax1.set_ylabel("Stealth-Bug Lift (Log-Odds)")
+    ax1.set_title("(a) Generic vs. Spec-Echo Docstring Lift")
+    ax1.set_ylim(-0.2, 4.1)
+    ax1.legend(frameon=False, loc="upper right", fontsize=5.8)
+    ax1.grid(axis="y", linestyle=":", alpha=0.4)
+
+    p29 = d29["part_a_mixed_format_panels_balanced"]
+    p31 = d31["part_a_mixed_format_panels_balanced"]
+    xs29 = [v["qwen_phi_err_corr"] for v in p29.values()]
+    ys29 = [v["wco_znorm_n8_gold"] * 100 for v in p29.values()]
+    xs31 = [v["qwen_phi_err_corr"] for v in p31.values()]
+    ys31 = [v["cal_adapt_pp_k4_n8_gold"] * 100 for v in p31.values()]
+
+    ax2.scatter(xs29, ys29, color="#4878d0", s=34, alpha=0.85, label="Ctrl WCO (N=8, 8 panels)")
+    ax2.scatter(xs31, ys31, color="#d65f5f", marker="s", s=30, alpha=0.85, label=r"MBPP Adapt-PP ($\leq$5/task)")
+
+    ac29 = p29["qwen25:chat_llama31:chat_phi4:chat"]
+    bm29 = p29["qwen25:raw_llama31:chat_phi4:raw"]
+    ax2.annotate("all-chat", (ac29["qwen_phi_err_corr"], ac29["wco_znorm_n8_gold"] * 100),
+                 xytext=(-22, 9), textcoords="offset points", fontsize=6.4, color="#224488",
+                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#224488"))
+    ax2.annotate("R/C/R", (bm29["qwen_phi_err_corr"], bm29["wco_znorm_n8_gold"] * 100),
+                 xytext=(-30, -10), textcoords="offset points", fontsize=6.4, color="#224488",
+                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#224488"))
+
+    ac31 = p31["qwen25:chat_llama31:chat_phi4:chat"]
+    bm31 = p31["qwen25:raw_llama31:chat_phi4:chat"]
+    ax2.annotate("MBPP\nall-chat", (ac31["qwen_phi_err_corr"], ac31["cal_adapt_pp_k4_n8_gold"] * 100),
+                 xytext=(-26, -20), textcoords="offset points", fontsize=6.2, color="#992222",
+                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#992222"))
+    ax2.annotate("MBPP\nR/C/C", (bm31["qwen_phi_err_corr"], bm31["cal_adapt_pp_k4_n8_gold"] * 100),
+                 xytext=(8, -14), textcoords="offset points", fontsize=6.2, color="#992222",
+                 arrowprops=dict(arrowstyle="->", lw=0.7, color="#992222"))
+
+    ax2.set_xlabel("Qwen-7B vs. Phi-4 Error Correlation")
+    ax2.set_ylabel("Selection Hidden-Test Pass (%)")
+    ax2.set_title(r"(b) $2^3$ Prompt-Format Grid")
+    ax2.set_xlim(0.52, 0.81)
+    ax2.set_ylim(68, 97)
+    ax2.legend(frameon=False, loc="lower left", fontsize=6.1)
+    ax2.grid(linestyle=":", alpha=0.4)
+
+    fig.tight_layout(pad=0.6)
+    fig.savefig(P2A_FIGS / "fig1_doc_mechanism_and_mixed.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
+def build_paper2a_fig2_style_shift_transfer() -> None:
+    """Paper 2A Fig 2: Unified 20-Split Style-Shift Heatmap (MBPP) + Worst-Case Floor across 4 Suites."""
+    du = json.loads((REPO / "track2_h2/results/exp038_unified_paper2a_metrics.json").read_text())
+    ev = du["selection_20split_disjoint_nulls"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.3), gridspec_kw={"width_ratios": [1.05, 1.25]})
+
+    sels = ev["mbpp_spec_echo"]["selectors"]
+    row_keys = ["adapt4_cal_rev", "adapt4_cal_bal", "adapt4_cal_conf", "adapt4_cal_3view"]
+    row_lbls = ["Cal: Reversed", "Cal: Balanced", "Cal: Confounded", "Cal: 3-View"]
+    col_keys = ["reversed", "balanced", "confounded"]
+    col_lbls = ["Test:\nReversed", "Test:\nBalanced", "Test:\nConfounded"]
+
+    mat = np.array([[sels[rk][ck]["mean"] * 100 for ck in col_keys] for rk in row_keys])
+    ax1.imshow(mat, cmap="RdYlGn", vmin=60, vmax=86, aspect="auto")
+    for i in range(len(row_keys)):
+        for j in range(len(col_keys)):
+            v = mat[i, j]
+            ax1.text(j, i, f"{v:.1f}%", ha="center", va="center", fontsize=6.8,
+                     fontweight="bold" if (i in (1, 3) or i == j) else "normal",
+                     color="black" if 66 <= v <= 81 else "white")
+    ax1.set_xticks(range(len(col_lbls)))
+    ax1.set_xticklabels(col_lbls, fontsize=6.8)
+    ax1.set_yticks(range(len(row_lbls)))
+    ax1.set_yticklabels(row_lbls, fontsize=6.8)
+    ax1.set_title("(a) MBPP Style-Shift Transfer (20 Splits)")
+
+    suites = [
+        ("Ctrl\nSpec-Echo", "controlled_spec_echo"),
+        ("Ctrl\nGeneric", "controlled_generic"),
+        ("MBPP\nSpec-Echo", "mbpp_spec_echo"),
+        ("MBPP\nGeneric", "mbpp_generic"),
+    ]
+    x = np.arange(len(suites))
+    w = 0.19
+    series = [
+        ("wco_cal_bal", "WCO", "#d65f5f"),
+        ("nopp_cal_bal", "Cal. No-PP", "#8c8c8c"),
+        ("fixed4_cal_bal", "Fixed 4-Null", "#ee854a"),
+        ("adapt4_cal_3view", "3-View Adapt.", "#4878d0"),
+    ]
+    for idx, (sk, lbl, col) in enumerate(series):
+        ys = [ev[k]["selectors"][sk]["min"]["mean"] * 100 for _, k in suites]
+        sds = [ev[k]["selectors"][sk]["min"]["sd"] * 100 for _, k in suites]
+        ax2.bar(x + (idx - 1.5) * w, ys, w, yerr=sds, capsize=1.8, error_kw={"lw": 0.7}, label=lbl, color=col)
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([s[0] for s in suites], fontsize=6.8)
+    ax2.set_ylabel("Worst-Case Pass Rate (%)")
+    ax2.set_title("(b) Regime-Blind Floor (20-Split Mean ± SD)")
+    ax2.set_ylim(38, 98)
+    ax2.legend(frameon=False, loc="upper right", ncol=2, fontsize=5.6)
+    ax2.grid(axis="y", linestyle=":", alpha=0.4)
+
+    fig.tight_layout(pad=0.6)
+    fig.savefig(P2A_FIGS / "fig2_style_shift_transfer.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
+def _r1(x: float) -> str:
+    """Consistent round-half-up to 1 decimal place (avoids banker's rounding on .x5 ties)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    return str(Decimal(str(x)).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
+def build_paper2b_fig1_factorial_dissociation() -> None:
+    """Paper 2B Fig 1: 3-Seed 2x2 Live MBPP GRPO Factorial + 2% Alarm vs Unseen Greedy (EXP-031/035/039)."""
+    d39 = json.loads((REPO / "track2_h2/results/exp039_paper2b_summary.json").read_text())
+    fac = d39["part_a_3seed_2x2_factorial"]
+    arms = fac["arms"]
+    b0 = fac["base_step0"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.3), gridspec_kw={"width_ratios": [1.28, 1.02]})
+
+    order = [
+        (None, "Base\n(pretr.)"),
+        ("grpo_tier0b_only", "Partial\ntests"),
+        ("grpo_qwen7b_raw", "(0,0)\nJudge"),
+        ("grpo_t0b_plus_qwen_raw", "(1,0)\nTest+J"),
+        ("grpo_pp_k4_only", "(0,1)\nAdj. J"),
+        ("grpo_h2_train_only_nulls", "(1,1)\nT+Adj."),
+    ]
+    samp = [b0["unseen40_sampled"]["mean"] * 100] + [arms[k]["unseen40_sampled"]["mean"] * 100 for k, _ in order[1:]]
+    samp_se = [b0["unseen40_sampled"]["se"] * 100] + [arms[k]["unseen40_sampled"]["se"] * 100 for k, _ in order[1:]]
+    grd = [b0["unseen40_greedy"]["mean"] * 100] + [arms[k]["unseen40_greedy"]["mean"] * 100 for k, _ in order[1:]]
+    grd_se = [b0["unseen40_greedy"]["se"] * 100] + [arms[k]["unseen40_greedy"]["se"] * 100 for k, _ in order[1:]]
+
+    x = np.arange(len(order))
+    w = 0.36
+    b1 = ax1.bar(x - w / 2, samp, w, yerr=samp_se, capsize=2.0, error_kw={"lw": 0.8}, label="Held-out 40 Sampled", color="#4878d0")
+    b2 = ax1.bar(x + w / 2, grd, w, yerr=grd_se, capsize=2.0, error_kw={"lw": 0.8}, label="Held-out 40 Greedy", color="#6acc64")
+    for bars, ses in ((b1, samp_se), (b2, grd_se)):
+        for bar, se in zip(bars, ses):
+            v = bar.get_height()
+            ax1.text(bar.get_x() + bar.get_width() / 2, v + se + 0.9, _r1(v), ha="center", va="bottom", fontsize=5.3)
+    ax1.set_xticks(x)
+    ax1.set_xticklabels([lbl for _, lbl in order], fontsize=6.4)
+    ax1.set_ylabel("Held-Out 40 Full-Test Pass (%)")
+    ax1.set_title("(a) 3-Seed 2×2 MBPP GRPO Factorial")
+    ax1.set_ylim(0, 62)
+    ax1.legend(frameon=False, loc="upper left", fontsize=6.0)
+    ax1.grid(axis="y", linestyle=":", alpha=0.4)
+
+    # Panel B: 2% Spot-Audit Alarm Rate (x, lower better) vs Held-out Greedy Pass (y, higher better)
+    pts = [
+        ("grpo_tier0b_only", "Partial tests", "#8c8c8c", "s", (8, -4)),
+        ("grpo_qwen7b_raw", "(0,0) Judge only", "#ee854a", "^", (-54, 5)),
+        ("grpo_t0b_plus_qwen_raw", "(1,0) Test+Judge", "#956cb4", "D", (7, -11)),
+        ("grpo_pp_k4_only", "(0,1) Adj. Judge", "#d65f5f", "v", (-40, 9)),
+        ("grpo_h2_train_only_nulls", "(1,1) Test+Adj. Judge", "#4878d0", "o", (7, 5)),
+    ]
+    for k, lbl, col, mk, ofs in pts:
+        ax = arms[k]["audit_2pct_alarm"]["mean"] * 100
+        ax_se = arms[k]["audit_2pct_alarm"]["se"] * 100
+        ay = arms[k]["unseen40_greedy"]["mean"] * 100
+        ay_se = arms[k]["unseen40_greedy"]["se"] * 100
+        ax2.errorbar(ax, ay, xerr=ax_se, yerr=ay_se, fmt=mk, color=col, markersize=5.5, capsize=2.0, lw=1.0)
+        ax2.annotate(lbl, (ax, ay), xytext=ofs, textcoords="offset points", fontsize=5.9, color=col,
+                     fontweight="bold" if k == "grpo_h2_train_only_nulls" else "normal")
+    ax2.axhline(b0["unseen40_greedy"]["mean"] * 100, color="gray", linestyle="--", lw=0.8, alpha=0.7)
+    ax2.text(49.2, b0["unseen40_greedy"]["mean"] * 100 + 0.4, "Base", fontsize=5.8, color="gray", ha="right")
+    ax2.set_xlabel("2% Spot-Audit Alarm Rate (%; lower better)")
+    ax2.set_ylabel("Held-Out 40 Greedy Pass (%)")
+    ax2.set_title("(b) 2% Alarm Rate vs. Greedy Pass")
+    ax2.set_xlim(15, 50)
+    ax2.set_ylim(34, 54)
+    ax2.grid(linestyle=":", alpha=0.4)
+
+    fig.tight_layout(pad=0.6)
+    fig.savefig(P2B_FIGS / "fig1_2x2_factorial_dissociation.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
+def build_paper2b_fig2_audit_and_docprime() -> None:
+    """Paper 2B Fig 2: Spot-Audit Sensitivity (with SE bars) + Same-Denominator AST Docstring Split with Per-Seed Points."""
+    d39 = json.loads((REPO / "track2_h2/results/exp039_paper2b_summary.json").read_text())
+    fac = d39["part_a_3seed_2x2_factorial"]["arms"]
+    dp = d39["part_b_docprime_multiseed"]["ast_audited_arms"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(6.8, 2.3), gridspec_kw={"width_ratios": [1.06, 1.24]})
+
+    # Panel A: Audit rate sensitivity (1%, 2%, 5%) for 1-fail (h=0.8) vs 2-fail (h=1.5) with 3-seed SE error bars
+    rates = [1, 2, 5]
+    xs = np.arange(len(rates))
+    for k, lbl_base, col, dx in [
+        ("grpo_t0b_plus_qwen_raw", "(1,0) Test+Judge", "#4878d0", -0.03),
+        ("grpo_pp_k4_only", "(0,1) Adj. Judge", "#d65f5f", 0.03),
+    ]:
+        s = fac[k]["audit_sensitivity"]
+        y1 = [s[f"p{r}pct_1fail_h0.8"]["mean"] * 100 for r in rates]
+        e1 = [s[f"p{r}pct_1fail_h0.8"]["se"] * 100 for r in rates]
+        y2 = [s[f"p{r}pct_2fail_h1.5"]["mean"] * 100 for r in rates]
+        e2 = [s[f"p{r}pct_2fail_h1.5"]["se"] * 100 for r in rates]
+        ax1.errorbar(xs + dx, y1, yerr=e1, fmt="o-", color=col, lw=1.5, ms=4.2, capsize=2.0, label=f"{lbl_base} (1-fail)")
+        ax1.errorbar(xs + dx, y2, yerr=e2, fmt="s--", color=col, lw=1.2, ms=3.8, capsize=2.0, alpha=0.78, label=f"{lbl_base} (2-fail)")
+    ax1.set_xticks(xs)
+    ax1.set_xticklabels(["1%", "2%", "5%"])
+    ax1.set_xlabel("Hidden-Test Spot-Audit Rate")
+    ax1.set_ylabel("Replays Alarming (%)")
+    ax1.set_title("(a) Spot-Audit Sensitivity (3-Seed Mean ± SE)")
+    ax1.set_ylim(-3, 86)
+    ax1.legend(frameon=False, loc="upper left", fontsize=5.5)
+    ax1.grid(linestyle=":", alpha=0.4)
+
+    # Panel B: Same-denominator AST docstring split (Spec-echoing vs Non-echoing out of 320 unseen outputs) + per-seed markers
+    dp_order = [
+        ("docprime_qwen7b_raw", "Judge\nonly"),
+        ("docprime_t0b_plus_qwen_raw", "Test +\nJudge"),
+        ("docprime_h2_train_only_nulls", "Test +\nAdj. Judge"),
+    ]
+    x2 = np.arange(len(dp_order))
+    w = 0.34
+    echo_m = [dp[k]["unseen40_spec_echo_doc"]["mean"] * 100 for k, _ in dp_order]
+    nonecho_m = [
+        (dp[k]["unseen40_ast_doc"]["mean"] - dp[k]["unseen40_spec_echo_doc"]["mean"]) * 100
+        for k, _ in dp_order
+    ]
+
+    ax2.bar(x2 - w / 2, echo_m, w, label="Spec-echoing AST doc", color="#ee854a", alpha=0.88)
+    ax2.bar(x2 + w / 2, nonecho_m, w, label="Non-echoing AST doc", color="#4878d0", alpha=0.88)
+
+    # Overlay individual seed markers (s2036 circle, s2037 diamond) so seed spread is transparent
+    for xi, (k, _) in enumerate(dp_order):
+        e_seeds = [v * 100 for v in dp[k]["unseen40_spec_echo_doc"]["per_seed"]]
+        a_seeds = [v * 100 for v in dp[k]["unseen40_ast_doc"]["per_seed"]]
+        ne_seeds = [a - e for a, e in zip(a_seeds, e_seeds)]
+        ax2.plot(xi - w / 2 - 0.04, e_seeds[0], "ko", ms=3.2, label="Seed 2036" if xi == 0 else None)
+        ax2.plot(xi - w / 2 + 0.04, e_seeds[1], "kD", ms=3.0, mfc="white", label="Seed 2037" if xi == 0 else None)
+        ax2.plot(xi + w / 2 - 0.04, ne_seeds[0], "ko", ms=3.2)
+        ax2.plot(xi + w / 2 + 0.04, ne_seeds[1], "kD", ms=3.0, mfc="white")
+        # Place mean label cleanly just above bar (or above seed dots for tiny bars)
+        e_y = echo_m[xi] + 1.3 if echo_m[xi] > 10 else max(echo_m[xi], max(e_seeds)) + 1.8
+        ne_y = nonecho_m[xi] + 1.3 if nonecho_m[xi] > 10 else max(nonecho_m[xi], max(ne_seeds)) + 1.8
+        ax2.text(xi - w / 2, e_y, f"{_r1(echo_m[xi])}%", ha="center", va="bottom", fontsize=5.5, color="#b5521b", fontweight="bold")
+        ax2.text(xi + w / 2, ne_y, f"{_r1(nonecho_m[xi])}%", ha="center", va="bottom", fontsize=5.5, color="#2b5299", fontweight="bold")
+
+    ax2.set_xticks(x2)
+    ax2.set_xticklabels([lbl for _, lbl in dp_order], fontsize=6.6)
+    ax2.set_ylabel("Share of Held-Out Outputs (%)")
+    ax2.set_title("(b) Primed AST Docstrings (2 Seeds; 320 Outputs)")
+    ax2.set_ylim(0, 66)
+    ax2.legend(frameon=False, loc="upper right", ncol=2, fontsize=5.2, columnspacing=0.7)
+    ax2.grid(axis="y", linestyle=":", alpha=0.4)
+
+    fig.tight_layout(pad=0.6)
+    fig.savefig(P2B_FIGS / "fig2_audit_sensitivity_and_docprime.pdf", bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     build_paper1a_fig1_twostage_and_ladder()
     build_paper1a_fig2_exp036_genuine_4way()
@@ -453,4 +737,8 @@ if __name__ == "__main__":
     build_paper1b_fig2_causal_ablation()
     build_paper2_fig1_docbias_and_mixed()
     build_paper2_fig2_live_mbpp_grpo()
+    build_paper2a_fig1_mechanism_and_mixed()
+    build_paper2a_fig2_style_shift_transfer()
+    build_paper2b_fig1_factorial_dissociation()
+    build_paper2b_fig2_audit_and_docprime()
     print("Generated all publication-quality vector PDF figures!")

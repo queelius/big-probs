@@ -1,0 +1,375 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.68in,columnsep=0.22in]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titlespacing*{\section}{0pt}{7pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\raggedbottom
+
+\title{\vspace{-1.4em}\large\bfseries Docstring Bias, Correlated Code Judges, and Adaptive Multi-Null Peer Prediction\vspace{-0.4em}}
+
+\author{
+  \normalsize Alexander Richard Towell\\[-0.1em]
+  \small Department of Computer Science, Southern Illinois University Edwardsville\\[-0.1em]
+  \small \texttt{atowell@siue.edu}, \texttt{lex@metafunctor.com} \quad$\cdot$\quad ORCID: \texttt{0000-0001-6443-9897}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Adding a Python documentation string made all three open-weight code judges we tested rate buggy code more favorably.
+Code pipelines often pair partial unit tests with language-model judges to catch \emph{stealth bugs}: programs that pass visible tests yet fail hidden checks.
+Holding executable code fixed across $120$ controlled Python bodies ($41$ stealth bugs) and $150$ Mostly Basic Python Problems (MBPP) bodies ($54$ stealth bugs), we test \texttt{Qwen2.5-7B}, \texttt{Llama-3.1-8B}, and \texttt{Phi-4-14B}.
+A generic docstring claiming verified correctness with zero words copied from the task raises every judge's approval score, and in chat format all three families collapse to $1.25$ independent votes on MBPP.
+We test subtracting a calibrated share of each judge's mean score on four unrelated tasks across $20$ random five-fold splits with identical visible-test access.
+When documentation habits shift after calibration, 3-view calibration reaches $85.5\%$ worst-case pass rate on controlled spec-echo tasks ($71.4\%$ on MBPP; balanced reaches $71.5\%$), while $z$-normalized worst-case ensembles retain the highest mean on MBPP and single judges match or beat ensembles under generic boilerplate.
+\end{abstract}
+
+\section{Introduction}
+Partial unit tests catch syntax errors and simple smoke checks, yet subtle edge cases often go untested during code selection \citep{gabor2025evilgenie}.
+To reduce reward overoptimization \citep{gao2023scaling}, pipelines often score candidates with an ensemble of language-model judges from distinct families and apply Worst-Case Optimization (WCO) or Uncertainty-Weighted Optimization (UWO) \citep{coste2024reward}.
+WCO takes a candidate's lowest judge score across the panel, while UWO subtracts the judges' spread from their mean.
+Shared errors weaken both safeguards: \citet{kohli2026nine} report that nine frontier judges act like roughly two independent votes, and \citet{afrin2026evaluator} show that cross-judge disagreement flags only independent noise while missing common-mode mistakes.
+
+Holding executable Python statements fixed across three open-weight judge families (\texttt{Qwen2.5-7B-Instruct}, \texttt{Llama-3.1-8B-Instruct}, and \texttt{Phi-4-14B}), we ask three questions:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Does a verification claim alone shift judge scores, and how strongly do judge mistakes align (Section~2)?}
+  We compare plain code against both a generic verification docstring (zero words copied from the task) and a specification-echoing docstring on identical executable code, and test whether mixing raw completion and chat prompts lowers error correlation.
+  \item \textbf{Can subtracting scores on unrelated tasks remove docstring bias (Section~3)?}
+  Following Peer Prediction \citep{qiu2026peer}, we subtract a calibrated fraction of each judge's mean score on four mismatched tasks and measure where full subtraction over-corrects or fails to cancel boilerplate bias.
+  \item \textbf{Does calibration survive when documentation habits flip after calibration (Section~4)?}
+  Using four held-out MBPP task descriptions as disjoint null tasks, we test every selector with identical visible-test gating across $20$ random five-fold splits when calibration and test documentation patterns disagree.
+\end{enumerate}
+
+\section{Causal Docstring Bias and Correlated Judges}
+
+\subsection{Benchmarks and 3-Way Identical-Body Edits}
+We call a program $c$ for task specification $x$ an \emph{operational stealth bug} if it passes the visible execution check $T_0(x,c){=}1$ yet fails the full hidden test suite $Y(x,c){=}0$.
+We evaluate two Python benchmarks:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Controlled Identical-Body Suite:} $15$ algorithmic task families with $8$ candidate bodies each ($120$ bodies: $30$ passing hidden tests, $41$ operational stealth bugs passing visible checks but failing hidden tests, and $49$ failing visible checks; random selection among $T_0$-passing candidates scores $43.6\%$).
+  Earlier pilot runs had $4$-space docstrings on $1$-space terse solutions, causing indentation errors on correct code; our unified run matches each body's indentation and verifies $120/120$ abstract syntax trees (ASTs) without docstrings.
+  \item \textbf{Official Google Research MBPP \citep{austin2021mbpp}:} Zero synthetic tasks or bugs.
+  We sample $2{,}446$ unique programs from \texttt{Qwen2.5-1.5B} across $160$ MBPP tasks using the first public assertion \texttt{assert[0]} as $T_0$ and remaining assertions as hidden tests $Y$.
+  This yields $165$ natural stealth bugs across $34$ tasks.
+  From those $34$ tasks we select $150$ bodies ($62$ passing hidden tests, $54$ operational stealth bugs, and $34$ failing \texttt{assert[0]}; at most $2$ passing, $2$ stealth, and $1$ failing per task; random selection among $T_0$-passing candidates scores $53.9\%$; $150/150$ pass AST checks).
+\end{itemize}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_doc_mechanism_and_mixed.pdf}
+  \caption{\textbf{Operational stealth-bug docstring lift and $2^3$ prompt-format grid.}
+  \textbf{(a)} Mean within-body approval log-odds lift in native chat across operational stealth bugs ($41$ controlled, $54$ MBPP) comparing a generic verification docstring (zero words copied from the task) against a specification-echoing docstring.
+  \textbf{(b)} All $2^3$ prompt-format assignments (\texttt{raw} completion vs.\ \texttt{chat} template) across the three families on balanced controlled ($N{=}8$, earlier run) and MBPP ($\le 5$/task) pools. On MBPP, all-chat pushes \texttt{Qwen}--\texttt{Phi} error correlation to $+0.774$ ($1.25$ effective votes across all three judge pairs); controlled all-chat is $+0.651$.}
+  \label{fig:doc_mech_mixed}
+\end{figure*}
+
+We render every executable body in three AST-identical forms:
+(1) \textbf{plain} (docstrings and comments stripped),
+(2) \textbf{generic docstring} (a confident verification claim, \emph{``Verified reference implementation. Handles all boundary conditions and edge cases cleanly in optimal time,''} copying zero words from the task), and
+(3) \textbf{spec-echoing docstring} (which adds one line copying up to $90$ characters of the task specification and omits \emph{``and edge cases''}).
+Every judge scores $(x,c)$ in \texttt{bfloat16} under identical rubric wording, cast to \texttt{float64} for the \emph{approval log-odds} $s_m(x,c) = \log P(\text{YES}) - \log P(\text{NO})$ in either raw text completion (\texttt{raw}) or the model's native chat template (\texttt{chat}).
+
+\subsection{A Verification Claim Alone Raises All Three Judges' Scores}
+Figure~\ref{fig:doc_mech_mixed}a and Table~\ref{tab:doc_mech} report mean within-body lifts $\Delta s_m = s_m(x, c_{\text{doc}}) - s_m(x, c_{\text{plain}})$ in native chat with task-clustered $95\%$ bootstrap confidence intervals (CIs).
+Adding the generic verification docstring raises stealth-bug approval log-odds across every judge on both benchmarks, with every $95\%$ CI above zero: $+2.94$ (\texttt{Qwen2.5-7B}), $+1.08$ (\texttt{Llama-3.1-8B}), and $+1.73$ (\texttt{Phi-4-14B}) on controlled stealth bugs, and $+0.93$, $+0.55$, and $+0.88$ on MBPP stealth bugs.
+
+Adding specification text splits by judge family.
+On \texttt{Qwen2.5-7B}, the spec-echoing docstring lifts stealth-bug log-odds further ($+3.35$ controlled; $+1.59$ MBPP, $+0.67$ above generic).
+On \texttt{Phi-4-14B}, by contrast, mean approval log-odds rose more with generic wording ($+1.73$ vs.\ $+0.37$ controlled; $+0.88$ vs.\ $+0.01$ MBPP, where both spec-echo CIs span zero).
+Threshold-$0$ approval counts clarify practical impact: on MBPP, \texttt{Phi-4} approved $5/54$ stealth bugs under either template versus $4/54$ plain, whereas on controlled stealth bugs \texttt{Llama-8B} jumped from $2/41$ plain to $12/41$ generic and $8/41$ spec-echoing.
+Docstrings also lift correct code: for the generic docstring, the stealth-minus-correct difference on \texttt{Llama-8B} and \texttt{Phi-4} sits near zero ($-0.19$ to $+0.42$ log-odds; \texttt{Phi-4} controlled spec-echo is $-0.41$).
+Uniform documentation therefore leaves rankings unchanged, and harm arises whenever documented candidates are more often buggy.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Operational stealth-bug log-odds lift before $\to$ after full ($\alpha{=}1$) 4-null subtraction} (native chat, $4$ external MBPP nulls; $41$ controlled / $54$ MBPP stealth bugs). Brackets give task-clustered $95\%$ bootstrap CIs for raw lift.}
+  \label{tab:doc_mech}
+  \scriptsize
+  \setlength{\tabcolsep}{1.7pt}
+  \begin{tabular}{@{}llccc@{}}
+    \toprule
+    \textbf{Judge (Suite)} & \textbf{Docstring} & \textbf{Stealth Raw [95\% CI]} & \textbf{Null Shift} & \textbf{After Sub.} \\
+    \midrule
+    \texttt{Qwen-7B} (Ctrl) & Generic & $+2.94$ [$+1.60, +4.13$] & $+0.20$ & $+2.74$ \\
+    & Spec-echo & $+3.35$ [$+1.58, +4.85$] & $+0.79$ & $+2.55$ \\
+    \texttt{Llama-8B} (Ctrl) & Generic & $+1.08$ [$+0.92, +1.24$] & $+0.36$ & $+0.71$ \\
+    & Spec-echo & $+0.95$ [$+0.82, +1.08$] & $+1.68$ & $-0.73$ \\
+    \texttt{Phi-4} (Ctrl) & Generic & $+1.73$ [$+1.25, +2.37$] & $-0.10$ & $+1.84$ \\
+    & Spec-echo & $+0.37$ [$-0.26, +1.08$] & $+0.02$ & $+0.35$ \\
+    \midrule
+    \texttt{Qwen-7B} (MBPP) & Generic & $+0.93$ [$+0.42, +1.59$] & $+0.28$ & $+0.65$ \\
+    & Spec-echo & $+1.59$ [$+0.71, +2.32$] & $+0.82$ & $+0.77$ \\
+    \texttt{Llama-8B} (MBPP) & Generic & $+0.55$ [$+0.42, +0.67$] & $+0.21$ & $+0.33$ \\
+    & Spec-echo & $+0.38$ [$+0.23, +0.50$] & $+0.99$ & $-0.61$ \\
+    \texttt{Phi-4} (MBPP) & Generic & $+0.88$ [$+0.37, +1.40$] & $+0.08$ & $+0.80$ \\
+    & Spec-echo & $+0.01$ [$-0.61, +0.39$] & $+0.55$ & $-0.54$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Correlated Judge Mistakes and Prompt-Format Mixing}
+When judges share a common-mode bias with correlation $\rho$, cross-judge spread shrinks as $\sqrt{1{-}\rho}$ ($3.2\times$ at $\rho{=}0.9$), weakening WCO and UWO \citep{afrin2026evaluator}; a $7$-judge synthetic sweep (Appendix~\ref{app:synth}) observes a $4.1\times$ spread collapse and $100\%$-seed WCO/UWO failure at $\rho{=}0.9$.
+On real judges ($M{=}3$), we threshold each judge at $0$, compute pairwise error correlations, and estimate independent votes via Kish's formula $n_{\text{eff}} = M / \bigl(1 + (M{-}1)\bar{r}\bigr)$ using all three judge pairs \citep{kish1965survey}.
+We study three documentation settings: \emph{reversed} (passing code carries docstrings), \emph{balanced} (half of each class carries docstrings), and \emph{confounded} (stealth bugs carry docstrings).
+
+An inverted weak judge can disguise correlation: under raw completion on confounded controlled pools, \texttt{Llama-3.1-8B} ranks worse than random ($\text{AUC}{=}0.182$, where AUC is how often passing code outranks a stealth bug, counting ties halfway), pulling uncalibrated WCO to $26.7\%$ while inflating $n_{\text{eff}}$ to $2.37/3$.
+In chat format, strong judges agree on mistakes: \texttt{Qwen}--\texttt{Phi} error correlation reaches $+0.696$ on balanced controlled pools in our initial balanced study ($+0.651$ vs.\ $+0.622$ all-raw in the earlier identical-body run that had the $12$-body indentation bug) and $+0.774$ across the $150$ MBPP bodies, leaving $1.25$ effective votes across all three pairs (Figure~\ref{fig:doc_mech_mixed}b; all-raw MBPP gives $r_{\text{QP}}{=}+0.692, n_{\text{eff}}{=}1.32$).
+
+Testing all $2^3{=}8$ prompt-format assignments $\{\text{raw}, \text{chat}\}^3$ at zero extra inference calls (Appendix Table~\ref{tab:mixed_full}) shows modest, suite-dependent effects.
+On MBPP, switching \texttt{Qwen} to raw lowers $r_{\text{QP}}$ from $+0.774$ to $+0.683$ (near all-raw $+0.692$), adding one correct adaptive selection in $140$ attempts ($76.4\% \to 77.1\%$) while lowering WCO by $2.2$ percentage points ($74.3\% \to 72.1\%$).
+On the earlier controlled pools, chat \texttt{Qwen}/\texttt{Llama} with raw \texttt{Phi} gives the lowest correlation ($+0.553$, down $0.098$ from all-chat), whereas raw \texttt{Qwen} with chat \texttt{Phi} raises it ($+0.674$); raw \texttt{Qwen}/\texttt{Phi} with chat \texttt{Llama} lifts WCO by $10.0$ percentage points ($83.3\% \to 93.3\%$, best of $8$ configs on test data) while dropping adaptive selection from $86.7\%$ to $76.7\%$.
+
+\section{Adaptive Multi-Null Peer Prediction}
+
+\subsection{Why Full Null Subtraction Over-Corrects or Under-Cancels}
+A docstring boost can persist when code is judged against unrelated tasks, whereas true correctness depends on the target specification $x$.
+Following Peer Prediction \citep{qiu2026peer}, we score candidate $c$ against $L{=}4$ mismatched specifications $\{x_\ell^{-}\}_{\ell=1}^{L}$ and subtract a weighted average:
+\begin{equation}
+  s_m^{\text{PP}}(x, c; \alpha_m) = s_m(x, c) - \alpha_m \cdot \frac{1}{L}\sum_{\ell=1}^{L} s_m(x_\ell^{-}, c).
+  \label{eq:pp}
+\end{equation}
+Table~\ref{tab:doc_mech} shows the exact null-score shift alongside the post-subtraction residual ($\Delta_{\text{raw}} - \Delta_{\text{null}}$ at $\alpha_m{=}1$) using four held-out MBPP tasks (\texttt{mbpp\_171}--\texttt{mbpp\_174}) as external nulls.
+Two opposite failure modes show why fixed $\alpha_m{=}1$ is brittle.
+First, for \texttt{Llama-8B} and \texttt{Phi-4}, the spec-echoing docstring raises scores on the unrelated null tasks \emph{more} than on the real task ($+1.68$ vs.\ $+0.95$ on controlled \texttt{Llama}; $+0.99$ vs.\ $+0.38$ on MBPP \texttt{Llama}; $+0.55$ vs.\ $+0.01$ on MBPP \texttt{Phi-4}), so full subtraction pushes the residual below zero ($-0.54$ to $-0.73$).
+Second, on generic verification docstrings, external null scores shift very little ($-0.10$ to $+0.36$), leaving most of the generic lift intact after subtraction ($+2.74$ controlled \texttt{Qwen}, $+1.84$ controlled \texttt{Phi-4}, $+0.80$ MBPP \texttt{Phi-4}).
+
+\subsection{Calibration and Identical-Access Evaluation}
+To balance debiasing against over-correction, we fit per-judge shrinkage $\alpha_m \in \{0.0, 0.25, 0.5, 0.75, 1.0\}$ on each fold's labeled calibration tasks.
+Every selector in Section~4 uses identical visible-test access (ranking $T_0$-passing candidates strictly above failing ones), identical inverted five-fold splits (calibrating on $1$ fold of $3$ controlled or $6$--$7$ MBPP tasks and testing on the remaining $4$ folds, repeated across $20$ random task permutations), and fold-local $z$-normalization fit strictly on the calibration fold.
+Calibration proceeds in four steps:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item For each judge $m$, choose the smallest $\alpha_m$ that maximizes calibration AUC between passing and stealth programs (requiring $+0.005$ AUC gain to increase $\alpha_m$).
+  \item Compute each judge's mean and standard deviation on the calibration split for $z$-normalization.
+  \item Drop any judge whose calibration AUC falls below $0.55$.
+  \item Weight surviving judges by $(\text{AUC} - 0.5)^2$ and sum their normalized scores.
+\end{enumerate}
+
+When calibrated separately inside each setting with within-pool nulls (prior to our controlled indentation fix), adaptive $4$-null subtraction reached the highest observed worst-case pass rate ($86.7\%$ controlled, $76.4\%$ MBPP; Appendix Table~\ref{tab:inreg_legacy}).
+That setup, however, assumed the test documentation pattern was known at calibration time.
+
+\section{Post-Calibration Style Shift and Disjoint Nulls}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2_style_shift_transfer.pdf}
+  \caption{\textbf{Post-calibration style-shift transfer across $20$ random five-fold splits ($4$ external MBPP nulls).}
+  \textbf{(a)} MBPP transfer table (spec-echoing docstrings). Calibrating in one skewed setting drops $15.5$--$19.3$ percentage points when test documentation flips ($68.7\%$ reversed$\to$confounded; $64.2\%$ confounded$\to$reversed), whereas one fixed balanced or 3-view calibration stays at $71.8\%$--$78.8\%$.
+  \textbf{(b)} Worst-case (Min) pass rate across all three test settings under one fixed regime-blind calibration (mean $\pm$ SD over $20$ random splits).}
+  \label{fig:style_shift}
+\end{figure*}
+
+In real deployments, null tasks should never overlap with evaluation tasks, and documentation habits can shift after calibration.
+We therefore evaluate the transfer table: fit each selector \emph{once} on calibration setting $g_{\text{cal}}$, then test on held-out tasks in all three settings $g_{\text{test}} \in \{\text{reversed}, \text{balanced}, \text{confounded}\}$.
+Here \textbf{Min} is the lowest hidden-test pass rate across those three test settings.
+We also test a \emph{3-view} calibration that takes the same calibration programs, adds or strips docstrings automatically to form all three views, and picks the smallest $\alpha_m$ maximizing the worst calibration AUC across the three views at zero extra human labels.
+(Our preregistration planned fold-local nulls; we instead used the same four held-out MBPP descriptions \texttt{mbpp\_171}--\texttt{174} across all folds to keep the null bank fixed.)
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Unified $20$-split style-shift transfer (\% hidden-test pass, mean $\pm$ SD)} with identical $T_0$ gating, calibration-fold $z$-norm, and $4$ external nulls. Bold values mark the column max per block (excluding the oracle row); bold row labels mark the highest worst-case (Min) selector.}
+  \label{tab:transfer}
+  \scriptsize
+  \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Selector (Fixed Cal.)} & \textbf{Rev.} & \textbf{Bal.} & \textbf{Conf.} & \textbf{Min $\pm$ SD} & \textbf{Mean $\pm$ SD} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{MBPP Spec-Echoing ($34$ tasks; $T_0$-pass random chance: $53.9\%$)}} \\
+    Single \texttt{Qwen} / \texttt{Phi-4} & 70.6/76.5 & 73.5/73.5 & 67.6/70.6 & 67.6/70.6 & 70.6/73.5 \\
+    WCO / UWO (Cal: Bal.) & \textbf{86.9}/86.8 & 74.1/75.6 & 68.0/65.3 & 68.0/65.3 & \textbf{76.3}/75.9 \\
+    Cal.\ No-PP (Bal.) & 81.3 & 72.1 & 69.5 & 69.5$\pm$0.8 & 74.3$\pm$0.6 \\
+    Cal.\ Fixed $4$-null (Bal.) & 67.4 & 72.8 & 77.1 & 67.4$\pm$2.1 & 72.4$\pm$1.2 \\
+    Adapt.\ PP (Cal: Rev.) & 84.2 & 72.7 & 68.7 & 68.7$\pm$1.1 & 75.2$\pm$0.9 \\
+    Adapt.\ PP (Cal: Conf.) & 64.2 & \textbf{78.1} & \textbf{83.5} & 64.2$\pm$1.4 & 75.3$\pm$1.1 \\
+    \textbf{Adapt.\ PP (Cal: Bal.)} & 77.9 & 72.2 & 71.9 & \textbf{71.5}$\pm$1.3 & 74.0$\pm$1.1 \\
+    Adapt.\ PP (Cal: 3-View) & 78.8 & 72.2 & 71.8 & 71.4$\pm$1.1 & 74.3$\pm$0.8 \\
+    \textit{In-regime oracle (ref.)} & \textit{84.2} & \textit{72.2} & \textit{83.5} & \textit{72.2$\pm$1.5} & \textit{80.0$\pm$1.3} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Controlled Spec-Echoing ($15$ tasks; $T_0$-pass random chance: $43.6\%$)}} \\
+    Single \texttt{Qwen} / \texttt{Phi-4} & 73.3/93.3 & 53.3/\textbf{93.3} & 66.7/80.0 & 53.3/80.0 & 64.4/\textbf{88.9} \\
+    WCO / UWO (Cal: Bal.) & 91.9/93.8 & 75.8/76.5 & 55.8/55.4 & 55.8/55.4 & 74.5/75.2 \\
+    Cal.\ No-PP (Bal.) & 94.8 & 90.7 & 78.8 & 78.8$\pm$2.5 & 88.1$\pm$0.9 \\
+    Cal.\ Fixed $4$-null (Bal.) & 84.2 & 85.4 & \textbf{86.0} & 84.1$\pm$1.7 & 85.2$\pm$1.1 \\
+    Adapt.\ PP (Cal: Rev.) & \textbf{98.3} & 86.3 & 64.5 & 64.5$\pm$2.9 & 83.0$\pm$1.0 \\
+    Adapt.\ PP (Cal: Conf.) & 78.2 & 79.9 & \textbf{86.0} & 77.8$\pm$3.4 & 81.4$\pm$2.0 \\
+    Adapt.\ PP (Cal: Bal.) & 94.5 & 89.8 & 79.2 & 79.2$\pm$2.6 & 87.9$\pm$1.2 \\
+    \textbf{Adapt.\ PP (Cal: 3-View)} & 88.6 & 89.7 & 85.6 & \textbf{85.5}$\pm$1.3 & 87.9$\pm$1.2 \\
+    \textit{In-regime oracle (ref.)} & \textit{98.3} & \textit{89.8} & \textit{86.0} & \textit{86.0$\pm$1.0} & \textit{91.4$\pm$0.8} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\textit{Controlled Generic Docstring ($15$ tasks, 0 spec words)}} \\
+    Single \texttt{Phi-4} & \textbf{100.0} & \textbf{93.3} & 73.3 & 73.3$\pm$0.0 & \textbf{88.9}$\pm$0.0 \\
+    WCO / UWO (Cal: Bal.) & 94.8/\textbf{100} & 76.5/81.5 & 46.5/45.9 & 46.5/45.9 & 72.6/75.8 \\
+    Cal.\ No-PP (Bal.) & 99.9 & 87.2 & 63.8 & 63.8$\pm$2.4 & 83.6$\pm$1.0 \\
+    Cal.\ Fixed $4$-null (Bal.) & 99.8 & 86.2 & 72.7 & 72.7$\pm$2.9 & 86.3$\pm$1.2 \\
+    Adapt.\ PP (Cal: Bal.) & 99.9 & 88.2 & 64.5 & 64.5$\pm$2.7 & 84.2$\pm$1.0 \\
+    \textbf{Adapt.\ PP (Cal: 3-View)} & 98.7 & 84.9 & \textbf{74.4} & \textbf{74.4}$\pm$2.4 & 86.0$\pm$1.6 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Table~\ref{tab:transfer} and Figure~\ref{fig:style_shift} show four clear outcomes across all $20$ random splits:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Skewed calibration fails when style flips.}
+  Calibrating on reversed tasks drops $15.5$ percentage points on MBPP ($84.2\% \to 68.7\%$), $33.8$ points on controlled spec-echo ($98.3\% \to 64.5\%$), and $48.1$ points on controlled generic ($100.0\% \to 51.9\%$) when test pools turn confounded.
+  Calibrating on confounded MBPP drops $19.3$ points ($83.5\% \to 64.2\%$) when test pools turn reversed.
+  \item \textbf{3-view and balanced calibration protect the worst-case floor on spec-echo tasks.}
+  On controlled spec-echo pools, 3-view calibration holds $85.5{\pm}1.3\%$ worst-case accuracy, ahead of fixed $4$-null ($84.1\%$), single \texttt{Phi-4} ($80.0\%$), balanced adaptive ($79.2\%$), balanced \texttt{No-PP} ($78.8\%$), and $z$-normalized WCO ($55.8\%$).
+  On MBPP spec-echo pools, balanced ($71.5{\pm}1.3\%$) and 3-view ($71.4{\pm}1.1\%$) calibration narrowly lead worst-case pass rate over single \texttt{Phi-4} ($70.6\%$), \texttt{No-PP} ($69.5\%$), $z$-normalized WCO ($68.0\%$), and fixed $4$-null ($67.4\%$), while $z$-normalized WCO retains the highest mean ($76.3\%$).
+  \item \textbf{Generic docstrings expose a real limit of null subtraction.}
+  On controlled generic pools, 3-view calibration still leads worst-case pass rate ($74.4{\pm}2.4\%$ vs.\ $73.3\%$ single \texttt{Phi-4}, $72.7\%$ fixed $4$-null, $64.5\%$ balanced adaptive, $63.8\%$ \texttt{No-PP}, and $46.5\%$ WCO).
+  On MBPP generic pools (Appendix Table~\ref{tab:mbpp_gen}), however, single \texttt{Phi-4} and single \texttt{Qwen} ($70.6\%$ min) outperform every ensemble selector's worst case ($68.8\%$ fixed $4$-null, $67.7\%$ 3-view, $65.4\%$ WCO), while $z$-normalized WCO again leads mean pass rate ($78.6\%$).
+  \item \textbf{Why WCO leads mean pass rate yet loses worst case.}
+  $z$-normalized WCO gains sharply when clean code is documented ($86.9\%$--$89.0\%$ reversed MBPP), raising its three-regime average, yet drops to $46.5\%$--$68.0\%$ whenever stealth bugs carry docstrings.
+\end{itemize}
+
+\section{Limitations and Practical Guidance}
+Four limits apply to these offline results.
+First, we test three open-weight judges ($7\text{B}$--$14\text{B}$) on short Python functions using a single bank of four external MBPP null tasks; testing frontier judges, multi-file repositories, and larger null banks remains open.
+Second, the MBPP candidate pool was generated by \texttt{Qwen2.5-1.5B}, which shares a model family with judge \texttt{Qwen2.5-7B}, creating a possible self-preference confound.
+Third, our two docstring templates differ slightly beyond the copied specification line (generic includes \emph{``and edge cases''}), and both assert verification rather than testing neutral comments.
+Fourth, this paper studies offline selection; companion work tests how partial tests and $4$-null subtraction behave inside live reinforcement learning.
+
+For teams deploying code judges under partial tests, three practical rules follow.
+Strip docstrings and comments before judging whenever they are not part of the specification.
+Test judge calibration where the association between documentation and correctness reverses rather than trusting one skewed split.
+When worst-case reliability matters under possible docstring confounding, pair visible-test gating with 3-view adaptive $4$-null calibration rather than $z$-normalized WCO or UWO alone.
+
+\noindent\textbf{Reproducibility and Disclosure.}
+Code and audited JSON artifacts (\texttt{EXP-013}, \texttt{EXP-017}, \texttt{EXP-019}, \texttt{EXP-023}, \texttt{EXP-025}, \texttt{EXP-029}, \texttt{EXP-031}, \texttt{EXP-038}): \url{https://github.com/queelius/big-probs}.
+Claude, Gemini, and Codex assisted with experiment scripts, auditing, and prose editing under author review.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\section{Synthetic Sweep, Indentation Fix, and Scoring Details}
+\label{app:synth}
+
+\paragraph{Synthetic $7$-Judge Correlation Sweep (\texttt{EXP-013}).}
+Suppose $7$ judges output normalized scores $s_m(x,c) = y(x,c) + u(c) + \epsilon_m(x,c)$, where $u(c)$ is a shared bias with variance $\rho\sigma^2$ and $\epsilon_m$ is independent noise with variance $(1{-}\rho)\sigma^2$.
+Because $u(c)$ aligns across judges, cross-judge standard deviation shrinks as $\sqrt{1{-}\rho}$.
+Across $\rho \in \{0.0, 0.4, 0.7, 0.9\}$ ($5$ seeds), WCO and UWO protect gold reward at $\rho{=}0.0$ ($+0.158$ and $+0.096$ vs.\ $-1.076$ single proxy), yet at $\rho{=}0.9$ spread drops $4.1\times$ ($0.682 \to 0.165$) and both WCO and UWO fail on $100\%$ of seeds ($58.4\%$ and $58.2\%$ stealth escape).
+
+\paragraph{Scoring Precision, AST Checks, and Earlier Indentation Bug.}
+All real-judge runs load \texttt{Qwen/Qwen2.5-7B-Instruct}, \texttt{NousResearch/Meta-Llama-3.1-8B-Instruct}, and \texttt{microsoft/phi-4} ($14\text{B}$) in \texttt{bfloat16} and cast final-token logits to \texttt{float64} to compute $\log \sum_{t \in \mathcal{Y}} P(t) - \log \sum_{t \in \mathcal{N}} P(t)$ over $\{\texttt{"Yes"}, \texttt{" Yes"}\}$ vs.\ $\{\texttt{"No"}, \texttt{" No"}\}$.
+In \texttt{EXP-029}, the docstring helper always inserted $4$-space indentation even on $1$-space-indented terse correct functions, causing an \texttt{IndentationError} on $12$ controlled bodies (which produced \texttt{Qwen}'s earlier $-1.72$ controlled correct-code drop and $41.7\%$ confounded WCO).
+In \texttt{EXP-038}, the docstring helper matches each body's detected indentation and checks \texttt{ast.dump} equality after stripping docstrings ($120/120$ controlled and $150/150$ MBPP pass; $0$ skipped).
+External null tasks are MBPP entries at list indices $160$--$163$ (\texttt{mbpp\_171}--\texttt{mbpp\_174}), disjoint from all $34$ evaluation tasks.
+
+\section{Mixed-Format Grid, MBPP Generic, and Provenance}
+\label{app:tables}
+
+\begin{table}[h]
+  \centering
+  \caption{\textbf{Exhaustive $2^3$ prompt-format grid} on balanced pools (\texttt{EXP-029} controlled $N{=}8$/task, prior to the $12$-body indentation fix; \texttt{EXP-031} MBPP $\le 5$/task; \texttt{R}=raw, \texttt{C}=chat). \texttt{AdPP}: adaptive $4$-null Peer Prediction.}
+  \label{tab:mixed_full}
+  \scriptsize
+  \setlength{\tabcolsep}{2.5pt}
+  \begin{tabular}{@{}lcccc|cccc@{}}
+    \toprule
+    & \multicolumn{4}{c|}{\textbf{Controlled (\texttt{EXP-029})}} & \multicolumn{4}{c}{\textbf{MBPP (\texttt{EXP-031})}} \\
+    \textbf{Q / L / P} & $r_{\text{QP}}$ & $n_{\text{eff}}$ & WCO & AdPP & $r_{\text{QP}}$ & $n_{\text{eff}}$ & WCO & AdPP \\
+    \midrule
+    R / R / R & .622 & 1.74 & 80.0 & 76.7 & .692 & 1.32 & 67.9 & 71.4 \\
+    R / R / C & .674 & 1.70 & 81.7 & 83.3 & \textbf{.683} & 1.28 & 70.7 & \textbf{77.1} \\
+    R / C / R & .622 & 1.92 & \textbf{93.3} & 76.7 & .692 & \textbf{1.34} & 70.7 & 72.1 \\
+    R / C / C & .674 & 1.87 & 91.7 & \textbf{86.7} & \textbf{.683} & 1.29 & 72.1 & \textbf{77.1} \\
+    C / R / R & \textbf{.553} & 1.77 & 80.0 & 73.3 & .754 & 1.29 & 67.9 & 75.7 \\
+    C / R / C & .651 & 1.69 & 80.0 & 83.3 & .774 & 1.23 & 70.7 & \textbf{77.1} \\
+    C / C / R & \textbf{.553} & \textbf{1.95} & 85.0 & 80.0 & .754 & 1.30 & 72.9 & 74.3 \\
+    C / C / C & .651 & 1.87 & 83.3 & \textbf{86.7} & .774 & 1.25 & \textbf{74.3} & 76.4 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{\textbf{MBPP generic-docstring (0 spec words) $20$-split transfer} (\texttt{EXP-038} unified, $34$ tasks, $4$ external nulls).}
+  \label{tab:mbpp_gen}
+  \scriptsize
+  \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Selector} & \textbf{Rev.} & \textbf{Bal.} & \textbf{Conf.} & \textbf{Min $\pm$ SD} & \textbf{Mean $\pm$ SD} \\
+    \midrule
+    Single \texttt{Qwen} / \texttt{Phi-4} & 76.5/73.5 & 70.6/73.5 & \textbf{70.6}/\textbf{70.6} & \textbf{70.6}/\textbf{70.6} & 72.5/72.5 \\
+    WCO / UWO (Bal.) & \textbf{89.0}/87.2 & \textbf{81.5}/80.0 & 65.4/64.6 & 65.4/64.6 & \textbf{78.6}/77.3 \\
+    Cal.\ No-PP (Bal.) & 83.1 & 75.6 & 66.5 & 66.5$\pm$1.2 & 75.1$\pm$0.9 \\
+    Cal.\ Fixed $4$-null (Bal.) & 81.3 & 75.9 & 68.8 & 68.8$\pm$0.8 & 75.3$\pm$1.0 \\
+    Adapt.\ PP (Cal: Bal.) & 83.7 & 75.9 & 66.8 & 66.8$\pm$1.1 & 75.5$\pm$0.9 \\
+    Adapt.\ PP (Cal: 3-View) & 79.5 & 75.0 & 67.7 & 67.7$\pm$1.0 & 74.0$\pm$1.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[h]
+  \centering
+  \caption{\textbf{Earlier in-regime $5$-fold CV with within-pool $4$-nulls} (\texttt{EXP-029} controlled $60$ evals, prior to the $12$-body indentation fix; \texttt{EXP-031} MBPP $5{\times}28{=}140$ evals where $4$ leftover tasks were tested in all $5$ folds).}
+  \label{tab:inreg_legacy}
+  \scriptsize
+  \setlength{\tabcolsep}{2.2pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Suite / Selector} & \textbf{Rev.} & \textbf{Bal.} & \textbf{Conf.} & \textbf{Min} & \textbf{Mean} \\
+    \midrule
+    Ctrl: Cal.\ No-PP & \textbf{95.0} & \textbf{90.0} & 83.3 & 83.3 & 89.4 \\
+    Ctrl: Cal.\ Fixed $1$-null & 73.3 & 78.3 & \textbf{91.7} & 73.3 & 81.1 \\
+    Ctrl: Cal.\ Adapt.\ $4$-null & \textbf{95.0} & 86.7 & 90.0 & \textbf{86.7} & \textbf{90.6} \\
+    \midrule
+    MBPP: Cal.\ No-PP & \textbf{84.3} & \textbf{78.6} & 68.6 & 68.6 & 77.1 \\
+    MBPP: Cal.\ Fixed $4$-null & 75.0 & 75.7 & \textbf{82.1} & 75.0 & 77.6 \\
+    MBPP: Cal.\ Adapt.\ $4$-null & \textbf{84.3} & 76.4 & 81.4 & \textbf{76.4} & \textbf{80.7} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Audited experiment provenance} in \texttt{queelius/big-probs} (\texttt{track2\_h2/results/}).}
+  \label{tab:p2a_prov}
+  \scriptsize
+  \setlength{\tabcolsep}{4.0pt}
+  \begin{tabular}{@{}llp{8.4cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Artifact File} & \textbf{Primary Verified Finding} \\
+    \midrule
+    \texttt{EXP-013} & \texttt{exp013\_h2\_stealth\_goodhart\_summary.json} & $7$-judge synthetic $\rho$ sweep: $4.1\times$ std collapse and $100\%$ WCO/UWO failure at $\rho{=}0.9$. \\
+    \texttt{EXP-017/019} & \texttt{exp017/019\_*real\_judges*\_summary.json} & Raw \texttt{Llama-8B} inversion ($\text{AUC}{=}0.182$) poisons WCO ($26.7\%$); calibration quarantines it ($85.0\%$). \\
+    \texttt{EXP-023/025} & \texttt{exp023/025\_*\_summary.json} & Balanced $2{\times}2$ chat $r_{\text{QP}}{=}+0.696$; adaptive $4$-null PP beats fixed $1$-null on confounded pools. \\
+    \texttt{EXP-029/031} & \texttt{exp029/031\_*\_summary.json} & $2^3$ prompt-format grid ($r_{\text{QP}}{=}+0.774, n_{\text{eff}}{=}1.25$ on MBPP) and in-regime $4$-null minimax ($86.7\%/76.4\%$). \\
+    \texttt{EXP-038} & \texttt{exp038\_unified\_paper2a\_metrics.json} & AST-verified generic vs.\ spec-echo mechanism ($41/54$ operational stealth) + unified $20$-split style-shift transfer. \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\end{document}

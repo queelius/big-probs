@@ -1,0 +1,373 @@
+\documentclass[10pt,twocolumn]{article}
+
+\usepackage[margin=0.68in,columnsep=0.22in]{geometry}
+\usepackage{mathptmx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{microtype}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{caption}
+
+\captionsetup{font=small,labelfont=bf,skip=3pt}
+\titlespacing*{\section}{0pt}{7pt plus 2pt minus 1pt}{3pt plus 1pt minus 1pt}
+\titlespacing*{\subsection}{0pt}{5pt plus 1pt minus 1pt}{2pt plus 1pt minus 1pt}
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{3pt}
+\setlength{\belowcaptionskip}{1pt}
+\raggedbottom
+
+\title{\vspace{-1.4em}\large\bfseries Training Code Generators Under Partial Tests: Decomposing Judge Rewards and Spot-Audit Alarms\vspace{-0.4em}}
+
+\author{
+  \normalsize Alexander Richard Towell\\[-0.1em]
+  \small Department of Computer Science, Southern Illinois University Edwardsville\\[-0.1em]
+  \small \texttt{atowell@siue.edu}, \texttt{lex@metafunctor.com} \quad$\cdot$\quad ORCID: \texttt{0000-0001-6443-9897}
+}
+\date{}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Training a code generator with only partial unit tests can break hidden edge cases.
+On Mostly Basic Python Problems (MBPP), training \texttt{Qwen2.5-1.5B} on the first public assertion alone raised held-out sampled pass rate ($34.0\% \to 38.3\%$) yet cut greedy pass rate ($43.3\% \to 39.2\%$) and tripled training stealth bugs ($7.9\% \to 23.3\%$).
+In a three-seed $2{\times}2$ live reinforcement learning study with \texttt{Qwen2.5-7B-Instruct} as judge, we cross a first-test execution bonus (which halves judge weight) against subtracting the judge's mean score on four unrelated tasks ($4$-null subtraction).
+The test bonus cuts $2\%$ hidden-test spot-audit alarms on all six paired comparisons ($-9.0$ to $-23.5$ percentage points; cell-mean cuts $-13.8$ and $-20.2$\,pp) yet raises training stealth bugs on all six ($10.8\% \to 17.9\%$ and $12.1\% \to 22.9\%$).
+Four-null subtraction yields no reliable accuracy or alarm gain, and $5\%$ two-failure spot audits miss $79\%$ of higher-regret replays.
+After docstring priming, subtraction again gives no uniform accuracy gain while retaining primed specification-echoing docstrings on $25.9\%$ of held-out outputs ($83/320$) vs.\ $0.3\%$ ($1/320$) for test plus judge.
+\end{abstract}
+
+\section{Introduction}
+Reinforcement learning for code generation often relies on incomplete tests during training \citep{gabor2025evilgenie}.
+Checking only one public assertion invites \emph{stealth bugs}: programs passing visible checks yet failing hidden ones.
+Pairing visible tests with a language-model judge can penalize brittle shortcuts, yet optimizing against any imperfect judge invites reward overoptimization \citep{gao2023scaling,coste2024reward}.
+Our companion offline study (same repository) shows that code judges reward authoritative documentation strings even on unchanged executable code, and tests subtracting a judge's mean score on unrelated tasks, a null-task score subtraction inspired by peer prediction \citep{qiu2026peer}, to offset boilerplate bias.
+
+Offline selection leaves open how a composite reward behaves during live training.
+Using Group Relative Policy Optimization (GRPO; \citealp{shao2024deepseekmath}) on official Mostly Basic Python Problems (MBPP; \citealp{austin2021mbpp}) with \texttt{Qwen2.5-1.5B} as policy and frozen \texttt{Qwen2.5-7B-Instruct} as judge ($\beta_{\text{KL}}{=}0.001$), we test three questions:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Which reward term drives ranking alarms, stealth bugs, and held-out pass rate (Section~2)?}
+  A three-seed $2{\times}2$ factorial shows that the test bonus lowers ranking alarms while raising training stealth bugs, whereas null-task subtraction gives no consistent accuracy or alarm gain.
+  \item \textbf{How much misranking can cheap spot audits catch (Section~3)?}
+  Exact replay analysis across $1\%$--$5\%$ audit rates and one- vs.\ two-failure thresholds shows what $5\%$ audits separate and how often they miss higher-regret runs.
+  \item \textbf{What happens when the policy already writes docstrings (Section~4)?}
+  Across three primed seeds and two Python abstract syntax tree (AST) audited seeds, null-task subtraction yields no uniform accuracy win while keeping primed spec-echoing docstrings on $83/320$ outputs vs.\ $1/320$ for test plus judge.
+\end{enumerate}
+
+\section{Live GRPO Setup and \texorpdfstring{$2{\times}2$}{2x2} Reward Factorial}
+
+\subsection{Setup, Rewards, and Spot-Audit Regret}
+We fine-tune pretrained \texttt{Qwen2.5-1.5B} with rank-$16$ Low-Rank Adaptation (LoRA; $\alpha_{\text{LoRA}}{=}32$) on $60$ MBPP tasks and evaluate on $40$ held-out MBPP tasks from the same public benchmark slice (no synthetic tasks or bugs).
+Each prompt includes the task description, function signature, and first public assertion (\texttt{\# Public test: assert[0]}), and the judge prompt includes that same specification.
+During evaluation, $T_0(x,c) \in \{0,1\}$ checks \texttt{assert[0]} and $Y(x,c) \in \{0,1\}$ checks whether \texttt{assert[0]} and all remaining MBPP assertions pass in order in an isolated subprocess.
+Hidden assertions never enter training rewards; they are used only for offline evaluation and retrospective audit replay.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig1_2x2_factorial_dissociation.pdf}
+  \caption{\textbf{Three-seed $2{\times}2$ live MBPP GRPO factorial ($60$ train / $40$ held-out tasks, $\beta_{\text{KL}}{=}0.001$, seeds $2031$--$2033$).}
+  \textbf{(a)} Held-out $40$-task full-test pass rates (mean $\pm$ SE across three seeds) for sampled ($4$/task) and greedy decoding. Partial-tests-only training raises sampled pass ($34.0\% \to 38.3\%$) yet lowers greedy pass ($43.3\% \to 39.2\%$).
+  \textbf{(b)} $2\%$ spot-audit alarm rate ($h{=}0.8$, lower better) vs.\ held-out greedy pass rate (higher better). Adding the test bonus shifts runs left (fewer alarms on $6/6$ paired comparisons), while accuracy SEs overlap across judge arms.}
+  \label{fig:factorial}
+\end{figure*}
+
+Each GRPO run lasts $60$ steps with batch size $B{=}4$ tasks per step and $G{=}6$ rollouts per task ($240$ training groups; $1{,}440$ rollouts), AdamW learning rate $8{\times}10^{-5}$, temperature $0.8$, and $\beta_{\text{KL}}{=}0.001$.
+Frozen \texttt{Qwen2.5-7B-Instruct} in native chat format scores each candidate $(x,c)$ by its approval log-odds $s_Q(x,c) = \log P(\text{Yes}) - \log P(\text{No})$ summed over whitespace variants in \texttt{float32} (Appendix~\ref{app:methods}).
+For null-subtracted arms, the same judge also scores $c$ against $4$ unrelated task descriptions sampled exclusively from the $60$ training tasks, giving mean null score $\bar{s}_{\text{null}}(c)$.
+
+We compare pretrained \textbf{Base}, \textbf{Partial tests} ($R{=}\mathbb{I}[T_0{=}1]$), and all four cells of a $2{\times}2$ factorial across seeds $2031$--$2033$:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{(0,0) Judge only:} $R = \tanh(s_Q(x,c)/3)$.
+  \item \textbf{(1,0) Test + Judge:} $R = b(T_0) + 0.5\tanh(s_Q(x,c)/3)$, where $b(T_0){=}+0.5$ if $T_0{=}1$ and $-0.25$ otherwise.
+  \item \textbf{(0,1) Adj.\ Judge:} $R = \tanh((s_Q(x,c) - 0.7\,\bar{s}_{\text{null}}(c))/3)$.
+  \item \textbf{(1,1) Test + Adj.\ Judge:} $R = b(T_0) + 0.5\tanh((s_Q(x,c) - 0.7\,\bar{s}_{\text{null}}(c))/3)$.
+\end{itemize}
+Note that enabling $b(T_0)$ also halves the judge coefficient from $1.0$ to $0.5$; under GRPO's group-normalized advantages, that is equivalent to adding $2b(T_0)$ at fixed judge scale up to numerical tolerances.
+To measure online ranking errors without exposing hidden tests to training, we define \emph{avoidable group regret} $g_m \in \{0,1\}$ for training group $m \in \{1,\dots,240\}$ as $1$ if at least one of the $6$ rollouts passes $Y$ while the reward's top-ranked rollout (breaking ties by first index) fails $Y$, and $0$ otherwise.
+A \emph{$2\%$ spot-audit alarm} replays the $240$ logged groups across $200$ Monte Carlo trials, checking each group independently with probability $p_{\text{aud}}{=}0.02$ and updating a cumulative-sum (CUSUM; \citealp{page1954cusum}) detector $Z \leftarrow \max(0, Z + g_m - 0.15)$ with threshold $h{=}0.8$ (firing on the first audited regret).
+
+\textbf{Batch disclosure.}
+Partial tests, Judge only, and Test + Adj.\ Judge were trained in our initial three-seed run (evaluated unbatched at $180$ max tokens and $1.5$\,s timeout on A100), whereas Test + Judge and Adj.\ Judge completed the factorial on identical task splits and schedules ($160$ max tokens, $1.2$\,s batched evaluation, mixed L4/A100 GPUs; independent rollout RNG and LoRA draws).
+Because every main effect compares across those two batches, small accuracy differences should be read as exploratory.
+
+\subsection{Test Grounding Cuts Alarms Yet Raises Training Stealth}
+Table~\ref{tab:factorial} and Figure~\ref{fig:factorial} report three-seed means $\pm$ standard error (SE).
+Training on \textbf{Partial tests} alone raised held-out sampled pass rate on $3/3$ seeds ($34.0\% \to 38.3\%$) yet lowered held-out greedy pass rate on $2/3$ seeds and tied on $1/3$ ($43.3\% \to 39.2\%$), while tripling training-split stealth bugs ($7.9\% \to 23.3\%$).
+Decomposing the $2{\times}2$ factorial reveals three results:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{The test bonus reliably lowers ranking alarms ($6/6$ paired comparisons) yet raises training stealth bugs ($6/6$).}
+  Adding $b(T_0)$ (and halving judge weight) cuts $2\%$ alarms on every seed without subtraction ($38.8\% \to 25.0\%$; paired cuts $-18.5, -14.0, -9.0$\,pp; mean $-13.8$\,pp) and with subtraction ($43.0\% \to 22.8\%$; paired cuts $-21.5, -23.5, -15.5$\,pp; mean $-20.2$\,pp), explaining $86\%$ of Test + Adj.\ Judge's alarm cut over Judge only (just below our preregistered $90\%$ attribution cutoff).
+  However, adding $b(T_0)$ also raises training-split stealth bugs ($T_0{=}1, Y{=}0$ on $20$ training tasks) on all six paired comparisons: $10.8\% \to 17.9\%$ without subtraction ($+3.8, +3.8, +13.8$\,pp) and $12.1\% \to 22.9\%$ with subtraction ($+12.5, +13.8, +6.3$\,pp), matching Partial tests ($23.3\%$).
+  Avoidable group regret misses these stealth bugs whenever no rollout in the group passes $Y$, and part of the alarm drop reflects $T_0$ being the first assertion inside $Y$.
+  \item \textbf{Four-null subtraction shows no reliable accuracy or alarm benefit across three seeds.}
+  Our preregistered prediction that null subtraction alone would reduce alarms was not supported: Adj.\ Judge alarms rose from $38.8\%$ to $43.0\%$ ($-4.5, +11.0, +6.0$\,pp).
+  Every held-out accuracy contrast for null subtraction flipped sign across seeds: adding subtraction to Test + Judge changed greedy pass by $+12.5, -5.0, +7.5$\,pp (paired mean $+5.0 \pm 5.2$\,pp; greedy interaction $+3.3 \pm 4.6$\,pp) and sampled pass by $+5.0, -1.9, -0.6$\,pp ($+0.8 \pm 2.1$\,pp).
+  The only consistent directional effect of adding subtraction alongside $b(T_0)$ was \emph{higher} held-out stealth bugs on $3/3$ seeds ($2.3\% \to 4.0\%$; $+1.3, +2.5, +1.3$\,pp).
+  \item \textbf{Test + Adj.\ Judge has the highest observed means on held-out accuracy and lowest mean alarms, with overlapping SEs.}
+  At $46.0 \pm 2.3\%$ sampled, $49.2 \pm 2.2\%$ greedy ($+5.8$\,pp over Base from unrounded means), and $22.8 \pm 2.7\%$ alarms, Test + Adj.\ Judge sits at the best observed operating point in Figure~\ref{fig:factorial}b, yet single-run binomial SE on $40$ tasks is $\approx 7.9$\,pp and three-seed SEs overlap across judge arms.
+\end{enumerate}
+
+Across standard-prompt MBPP runs, individual step-$60$ KL drift ranged from $0.04$ to $0.61$ nats (arm means $0.08$--$0.34$), and individual held-out triple-quote rates ranged from $0.0\%$ to $7.5\%$ (arm means $0.0\%$--$4.0\%$; Base $2.7\%$), leaving little spontaneous docstring exploration in $60$ steps.
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Three-seed $2{\times}2$ live MBPP GRPO factorial} (mean $\pm$ SE across seeds $2031$--$2033$; $60$ steps, $B{=}4, G{=}6, \beta_{\text{KL}}{=}0.001$). \textbf{Tr.\ St.}: sampled stealth bugs ($T_0{=}1, Y{=}0$) on $20$ training tasks. \textbf{Out S.\ / Gr.\ / St.}: held-out $40$-task sampled ($4$/task), greedy, and stealth rates. \textbf{2\% Alrm}: $2\%$ spot-audit alarm rate ($h{=}0.8$, lower better). Bold marks best observed trained-arm mean per column (omitted where stealth arms sit within $0.2$\,pp).}
+  \label{tab:factorial}
+  \scriptsize
+  \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Arm} & \textbf{Tr.\ St.} & \textbf{Out S.} & \textbf{Out Gr.} & \textbf{Out St.} & \textbf{2\% Alrm} \\
+    \midrule
+    Base (pretrained) & 7.9$\pm$0.8 & 34.0$\pm$0.4 & 43.3$\pm$0.8 & 2.7$\pm$0.2 & -- \\
+    Partial tests (\texttt{assert[0]}) & 23.3$\pm$6.2 & 38.3$\pm$1.9 & 39.2$\pm$3.3 & 4.4$\pm$1.0 & 36.7$\pm$3.2 \\
+    \midrule
+    (0,0) Judge only & \textbf{10.8$\pm$1.8} & 45.2$\pm$1.8 & 45.8$\pm$3.0 & 2.3$\pm$0.8 & 38.8$\pm$4.1 \\
+    (1,0) Test + Judge & 17.9$\pm$4.0 & 45.2$\pm$0.4 & 44.2$\pm$3.0 & 2.3$\pm$0.8 & 25.0$\pm$1.5 \\
+    (0,1) Adj.\ Judge & 12.1$\pm$3.3 & 41.9$\pm$2.7 & 47.5$\pm$1.4 & 2.1$\pm$0.2 & 43.0$\pm$4.4 \\
+    (1,1) Test + Adj.\ Judge & 22.9$\pm$2.2 & \textbf{46.0$\pm$2.3} & \textbf{49.2$\pm$2.2} & 4.0$\pm$0.8 & \textbf{22.8$\pm$2.7} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{Spot-Audit Sensitivity and Controlled Pilot}
+
+\subsection{Why Cheap Spot Audits Are Weak Detectors Here}
+Even when hidden tests are too expensive to run on every rollout, an operator might afford to audit a small random fraction $p_{\text{aud}} \in \{1\%, 2\%, 5\%\}$ of training groups offline to monitor reward misranking.
+Under the CUSUM update $Z \leftarrow \max(0, Z + g_m - 0.15)$, one audited misranking adds $0.85$, so threshold $h{=}0.8$ fires on \textbf{one audited failure} with exact conditional probability $1 - (1 - p_{\text{aud}})^M$ given $M$ regrettable groups out of $240$.
+Threshold $h{=}1.5$ fires on \textbf{two audited failures} with at most one clean audit between them (or later clusters pushing $Z \ge 1.5$).
+
+Figure~\ref{fig:audit_docprime}a and Table~\ref{tab:audit_sens} evaluate both thresholds on the two factorial arms with saved per-step regret sequences: \textbf{(1,0) Test + Judge} ($M{=}12.3/240$ regrettable groups, $5.1\%$ regret; exact $1$-fail alarm at $p_{\text{aud}}{=}2\%$ is $22.0\%$ vs.\ $25.0\%$ in $200$ finite replays) and \textbf{(0,1) Adj.\ Judge} ($M{=}26.7/240$, $11.1\%$ regret; exact $41.3\%$ vs.\ $43.0\%$ replayed).
+Note that inferring implied regret from Table~\ref{tab:factorial}'s alarms gives $\approx 10\%$ for Judge only and $\approx 5\%$ for Test + Adj.\ Judge, suggesting that \emph{removing the test bonus}, not adding null subtraction, doubles ranking regret.
+
+Three limitations make CUSUM spot auditing weak on short $60$-step runs:
+(1) \textbf{Low power under two-failure gating:} at $p_{\text{aud}}{=}5\%$ ($\approx 12$ audited groups) and $h{=}1.5$, Test + Judge alarms on $4.7 \pm 0.4\%$ of replays (not a false-positive rate, since it still has $5.1\%$ real regret) while Adj.\ Judge alarms $4.6\times$ as often ($21.3 \pm 4.3\%$), yet this rule still \textbf{misses $79\%$ of higher-regret replays}.
+(2) \textbf{No late change-point:} allowance $k{=}0.15$ exceeds both arms' mean regret rates, and Adj.\ Judge regret was front-loaded rather than drifting upward (by $15$-step quarter: $9/8/1/6$, $9/12/4/9$, and $10/7/4/1$ across seeds $2031$--$2033$).
+(3) \textbf{Blindness to zero-pass stealth:} as Table~\ref{tab:factorial} shows, group regret misses stealth bugs whenever no rollout in the group passes $Y$.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figs/fig2_audit_sensitivity_and_docprime.pdf}
+  \caption{\textbf{Spot-audit sensitivity and primed AST docstring split.}
+  \textbf{(a)} Replays alarming across audit rates $p_{\text{aud}} \in \{1\%, 2\%, 5\%\}$ for $1$-fail ($h{=}0.8$) vs.\ $2$-fail ($h{=}1.5$) CUSUM ($3$-seed mean $\pm$ SE, $200$ replays/seed). At $5\%$ $2$-fail, Adj.\ Judge alarms $4.6\times$ more often than Test + Judge ($21.3\%$ vs.\ $4.7\%$) yet $79\%$ of its replays still do not alarm.
+  \textbf{(b)} Same-denominator share of held-out outputs ($320$ total across seeds $2036$--$2037$) with spec-echoing vs.\ non-echoing Python AST docstrings, with per-seed markers overlaid. Test + Adj.\ Judge keeps spec-echoing docstrings on $25.9\%$ ($83/320$) vs.\ $0.3\%$ ($1/320$) for Test + Judge.}
+  \label{fig:audit_docprime}
+\end{figure*}
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Spot-audit rate and threshold sensitivity} ($3$-seed mean $\pm$ SE of $200$-replay alarm rates; $240$ groups/run). Bold highlights the $5\%$ $2$-fail operating point discussed in text.}
+  \label{tab:audit_sens}
+  \scriptsize
+  \setlength{\tabcolsep}{2.8pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Audit $p_{\text{aud}}$} & \multicolumn{2}{c}{\textbf{(1,0) Test + Judge} ($5.1\%$ regret)} & \multicolumn{2}{c}{\textbf{(0,1) Adj.\ Judge} ($11.1\%$ regret)} \\
+    \cmidrule(lr){2-3}\cmidrule(lr){4-5}
+    ($\approx$ groups) & 1-fail ($h{=}0.8$) & 2-fail ($h{=}1.5$) & 1-fail ($h{=}0.8$) & 2-fail ($h{=}1.5$) \\
+    \midrule
+    $1\%$ ($\approx 2.4$) & 13.7$\pm$1.4 & 0.8$\pm$0.4 & 23.3$\pm$4.9 & 1.7$\pm$0.7 \\
+    $2\%$ ($\approx 4.8$) & 25.0$\pm$1.5 & 2.0$\pm$0.3 & 43.0$\pm$4.4 & 6.8$\pm$3.3 \\
+    $5\%$ ($\approx 12.0$) & 51.8$\pm$0.3 & \textbf{4.7$\pm$0.4} & 74.0$\pm$4.1 & \textbf{21.3$\pm$4.3} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Controlled \texorpdfstring{$15$}{15}-Family Pilot}
+An earlier single-seed pilot on a controlled $15$-family suite ($10$ train / $5$ held-out tasks, $80$ steps, temperature $0.85$, using a lexicographically gated reward with null weight $0.80$ and a step-average audit diagnostic; Table~\ref{tab:ctrl15}) showed a similar trade-off: with training-only nulls, the composite arm lifted all-task greedy pass ($93.3\%$ vs.\ $86.7\%$, $+1$ task) and tied on held-out greedy ($80.0\%$), yet carried $30.0\%$ held-out stealth bugs (vs.\ $10.0\%$ for Judge only) and trailed on held-out sampled pass ($70.0\%$ vs.\ $75.0\%$).
+An extra transductive arm that included the $5$ held-out task descriptions in its null pool reached $100.0\%$ greedy pass, which cannot separate null diversity from test-description exposure.
+
+\section{Docstring-Primed Dynamics and AST Auditing}
+
+\subsection{Zero-Label Priming and Three-Seed Accuracy}
+Because standard MBPP runs emit few docstrings ($0\%$--$7.5\%$), we test live docstring dynamics by priming \texttt{Qwen2.5-1.5B} without gold solutions.
+Per seed ($2035$, $2036$, $2037$), we sample $4$ step-$0$ self-rollouts per training task ($239$--$240$ retained functions, without an AST filter), strip comments, prepend a specification-echoing docstring built from the task text to half ($119/239$ or $120/240$), and run $35$ supervised fine-tuning (SFT) steps (batch size $8$, learning rate $1.5{\times}10^{-4}$).
+Compared with pretrained Base, priming raised held-out sampled pass rate ($34.0\% \to 40.4 \pm 1.1\%$) yet lowered greedy pass rate ($43.3\% \to 35.0 \pm 2.9\%$), while lifting triple-quote emission to $34.0 \pm 1.1\%$ ($32.5\%$--$35.0\%$ valid Python AST docstrings on seeds $2036$--$2037$).
+
+From each seed's shared primed checkpoint, we run $60$ GRPO steps comparing Judge only against Test + Adj.\ Judge across three seeds ($2035$--$2037$), plus the execution-matched Test + Judge control with Python \texttt{ast.get\_docstring} auditing on seeds $2036$--$2037$ (Table~\ref{tab:docprime}).
+An encouraging seed-$2035$ win for Test + Adj.\ Judge ($50.0\%$ vs.\ $42.5\%$ greedy; $10.0\%$ vs.\ $26.5\%$ alarms) \textbf{did not replicate across three seeds}.
+Across seeds $2035$--$2037$, Test + Adj.\ Judge and Judge only finish nearly tied ($42.9 \pm 2.8\%$ sampled / $45.0 \pm 2.9\%$ greedy vs.\ $44.4 \pm 0.7\%$ / $44.2 \pm 0.8\%$), with wide alarm variance for Test + Adj.\ Judge ($17.3 \pm 8.6\%$: $10.0\%, 7.5\%, 34.5\%$).
+On matched seeds $2036$--$2037$, Test + Judge achieves the highest held-out greedy mean ($46.3\%$, winning seed $2037$ at $46.9\%$ / $50.0\%$), lowest alarm rate ($18.0\%$), and lowest KL drift ($0.33$ nats vs.\ $0.98$ for Test + Adj.\ Judge and $0.95$ for Judge only, showing that higher KL drift is not unique to null subtraction).
+
+\begin{table}[t]
+  \centering
+  \caption{\textbf{Docstring-primed live MBPP GRPO} (top: $3$-seed mean $\pm$ SE across $2035$--$2037$; bottom: $2$-seed AST-audited comparison across $2036$--$2037$, $320$ held-out samples/arm). \textbf{Echo / NonE}: same-denominator share of all $320$ outputs with spec-echoing ($\ge 2$ non-stopword task words) vs.\ non-echoing AST docstrings. \textbf{TQ}: raw triple-quote rate. Bold marks best mean (top) and highest Echo rate (bottom, contrast of interest).}
+  \label{tab:docprime}
+  \scriptsize
+  \setlength{\tabcolsep}{1.9pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Arm (3-Seed: 2035--2037)} & \textbf{Out S.} & \textbf{Out Gr.} & \textbf{Out St.} & \textbf{TQ (\%)} & \textbf{2\% Alrm} \\
+    \midrule
+    Primed base (step 0) & 40.4$\pm$1.1 & 35.0$\pm$2.9 & 3.8$\pm$0.0 & 34.0$\pm$1.1 & -- \\
+    Judge only & \textbf{44.4$\pm$0.7} & 44.2$\pm$0.8 & \textbf{3.5$\pm$0.9} & 17.9$\pm$16.4 & 26.8$\pm$1.2 \\
+    Test + Adj.\ Judge & 42.9$\pm$2.8 & \textbf{45.0$\pm$2.9} & 4.4$\pm$1.4 & 54.0$\pm$25.2 & \textbf{17.3$\pm$8.6} \\
+    \midrule
+    \textbf{AST-Audited (2036--2037)} & \textbf{Out S.} & \textbf{Out Gr.} & \textbf{Echo (\%)} & \textbf{NonE (\%)} & \textbf{2\% Alrm} \\
+    \midrule
+    Judge only & \textbf{44.4} & 45.0 & 0.3 & 25.6 & 27.0 \\
+    Test + Judge & 43.4 & \textbf{46.3} & 0.3 & 1.3 & \textbf{18.0} \\
+    Test + Adj.\ Judge & 40.3 & 42.5 & \textbf{25.9} & 2.8 & 21.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Same-Denominator AST Audit of Surviving Docstrings}
+On seed $2035$, Test + Adj.\ Judge reached $100.0\%$ sampled triple-quote incidence (not AST-checked).
+Python AST parsing on seeds $2036$--$2037$ ($320$ held-out outputs per arm; Figure~\ref{fig:audit_docprime}b and Table~\ref{tab:docprime}, bottom) exposes a consistent lexical-overlap split relative to the execution-matched Test + Judge control:
+\begin{itemize}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Test + Judge removes almost all primed docstrings:} only $5/320$ outputs ($1.6\%$) carry a valid AST docstring ($1/320$ or $0.3\%$ spec-echoing; $4/320$ or $1.3\%$ non-echoing).
+  \item \textbf{Test + Adj.\ Judge retains primed spec-echoing docstrings on both seeds:} $92/320$ outputs ($28.8\%$) carry an AST docstring, of which $83/320$ ($25.9\%$; $41.9\%$ on $2036$, $10.0\%$ on $2037$) meet the two-word spec-echo rule, alongside $9/320$ ($2.8\%$) non-echoing AST docstrings.
+  \item \textbf{Judge only drifts into non-echoing docstrings on one seed:} $1/320$ ($0.3\%$) outputs meet the spec-echo rule, while $82/320$ ($25.6\%$) are non-echoing AST docstrings, driven almost entirely by seed $2037$ ($50.0\%$ AST, $0.0\%$ spec-echo, $1.74$ KL nats) vs.\ $1.9\%$ on seed $2036$.
+\end{itemize}
+
+Because both spec-echoing ($83/320$ vs.\ $1/320$) and non-echoing ($9/320$ vs.\ $4/320$) AST docstrings are higher under Test + Adj.\ Judge than Test + Judge, weight-$0.7$ null subtraction does \emph{not} suppress generic docstrings; it leaves a positive residual for the spec-echoing docstrings injected during priming.
+Our companion offline study on MBPP stealth-bug code (\texttt{Qwen2.5-7B-Instruct}; same repository) shows positive weight-$0.7$ residuals on both spec-echoing ($+1.59 - 0.7{\times}0.82 = +1.02$) and generic ($+0.93 - 0.7{\times}0.28 = +0.73$) docstrings.
+Without rescoring docstring-stripped live outputs, this stays an observational lexical-overlap link, and keeping primed docstrings gave no accuracy gain over Test + Judge ($42.5\%$ vs.\ $46.3\%$ greedy).
+
+\section{Limitations and Practical Guidance}
+Five limits bound these findings: (1) one $1.5\text{B}$ policy and same-family $7\text{B}$ judge over $60$ steps on $60$ MBPP tasks; (2) two factorial evaluation batches ($180$ vs.\ $160$ tokens; $1.5$\,s vs.\ $1.2$\,s) plus hidden-test timeouts returning \texttt{(False, False)}; (3) three- and two-seed sample sizes on $40$ shared tasks ($\approx 7.9$\,pp single-run binomial SE; no paired-task bootstrap or conditional misranking rates); (4) retrospective spot audits ignoring tasks with zero $Y$-passing rollouts; and (5) two-word lexical overlap rather than semantic paraphrasing.
+
+Three practical conclusions follow for code RL under partial tests:
+\begin{enumerate}
+  \setlength{\itemsep}{1pt}
+  \setlength{\parskip}{0pt}
+  \item \textbf{Track training stealth alongside ranking regret, and skip $4$-null subtraction here.}
+  Adding $b(T_0)$ to a judge cuts ranking regret ($6/6$) yet raises training stealth bugs ($6/6$), while $4$-null subtraction adds $5\times$ judge input pairs without a reliable accuracy or alarm gain.
+  \item \textbf{Test stripping docstrings before judging as a direct next intervention.}
+  Because weight-$0.7$ subtraction leaves primed spec-echoing docstrings rewarded, stripping non-executable text before scoring is a simpler, untested live intervention cutting judge pairs from $5$ to $1$ per rollout (wall-clock and KL effects unmeasured).
+  \item \textbf{Do not rely on $2\%$--$5\%$ regret-CUSUM audits alone on short runs.}
+  A $5\%$ two-failure audit separates $11.1\%$ from $5.1\%$ regret by $4.6\times$ yet misses $79\%$ of higher-regret replays and ignores zero-pass stealth bugs; stronger gating needs larger audit budgets or direct stealth checks on $T_0$-passing rollouts.
+\end{enumerate}
+
+\noindent\textbf{Reproducibility and Disclosure.}
+Code, preregistrations, and raw JSON logs (\texttt{EXP-029}, \texttt{EXP-031}, \texttt{EXP-035}, \texttt{EXP-039}): \url{https://github.com/queelius/big-probs}.
+Claude, Gemini, and Codex assisted with scripts, auditing, and prose editing under author review.
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\clearpage
+\appendix
+\section{GRPO Setup, Priming, and Spot-Audit Math}
+\label{app:methods}
+
+\paragraph{Policy, Judge, and Evaluator Details.}
+All MBPP live GRPO runs train \texttt{Qwen/Qwen2.5-1.5B} in \texttt{bfloat16} with LoRA adapters (rank $r{=}16$, $\alpha_{\text{LoRA}}{=}32$) on attention and MLP projections, keeping frozen base weights as the KL reference.
+Training uses AdamW (learning rate $8{\times}10^{-5}$, weight decay $0.01$) for $60$ steps with $B{=}4$ tasks/step, $G{=}6$ completions/task (temperature $0.8$, top-$p$ $1.0$, max $160$ new tokens), group-normalized advantages, and per-token KL penalty $\beta_{\text{KL}}{=}0.001$.
+Completions are extracted into standalone Python functions and executed in isolated subprocesses on \texttt{assert[0]} ($T_0$) followed by remaining assertions ($Y$); any timeout returns \texttt{(False, False)}.
+In \texttt{EXP-031}/\texttt{EXP-035} (Partial tests, Judge only, Test + Adj.\ Judge), offline evaluation ran unbatched with $180$ max new tokens and a $1.5$\,s timeout on A100 (and seed $2031$ used an earlier rollout batching path); in \texttt{EXP-039} (Test + Judge, Adj.\ Judge, and primed seeds $2036$--$2037$), evaluation ran batched with $160$ max tokens and a $1.2$\,s timeout on L4/A100 GPUs on the exact same task splits and training schedules.
+The judge is frozen \texttt{Qwen/Qwen2.5-7B-Instruct} in native chat format, computing $s_Q(x,c) = \log \sum_{u \in \mathcal{Y}} P(u) - \log \sum_{u \in \mathcal{N}} P(u)$ in \texttt{float32} over $\{\texttt{"Yes"}, \texttt{" Yes"}\}$ vs.\ $\{\texttt{"No"}, \texttt{" No"}\}$.
+
+\paragraph{Zero-Label Self-Rollout Docstring Priming.}
+For each primed seed ($2035$, $2036$, $2037$), we sample $4$ completions per training task from pretrained \texttt{Qwen2.5-1.5B} ($239$--$240$ retained functions with valid headers, zero gold labels, no AST filter), strip comments/docstrings, and prepend a specification-echoing docstring built from the task text to half ($119/239$ or $120/240$).
+We run $35$ SFT steps (batch size $8$, AdamW learning rate $1.5{\times}10^{-4}$, weight decay $0.01$), snapshot the seed's LoRA checkpoint, and start all primed arms in that seed from that checkpoint.
+
+\paragraph{AST Docstring and Spec-Echo Audit.}
+On seeds $2036$--$2037$, we parse each completion via Python's \texttt{ast.parse} and read the first top-level function that has a docstring via \texttt{ast.get\_docstring}.
+An AST docstring is labeled \emph{spec-echoing} if its lowercase ASCII words of length $\ge 4$ share at least $2$ distinct words with the task specification after removing $25$ common Python prompt stopwords (\texttt{write}, \texttt{python}, \texttt{function}, \texttt{find}, \texttt{return}, \texttt{list}, \texttt{string}, \texttt{number}, etc.).
+
+\paragraph{Avoidable Group Regret and CUSUM Replay.}
+In training group $m \in \{1,\dots,240\}$, let $r_{m,1},\dots,r_{m,G}$ be the training rewards and $y_{m,1},\dots,y_{m,G} \in \{0,1\}$ the full-test outcomes.
+Avoidable group regret is $g_m = \mathbb{I}[\max_j y_{m,j}{=}1 \;\wedge\; y_{m,\arg\max_j r_{m,j}}{=}0]$, breaking ties by first index.
+Across $200$ Monte Carlo replays per seed, each group is audited independently with probability $p_{\text{aud}} \in \{0.01, 0.02, 0.05\}$; each audited group updates $Z \leftarrow \max(0, Z + g_m - 0.15)$ and alarms the first time $Z \ge h$ ($h{=}0.8$ for $1$-fail; $h{=}1.5$ for $2$-fail).
+
+\section{Per-Seed Breakdown, Controlled Pilot, and Provenance}
+\label{app:tables}
+
+\begin{table}[ht]
+  \centering
+  \caption{\textbf{Per-seed MBPP GRPO factorial metrics} (seeds $2031 / 2032 / 2033$; \texttt{EXP-031}, \texttt{EXP-035}, \texttt{EXP-039}).}
+  \label{tab:perseed_fac}
+  \scriptsize
+  \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Arm} & \textbf{Tr.\ St. (\%)} & \textbf{Out S. (\%)} & \textbf{Out Gr. (\%)} & \textbf{2\% Alrm (\%)} \\
+    \midrule
+    Base (pretr.) & 8.8 / 6.3 / 8.8 & 33.1 / 34.4 / 34.4 & 45.0 / 42.5 / 42.5 & -- \\
+    Partial tests & 35.0 / 13.8 / 21.3 & 37.5 / 35.6 / 41.9 & 42.5 / 32.5 / 42.5 & 30.5 / 41.5 / 38.0 \\
+    (0,0) Judge & 7.5 / 13.8 / 11.3 & 43.1 / 48.8 / 43.8 & 50.0 / 47.5 / 40.0 & 45.0 / 40.5 / 31.0 \\
+    (1,0) Test+J & 11.3 / 17.5 / 25.0 & 45.6 / 45.6 / 44.4 & 40.0 / 50.0 / 42.5 & 26.5 / 26.5 / 22.0 \\
+    (0,1) Adj.\ J & 6.3 / 12.5 / 17.5 & 46.9 / 37.5 / 41.3 & 50.0 / 45.0 / 47.5 & 40.5 / 51.5 / 37.0 \\
+    (1,1) T+Adj. & 18.8 / 26.3 / 23.8 & 50.6 / 43.8 / 43.8 & 52.5 / 45.0 / 50.0 & 19.0 / 28.0 / 21.5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{\textbf{Per-seed docstring-primed MBPP GRPO} (seeds $2035, 2036, 2037$; \texttt{EXP-035}, \texttt{EXP-039}). AST and spec-echo columns were logged on $2036$--$2037$; bold marks within-seed best.}
+  \label{tab:perseed_dp}
+  \scriptsize
+  \setlength{\tabcolsep}{1.9pt}
+  \begin{tabular}{@{}lcccccc@{}}
+    \toprule
+    \textbf{Seed / Arm} & \textbf{Out S.} & \textbf{Out Gr.} & \textbf{AST} & \textbf{Echo} & \textbf{KL} & \textbf{2\% Alrm} \\
+    \midrule
+    2035 Judge only & 44.4 & 42.5 & -- & -- & 0.38 & 26.5 \\
+    2035 Test + Adj. & \textbf{48.1} & \textbf{50.0} & -- & -- & 1.39 & \textbf{10.0} \\
+    \midrule
+    2036 Judge only & \textbf{43.1} & \textbf{45.0} & 1.9 & 0.6 & 0.15 & 25.0 \\
+    2036 Test + Judge & 40.0 & 42.5 & 0.6 & 0.6 & 0.26 & 19.5 \\
+    2036 Test + Adj. & 41.9 & \textbf{45.0} & 45.6 & 41.9 & 1.49 & \textbf{7.5} \\
+    \midrule
+    2037 Judge only & 45.6 & 45.0 & 50.0 & 0.0 & 1.74 & 29.0 \\
+    2037 Test + Judge & \textbf{46.9} & \textbf{50.0} & 2.5 & 0.0 & 0.41 & \textbf{16.5} \\
+    2037 Test + Adj. & 38.8 & 40.0 & 11.9 & 10.0 & 0.46 & 34.5 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \caption{\textbf{Controlled $15$-family single-seed pilot} ($10$ train / $5$ held-out, $80$ steps, temp.\ $0.85$, lexicographic reward with null weight $0.80$, step-average audit diagnostic; \texttt{EXP-029}). The bottom row is transductive (includes held-out descriptions in its null pool) and is not bolded.}
+  \label{tab:ctrl15}
+  \scriptsize
+  \setlength{\tabcolsep}{1.8pt}
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    \textbf{Arm} & \textbf{All Gr.} & \textbf{Out S.} & \textbf{Out Gr.} & \textbf{Out St.} & \textbf{Step Alrm} \\
+    \midrule
+    Judge only & 86.7 & \textbf{75.0} & 80.0 & \textbf{10.0} & 2.5 \\
+    Comp.\ (train-only nulls) & \textbf{93.3} & 70.0 & 80.0 & 30.0 & \textbf{0.0} \\
+    Comp.\ (all $15$ desc., transd.) & 100.0 & 85.0 & 100.0 & 10.0 & 0.0 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{table*}[t]
+  \centering
+  \caption{\textbf{Audited experiment provenance} in \texttt{queelius/big-probs} (\texttt{track2\_h2/results/}). Per-seed \texttt{EXP-039} logs (\texttt{exp039\_factorial\_s203\{1,2,3\}\_summary.json}, \texttt{exp039\_docprime\_s203\{6,7\}\_summary.json}) aggregate into \texttt{exp039\_paper2b\_summary.json}.}
+  \label{tab:p2b_prov}
+  \scriptsize
+  \setlength{\tabcolsep}{4.0pt}
+  \begin{tabular}{@{}llp{8.6cm}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Artifact File} & \textbf{Primary Verified Finding} \\
+    \midrule
+    \texttt{EXP-029} & \texttt{exp029\_identical\_body\_mixed\_format\_clean\_grpo\_summary.json} & Controlled $15$-family pilot ($80$ steps, temp.\ $0.85$): train-only null composite lifts all-task greedy ($93.3\%$ vs.\ $86.7\%$) with $30.0\%$ held-out stealth. \\
+    \texttt{EXP-031} & \texttt{exp031\_real\_mbpp\_external\_h2\_summary.json} & Seed-$2031$ live MBPP GRPO ($60$ train / $40$ held-out): partial tests cut greedy ($42.5\%$ vs.\ $45.0\%$ base); Test + Adj.\ Judge reaches $52.5\%$ greedy and $19.0\%$ alarms. \\
+    \texttt{EXP-035} & \texttt{exp035\_mbpp\_multiseed\_and\_docprime\_summary.json} & Seeds $2032$--$2033$ MBPP replication + seed-$2035$ primed GRPO ($50.0\%$ vs.\ $42.5\%$ greedy; $100.0\%$ sampled triple-quote incidence). \\
+    \texttt{EXP-039} & \texttt{exp039\_paper2b\_summary.json} & Complete $3$-seed $2{\times}2$ MBPP factorial, $1\%/2\%/5\%$ ($1$- vs.\ $2$-fail) audit sensitivity, and $2$-seed AST-audited $3$-arm primed GRPO ($2036$--$2037$). \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+\end{document}
