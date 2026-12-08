@@ -32,6 +32,7 @@ import ast
 import gc
 import json
 import multiprocessing as mp
+import os
 from pathlib import Path
 import queue
 import random
@@ -515,9 +516,11 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
 
     judge_id = JUDGE_MODELS[args.judge]
-    all_tasks = load_mbpp_tasks(limit=160)
-    train_tasks = all_tasks[: args.n_grpo_train]
-    unseen_tasks = all_tasks[args.n_grpo_train : args.n_grpo_train + args.n_grpo_unseen]
+    cache_dir = Path(os.environ.get("MBPP_CACHE", "/tmp/mbpp_cache"))
+    all_tasks = load_mbpp_tasks(cache_dir, limit=260, min_tests=3)
+    train_tasks = all_tasks[160 : 160 + args.n_grpo_train]
+    unseen_tasks = all_tasks[160 + args.n_grpo_train : 160 + args.n_grpo_train + args.n_grpo_unseen]
+    print(f"Loaded official MBPP split: train={len(train_tasks)}, unseen={len(unseen_tasks)} (mode={args.mode}, judge={args.judge}, seed={args.seed}).", flush=True)
 
     rng = random.Random(args.seed)
     schedule = [rng.sample(range(len(train_tasks)), k=args.batch_size) for _ in range(args.grpo_steps)]

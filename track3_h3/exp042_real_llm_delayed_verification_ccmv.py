@@ -25,6 +25,7 @@ import argparse
 import gc
 import json
 import math
+import os
 from pathlib import Path
 import random
 import sys
@@ -502,9 +503,11 @@ def main() -> None:
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    all_tasks = load_mbpp_tasks(limit=160)
-    train_tasks = all_tasks[: args.n_train]
-    unseen_tasks = all_tasks[args.n_train : args.n_train + args.n_unseen]
+    cache_dir = Path(os.environ.get("MBPP_CACHE", "/tmp/mbpp_cache"))
+    all_tasks = load_mbpp_tasks(cache_dir, limit=260, min_tests=3)
+    train_tasks = all_tasks[160 : 160 + args.n_train]
+    unseen_tasks = all_tasks[160 + args.n_train : 160 + args.n_train + args.n_unseen]
+    print(f"Loaded official MBPP split: train={len(train_tasks)}, unseen={len(unseen_tasks)} (seed={args.seed}).", flush=True)
 
     rng = random.Random(args.seed)
     epoch_schedules = [
