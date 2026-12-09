@@ -112,7 +112,7 @@ def score_judge_chunked(
         print(f"  [warmup cached] {short_name} already on Space NVMe", flush=True)
     else:
         print(f"=== ZeroGPU xlarge warmup: {short_name} ({model_id}, {quant}) ===", flush=True)
-        w_res = call_zerogpu({"action": "warmup", "model_id": model_id, "quant": quant}, quota_seconds=230)
+        w_res = call_zerogpu({"action": "warmup", "model_id": model_id, "quant": quant, "clear_other_models": True}, quota_seconds=230)
         warmed_flag.write_text(json.dumps(w_res), encoding="utf-8")
         print(f"  warmup done in {w_res.get('elapsed_s')}s on {w_res.get('device')} ({w_res.get('vram_gb')} GB)", flush=True)
 

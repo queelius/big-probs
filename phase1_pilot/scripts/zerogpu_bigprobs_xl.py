@@ -10,6 +10,9 @@ Supports three clean, deterministic, chunkable actions:
 from __future__ import annotations
 
 import gc
+import os
+from pathlib import Path
+import shutil
 import time
 from typing import Any
 
@@ -74,6 +77,14 @@ def run(payload: dict[str, Any]) -> dict[str, Any]:
 
     if action == "warmup":
         from huggingface_hub import snapshot_download
+
+        if payload.get("clear_other_models", False):
+            hf_hub = Path(os.environ.get("HF_HOME", str(Path.home() / ".cache" / "huggingface"))) / "hub"
+            keep_dir = "models--" + model_id.replace("/", "--")
+            if hf_hub.exists():
+                for child in hf_hub.iterdir():
+                    if child.name.startswith("models--") and child.name != keep_dir:
+                        shutil.rmtree(child, ignore_errors=True)
 
         snapshot_download(model_id, allow_patterns=["*.json", "*.safetensors", "*.model", "*.txt", "*.jinja"])
         return {

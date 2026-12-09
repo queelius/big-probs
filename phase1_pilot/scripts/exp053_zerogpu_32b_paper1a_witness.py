@@ -153,15 +153,10 @@ def main() -> None:
     }
     print(f"Matched equation-structured pairs: {n_pairs}/{args.n_generate} | witness={wit_stats}", flush=True)
 
-    # Step 2: Warmup 32B reader on ZeroGPU xlarge (skip if already cached from EXP-054!)
-    warm_p = Path("track2_h2/runs/exp054_cache/qwen25_32b.warmed")
-    if args.reader_model == "Qwen/Qwen2.5-32B-Instruct" and warm_p.exists():
-        w_res = json.loads(warm_p.read_text(encoding="utf-8"))
-        print(f"  [warmup cached] {args.reader_model} already on Space NVMe", flush=True)
-    else:
-        print(f"=== ZeroGPU xlarge warmup: {args.reader_model} ({args.quant}) ===", flush=True)
-        w_res = call_zerogpu({"action": "warmup", "model_id": args.reader_model, "quant": args.quant}, quota_seconds=230)
-        print(f"  warmup done in {w_res.get('elapsed_s')}s on {w_res.get('device')} ({w_res.get('vram_gb')} GB)", flush=True)
+    # Step 2: Always warm up cleanly with clear_other_models=True (avoids ephemeral disk full!)
+    print(f"=== ZeroGPU xlarge warmup: {args.reader_model} ({args.quant}) ===", flush=True)
+    w_res = call_zerogpu({"action": "warmup", "model_id": args.reader_model, "quant": args.quant, "clear_other_models": True}, quota_seconds=230)
+    print(f"  warmup done in {w_res.get('elapsed_s')}s on {w_res.get('device')} ({w_res.get('vram_gb')} GB)", flush=True)
 
     cond_specs = [
         ("coop_valid", "coop", matched_valid, None),
