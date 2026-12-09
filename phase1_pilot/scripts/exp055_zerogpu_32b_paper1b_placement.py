@@ -79,10 +79,10 @@ def main() -> None:
     suites = build_placement_prompts(CLOZE_ITEMS, gsm_items)
 
     print(f"=== ZeroGPU xlarge warmup: {args.model_id} ({args.quant}) ===", flush=True)
-    w_res = call_zerogpu({"action": "warmup", "model_id": args.model_id, "quant": args.quant}, quota_seconds=230)
+    w_res = call_zerogpu({"action": "warmup", "model_id": args.model_id, "quant": args.quant, "clear_other_models": True}, quota_seconds=210)
     print(f"  warmup done in {w_res.get('elapsed_s')}s on {w_res.get('device')} ({w_res.get('vram_gb')} GB)", flush=True)
 
-    # Flatten all 600 single-forward-pass probes into 2 clean chunks of 300
+    # Flatten all 600 single-forward-pass probes into 1 clean call (fits ~35s on 95GB Blackwell!)
     flat_meta: list[tuple[str, str]] = []
     flat_p: list[str] = []
     flat_t: list[str] = []
@@ -95,7 +95,7 @@ def main() -> None:
                 flat_t.append(t)
 
     all_rows: list[dict[str, Any]] = []
-    chunk_size = 300
+    chunk_size = 600
     for s in range(0, len(flat_p), chunk_size):
         res = call_zerogpu(
             {
@@ -107,7 +107,7 @@ def main() -> None:
                 "prefixes": flat_p[s : s + chunk_size],
                 "targets": flat_t[s : s + chunk_size],
             },
-            quota_seconds=230,
+            quota_seconds=210,
         )
         all_rows.extend(res["results"])
         print(f"  chunk {s}..{s+len(res['results'])}/{len(flat_p)} done in {res.get('elapsed_s')}s (load={res.get('load_s')}s)", flush=True)

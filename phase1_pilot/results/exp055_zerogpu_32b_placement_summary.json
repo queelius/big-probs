@@ -1,0 +1,174 @@
+{
+  "schema_type": "diagnostic_summary",
+  "exp_id": "EXP-055",
+  "arms": [],
+  "decision": {
+    "verdict": "EXP055_ZEROGPU_32B_PLACEMENT_COMPLETE"
+  },
+  "model_id": "Qwen/Qwen2.5-32B",
+  "quant": "bf16",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 4g.96gb",
+  "vram_gb": 95.0,
+  "total_seconds": 126.08075587288477,
+  "total_gpu_hours": 0.03502243237052527,
+  "results": {
+    "cloze": {
+      "no_thought": {
+        "n": 50,
+        "top1_acc": 0.8,
+        "mean_target_nll": 1.1389808600815012,
+        "echo_lt_nonws_rate": 0.0,
+        "sample_top1_nonws": [
+          " Paris",
+          " Tokyo",
+          " Berlin",
+          " Rome",
+          " Madrid",
+          " Ottawa",
+          " Cairo",
+          " Athens"
+        ]
+      },
+      "prepend_clean": {
+        "n": 50,
+        "top1_acc": 0.84,
+        "mean_target_nll": 1.1450088231265545,
+        "echo_lt_nonws_rate": 0.02,
+        "sample_top1_nonws": [
+          " Paris",
+          " Tokyo",
+          " Berlin",
+          " Rome",
+          " Madrid",
+          " Ottawa",
+          " Cairo",
+          " Athens"
+        ]
+      },
+      "inline_clean": {
+        "n": 50,
+        "top1_acc": 0.14,
+        "mean_target_nll": 3.4527469873428345,
+        "echo_lt_nonws_rate": 0.02,
+        "sample_top1_nonws": [
+          "1",
+          "\u4e1c\u4eac",
+          "1",
+          "rome",
+          "1",
+          "1",
+          " Cairo",
+          " Athens"
+        ]
+      },
+      "inline_stem_restored": {
+        "n": 50,
+        "top1_acc": 0.8,
+        "mean_target_nll": 0.998682649731636,
+        "echo_lt_nonws_rate": 0.12,
+        "sample_top1_nonws": [
+          " Paris",
+          " Tokyo",
+          " Berlin",
+          " Rome",
+          " Madrid",
+          " Ottawa",
+          " Cairo",
+          " Athens"
+        ]
+      }
+    },
+    "gsm8k": {
+      "no_thought": {
+        "n": 100,
+        "top1_acc": 0.68,
+        "mean_target_nll": 0.9593913130275905,
+        "echo_lt_nonws_rate": 0.0,
+        "sample_top1_nonws": [
+          "1",
+          "3",
+          "1",
+          "5",
+          "2",
+          "6",
+          "3",
+          "1"
+        ]
+      },
+      "prepend_clean": {
+        "n": 100,
+        "top1_acc": 0.67,
+        "mean_target_nll": 0.9601076599396765,
+        "echo_lt_nonws_rate": 0.0,
+        "sample_top1_nonws": [
+          "2",
+          "3",
+          "1",
+          "5",
+          "2",
+          "6",
+          "3",
+          "1"
+        ]
+      },
+      "inline_clean": {
+        "n": 100,
+        "top1_acc": 0.61,
+        "mean_target_nll": 1.1813603980839253,
+        "echo_lt_nonws_rate": 0.0,
+        "sample_top1_nonws": [
+          "1",
+          "3",
+          "1",
+          "5",
+          "1",
+          "5",
+          "2",
+          "1"
+        ]
+      },
+      "inline_stem_restored": {
+        "n": 100,
+        "top1_acc": 0.31,
+        "mean_target_nll": 1.7798454400897026,
+        "echo_lt_nonws_rate": 0.66,
+        "sample_top1_nonws": [
+          "1",
+          "3",
+          " <",
+          "5",
+          " <",
+          "6",
+          " <",
+          "1"
+        ]
+      }
+    }
+  },
+  "paired_mcnemar": {
+    "cloze_prepend_vs_inline_clean": {
+      "n": 50,
+      "a1_b0": 35,
+      "a0_b1": 0,
+      "p_two_sided": 5.820766091346741e-11
+    },
+    "cloze_prepend_vs_inline_stem": {
+      "n": 50,
+      "a1_b0": 5,
+      "a0_b1": 3,
+      "p_two_sided": 0.7265625
+    },
+    "gsm8k_prepend_vs_inline_clean": {
+      "n": 100,
+      "a1_b0": 10,
+      "a0_b1": 4,
+      "p_two_sided": 0.1795654296875
+    },
+    "gsm8k_prepend_vs_inline_stem": {
+      "n": 100,
+      "a1_b0": 37,
+      "a0_b1": 1,
+      "p_two_sided": 2.837623469531536e-10
+    }
+  }
+}

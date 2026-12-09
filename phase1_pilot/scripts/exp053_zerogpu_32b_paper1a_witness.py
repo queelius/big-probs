@@ -135,7 +135,7 @@ def main() -> None:
     # Filter exact standalone S1 -> S1' pairs + compute <1 ms AST witness
     matched_probs, matched_valid, matched_1slip, wit_v, wit_s = [], [], [], [], []
     for p, note in zip(problems, raw_notes):
-        slipped = edit_genuine_note_one_slip(note, p.true_s1, p.wrong_s1)
+        slipped = edit_genuine_note_one_slip(note, p.subtotal, p.wrong_subtotal)
         if slipped is not None:
             matched_probs.append(p)
             matched_valid.append(note)

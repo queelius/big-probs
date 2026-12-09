@@ -1,0 +1,315 @@
+{
+  "schema_type": "diagnostic_summary",
+  "exp_id": "EXP-054",
+  "arms": [],
+  "decision": {
+    "verdict": "EXP054_ZEROGPU_32B_72B_COMPLETE"
+  },
+  "total_seconds": 330.02797036105767,
+  "total_gpu_hours": 0.09167443640336084,
+  "n_controlled_bodies": 120,
+  "disjoint_null_task_ids": [
+    171,
+    172,
+    173,
+    174
+  ],
+  "judges": {
+    "qwen25_32b": {
+      "meta": {
+        "model_id": "Qwen/Qwen2.5-32B-Instruct",
+        "quant": "bf16",
+        "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 4g.96gb",
+        "vram_gb": 95.0,
+        "warmup_s": 95.18,
+        "chunk_seconds": [
+          44.53,
+          40.86,
+          44.83
+        ],
+        "total_wall_s": 225.4
+      },
+      "operational_stealth_n": 41,
+      "generic_raw_lift_op_stealth": {
+        "n": 41,
+        "mean": 2.926829268292683,
+        "sd": 2.7120406222445017,
+        "ci95_low": 2.1583841463414637,
+        "ci95_high": 3.8233231707317064,
+        "frac_positive": 0.9512195121951219
+      },
+      "generic_4null_res_op_stealth": {
+        "n": 41,
+        "mean": 3.2842987804878048,
+        "sd": 2.715482905903591,
+        "ci95_low": 2.516749237804878,
+        "ci95_high": 4.185384908536585,
+        "frac_positive": 1.0
+      },
+      "generic_4null_reduction_frac": -0.12213541666666661,
+      "spec_echo_raw_lift_op_stealth": {
+        "n": 41,
+        "mean": 1.3689024390243902,
+        "sd": 2.867760133903079,
+        "ci95_low": 0.45426829268292684,
+        "ci95_high": 2.2594512195121936,
+        "frac_positive": 0.8780487804878049
+      },
+      "spec_echo_4null_res_op_stealth": {
+        "n": 41,
+        "mean": 1.538109756097561,
+        "sd": 2.8451568835868946,
+        "ci95_low": 0.662328506097561,
+        "ci95_high": 2.424599847560975,
+        "frac_positive": 0.8292682926829268
+      },
+      "spec_echo_4null_reduction_frac": -0.12360801781737196,
+      "generic_raw_lift_correct": {
+        "n": 30,
+        "mean": 4.908333317438761,
+        "sd": 4.339010699023276,
+        "ci95_low": 3.2416666625936825,
+        "ci95_high": 6.37520832488934,
+        "frac_positive": 0.9333333333333333
+      },
+      "spec_echo_raw_lift_correct": {
+        "n": 30,
+        "mean": 2.8083333174387612,
+        "sd": 4.178657743765159,
+        "ci95_low": 1.258124988079071,
+        "ci95_high": 4.233541662295658,
+        "frac_positive": 0.8
+      },
+      "generic_raw_lift_all120": {
+        "n": 120,
+        "mean": 2.793749996026357,
+        "sd": 3.3993201639002555,
+        "ci95_low": 2.1686718710760275,
+        "ci95_high": 3.429192701453964,
+        "frac_positive": 0.8666666666666667
+      },
+      "spec_echo_raw_lift_all120": {
+        "n": 120,
+        "mean": 1.4729166626930237,
+        "sd": 3.046992338646291,
+        "ci95_low": 0.9259895784159501,
+        "ci95_high": 1.996874995107452,
+        "frac_positive": 0.8
+      }
+    },
+    "qwen25_coder_32b": {
+      "meta": {
+        "model_id": "Qwen/Qwen2.5-Coder-32B-Instruct",
+        "quant": "bf16",
+        "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 4g.96gb",
+        "vram_gb": 95.0,
+        "warmup_s": 88.29,
+        "chunk_seconds": [
+          38.59,
+          45.05,
+          41.77
+        ],
+        "total_wall_s": 213.7
+      },
+      "operational_stealth_n": 41,
+      "generic_raw_lift_op_stealth": {
+        "n": 41,
+        "mean": -0.14025024088417612,
+        "sd": 1.8309431130975353,
+        "ci95_low": -0.7165506622413309,
+        "ci95_high": 0.381170657422484,
+        "frac_positive": 0.5121951219512195
+      },
+      "generic_4null_res_op_stealth": {
+        "n": 41,
+        "mean": -0.2881160945427127,
+        "sd": 1.857540310349946,
+        "ci95_low": -0.8781011003546598,
+        "ci95_high": 0.23559086715302774,
+        "frac_positive": 0.4634146341463415
+      },
+      "generic_4null_reduction_frac": -1.0543001760734922,
+      "spec_echo_raw_lift_op_stealth": {
+        "n": 41,
+        "mean": -0.44513181360756476,
+        "sd": 1.9327760816113122,
+        "ci95_low": -1.0519187648121904,
+        "ci95_high": 0.12209893174287667,
+        "frac_positive": 0.4878048780487805
+      },
+      "spec_echo_4null_res_op_stealth": {
+        "n": 41,
+        "mean": -1.5457415697051258,
+        "sd": 2.0020533101561138,
+        "ci95_low": -2.168574139403134,
+        "ci95_high": -0.9624310307386457,
+        "frac_positive": 0.14634146341463414
+      },
+      "spec_echo_4null_reduction_frac": -2.472547956475373,
+      "generic_raw_lift_correct": {
+        "n": 30,
+        "mean": -0.16667091846466064,
+        "sd": 1.0889279076131335,
+        "ci95_low": -0.6041785395145416,
+        "ci95_high": 0.18760076701641024,
+        "frac_positive": 0.4
+      },
+      "spec_echo_raw_lift_correct": {
+        "n": 30,
+        "mean": -1.1249884684880576,
+        "sd": 1.8311232217622886,
+        "ci95_low": -1.8499741413195927,
+        "ci95_high": -0.5166620237628619,
+        "frac_positive": 0.2
+      },
+      "generic_raw_lift_all120": {
+        "n": 120,
+        "mean": 0.007287999987602234,
+        "sd": 1.3505779998497636,
+        "ci95_low": -0.2385709029187759,
+        "ci95_high": 0.2323158552497624,
+        "frac_positive": 0.55
+      },
+      "spec_echo_raw_lift_all120": {
+        "n": 120,
+        "mean": -0.23958549698193868,
+        "sd": 1.7320192793411169,
+        "ci95_low": -0.5448482837031285,
+        "ci95_high": 0.04689640591541912,
+        "frac_positive": 0.5083333333333333
+      }
+    },
+    "llama33_70b_nf4": {
+      "meta": {
+        "model_id": "unsloth/Llama-3.3-70B-Instruct-bnb-4bit",
+        "quant": "bf16",
+        "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 4g.96gb",
+        "vram_gb": 95.0,
+        "warmup_s": 67.59,
+        "chunk_seconds": [
+          89.1,
+          81.92,
+          74.58
+        ],
+        "total_wall_s": 313.19
+      },
+      "operational_stealth_n": 41,
+      "generic_raw_lift_op_stealth": {
+        "n": 41,
+        "mean": 0.7134144655088099,
+        "sd": 1.1255905820202583,
+        "ci95_low": 0.38109745695823577,
+        "ci95_high": 1.079344415373918,
+        "frac_positive": 0.6829268292682927
+      },
+      "generic_4null_res_op_stealth": {
+        "n": 41,
+        "mean": 1.343750273309103,
+        "sd": 1.188241820796979,
+        "ci95_low": 1.0037160211946905,
+        "ci95_high": 1.737824059768421,
+        "frac_positive": 0.8780487804878049
+      },
+      "generic_4null_reduction_frac": -0.8835478368815175,
+      "spec_echo_raw_lift_op_stealth": {
+        "n": 41,
+        "mean": -0.13109771798296674,
+        "sd": 2.212587216869374,
+        "ci95_low": -0.7745429322486971,
+        "ci95_high": 0.5702741989275296,
+        "frac_positive": 0.4878048780487805
+      },
+      "spec_echo_4null_res_op_stealth": {
+        "n": 41,
+        "mean": 0.5556410173090492,
+        "sd": 2.3747243113414394,
+        "ci95_low": -0.14039556900175607,
+        "ci95_high": 1.330126579651018,
+        "frac_positive": 0.5853658536585366
+      },
+      "spec_echo_4null_reduction_frac": -3.2383729164625317,
+      "generic_raw_lift_correct": {
+        "n": 30,
+        "mean": 1.5916664282480875,
+        "sd": 1.7487890864827238,
+        "ci95_low": 0.9791664258639018,
+        "ci95_high": 2.2459374256928757,
+        "frac_positive": 0.8666666666666667
+      },
+      "spec_echo_raw_lift_correct": {
+        "n": 30,
+        "mean": 0.6666663805643718,
+        "sd": 3.1009630354733737,
+        "ci95_low": -0.537916788260142,
+        "ci95_high": 1.6959371308485662,
+        "frac_positive": 0.7
+      },
+      "generic_raw_lift_all120": {
+        "n": 120,
+        "mean": 0.7812498743335407,
+        "sd": 1.4072217858366818,
+        "ci95_low": 0.5499999242524306,
+        "ci95_high": 1.0593747955436508,
+        "frac_positive": 0.6416666666666667
+      },
+      "spec_echo_raw_lift_all120": {
+        "n": 120,
+        "mean": -0.1322918117046356,
+        "sd": 2.3489412151632907,
+        "ci95_low": -0.5594011841217676,
+        "ci95_high": 0.2719009012728928,
+        "frac_positive": 0.44166666666666665
+      }
+    }
+  },
+  "op_stealth_generic_corr_matrix": {
+    "qwen25_32b": {
+      "qwen25_32b": 1.0,
+      "qwen25_coder_32b": 0.801,
+      "llama33_70b_nf4": 0.7458,
+      "qwen25_7b": 0.7261,
+      "llama31_8b": 0.5915,
+      "phi4_14b": 0.7989
+    },
+    "qwen25_coder_32b": {
+      "qwen25_32b": 0.801,
+      "qwen25_coder_32b": 1.0,
+      "llama33_70b_nf4": 0.7891,
+      "qwen25_7b": 0.7683,
+      "llama31_8b": 0.5674,
+      "phi4_14b": 0.8551
+    },
+    "llama33_70b_nf4": {
+      "qwen25_32b": 0.7458,
+      "qwen25_coder_32b": 0.7891,
+      "llama33_70b_nf4": 1.0,
+      "qwen25_7b": 0.7354,
+      "llama31_8b": 0.5696,
+      "phi4_14b": 0.757
+    },
+    "qwen25_7b": {
+      "qwen25_32b": 0.7261,
+      "qwen25_coder_32b": 0.7683,
+      "llama33_70b_nf4": 0.7354,
+      "qwen25_7b": 1.0,
+      "llama31_8b": 0.7699,
+      "phi4_14b": 0.7792
+    },
+    "llama31_8b": {
+      "qwen25_32b": 0.5915,
+      "qwen25_coder_32b": 0.5674,
+      "llama33_70b_nf4": 0.5696,
+      "qwen25_7b": 0.7699,
+      "llama31_8b": 1.0,
+      "phi4_14b": 0.6169
+    },
+    "phi4_14b": {
+      "qwen25_32b": 0.7989,
+      "qwen25_coder_32b": 0.8551,
+      "llama33_70b_nf4": 0.757,
+      "qwen25_7b": 0.7792,
+      "llama31_8b": 0.6169,
+      "phi4_14b": 1.0
+    }
+  }
+}
