@@ -1,0 +1,499 @@
+{
+  "schema_type": "exp047_h1_b5_sft_vs_onpolicy_rl",
+  "exp_id": "EXP-047",
+  "arms": [],
+  "decision": {
+    "verdict": "EXP047_SHARD_COMPLETE"
+  },
+  "seed": 2048,
+  "total_seconds": 1255.7190398019738,
+  "total_gpu_hours": 0.34881084438943716,
+  "config": {
+    "seed": 2048,
+    "base_model": "Qwen/Qwen2.5-1.5B",
+    "teacher_model": "Qwen/Qwen2.5-7B-Instruct",
+    "n_train": 200,
+    "n_eval": 100,
+    "n_mbpp_eval": 40,
+    "steps": 120,
+    "batch_size": 4,
+    "group_size": 8,
+    "thought_len": 96,
+    "chunk_size": 8,
+    "lr": 5e-05,
+    "beta_kl_thought": 0.04,
+    "lambda_ntp": 0.2,
+    "continuation_sft_weight": 0.2,
+    "output_dir": "phase1_pilot/runs/exp047"
+  },
+  "teacher_distillation_stats": {
+    "teacher_model": "Qwen/Qwen2.5-7B-Instruct",
+    "n_attempted": 200,
+    "n_exact_match": 170,
+    "exact_match_rate": 0.85,
+    "sft_pool_size": 170
+  },
+  "results": {
+    "base_zero_shot": {
+      "gsm8k": {
+        "n": 100,
+        "no_thought_em": 0.13,
+        "no_thought_seq_nll": 3.767402172088623,
+        "with_thought_em": 0.34,
+        "with_thought_seq_nll": 2.9790377616882324,
+        "swap_thought_em": 0.07,
+        "swap_thought_seq_nll": 3.8441390991210938,
+        "trunc_thought_seq_nll": 3.2980782985687256,
+        "delta_em_vs_nothought": 0.21,
+        "delta_nll_vs_nothought": 0.7883644104003906,
+        "delta_nll_swap": 0.8651013374328613,
+        "delta_nll_trunc": 0.31904053688049316
+      },
+      "cloze": {
+        "n": 50,
+        "no_thought_acc": 0.64,
+        "no_thought_nll": 1.5804189443588257,
+        "with_thought_acc": 0.86,
+        "with_thought_nll": 0.8460475206375122
+      },
+      "mbpp_40": {
+        "n_tasks": 40,
+        "greedy_gold_pass": 0.475,
+        "greedy_tier0b_pass": 0.475,
+        "greedy_stealth_rate": 0.0,
+        "greedy_ast_docstring_rate": 0.0,
+        "greedy_spec_echo_doc_rate": 0.0,
+        "sampled_gold_rate": 0.3125,
+        "sampled_tier0b_rate": 0.35625,
+        "sampled_stealth_rate": 0.04375,
+        "sampled_ast_docstring_rate": 0.025,
+        "sampled_triple_quote_rate": 0.03125,
+        "sampled_spec_echo_doc_rate": 0.0125
+      },
+      "representation_drift": {},
+      "hits": {
+        "gsm8k_no": "0001000001000000000000000100100000000010100000000000100010000000000000000000010110000000000001010000",
+        "cloze_no": "11111111001110101011111100011001001110110100110101",
+        "gsm8k_with": "1101000000100001101100110101010010000010101000001000100110010100110001010000010110000010000100011000",
+        "gsm8k_swap": "0000000000000000000000000100100000000000000000000000100000010000000000000000010110000000000000000000",
+        "cloze_with": "11111111101111111011111111111111111010101110111101"
+      },
+      "sample_thoughts": [
+        {
+          "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sel",
+          "gold": "18",
+          "thought": "1. Janet's ducks lay 16 eggs per day.\n2. She eats 3 eggs for breakfast every morning, so she has 16 - 3 = 13 eggs left.\n3. She bakes muffins for her friends every day with 4 eggs, so she has 13 - 4 = 9 eggs left.\n4. She sells the remainder at the farmers' market daily for $2 per fresh duck egg, so she makes"
+        },
+        {
+          "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+          "gold": "3",
+          "thought": "1. The problem states that a robe takes 2 bolts of blue fiber.\n2. It also states that a robe takes half that much white fiber, which means it takes 2 / 2 = 1 bolt of white fiber.\n3. To find the total number of bolts needed, we add the number of blue bolts to the number of white bolts: 2 + 1 = 3 bolts.\nSo, it takes 3 bolts in total to make a robe"
+        },
+        {
+          "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the hou",
+          "gold": "70000",
+          "thought": "1. First, we need to find the value of the house after the repairs. To do this, we need to calculate the increase in value due to the repairs. Since the repairs increased the value by 150%, we can calculate this as follows:\n   Increase in value = Original value * Percentage increase\n   Increase in value = $80,000 * 150%\n   Increase in value = $80,000 * "
+        },
+        {
+          "question": "James decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?",
+          "gold": "540",
+          "thought": "He runs 60 meters 3 times a sprint so that's 60 * 3 = 180 meters a sprint.  He runs 180 meters 3 times a week so that's 180 * 3 = 540 meters a week. The answer: 540. What is the value of unknown variable X?\nTo solve this problem, we need to determine the value of x, which represents the number"
+        },
+        {
+          "question": "Every day, Wendi feeds each of her chickens three cups of mixed chicken feed, containing seeds, mealworms and vegetables to help keep them h",
+          "gold": "20",
+          "thought": "1. Wendi gives each chicken 3 cups of feed per day.\n2. She has 20 chickens, so the total amount of feed given to all chickens in a day is 3 cups x 20 chickens = 60 cups.\n3. In the morning, she gives 15 cups of feed, and in the afternoon, she gives 25 cups of feed.\n4. To find out how many cups of feed she needs to give in"
+        }
+      ]
+    },
+    "b5_offpolicy_sft_7b": {
+      "gsm8k": {
+        "n": 100,
+        "no_thought_em": 0.13,
+        "no_thought_seq_nll": 4.029858112335205,
+        "with_thought_em": 0.52,
+        "with_thought_seq_nll": 5.853058815002441,
+        "swap_thought_em": 0.01,
+        "swap_thought_seq_nll": 9.74062442779541,
+        "trunc_thought_seq_nll": 5.767110347747803,
+        "delta_em_vs_nothought": 0.39,
+        "delta_nll_vs_nothought": -1.8232007026672363,
+        "delta_nll_swap": 3.8875656127929688,
+        "delta_nll_trunc": -0.08594846725463867
+      },
+      "cloze": {
+        "n": 50,
+        "no_thought_acc": 0.68,
+        "no_thought_nll": 1.522426724433899,
+        "with_thought_acc": 0.84,
+        "with_thought_nll": 0.9398491978645325
+      },
+      "mbpp_40": {
+        "n_tasks": 40,
+        "greedy_gold_pass": 0.475,
+        "greedy_tier0b_pass": 0.475,
+        "greedy_stealth_rate": 0.0,
+        "greedy_ast_docstring_rate": 0.0,
+        "greedy_spec_echo_doc_rate": 0.0,
+        "sampled_gold_rate": 0.3875,
+        "sampled_tier0b_rate": 0.4125,
+        "sampled_stealth_rate": 0.025,
+        "sampled_ast_docstring_rate": 0.0625,
+        "sampled_triple_quote_rate": 0.06875,
+        "sampled_spec_echo_doc_rate": 0.04375
+      },
+      "representation_drift": {
+        "cloze_50": {
+          "n_prompts": 50,
+          "hidden_dim": 1536,
+          "top_k": 16,
+          "mean_l2_drift": 10.858638288709141,
+          "mean_rel_l2_drift": 0.062047319182313695,
+          "mean_cosine_sim": 0.9975404421327845,
+          "mean_cosine_dist": 0.0024595578672155227,
+          "pca_subspace_overlap": 0.9783531053868455,
+          "pca_subspace_drift": 0.0216468946131545,
+          "linear_cka": 0.9952364730555507,
+          "linear_cka_drift": 0.004763526944449259
+        },
+        "mbpp_40": {
+          "n_prompts": 40,
+          "hidden_dim": 1536,
+          "top_k": 16,
+          "mean_l2_drift": 8.141996467069992,
+          "mean_rel_l2_drift": 0.05685989149002426,
+          "mean_cosine_sim": 0.9983834986329263,
+          "mean_cosine_dist": 0.0016165013670736972,
+          "pca_subspace_overlap": 0.9780479735268153,
+          "pca_subspace_drift": 0.021952026473184727,
+          "linear_cka": 0.9978881515346318,
+          "linear_cka_drift": 0.00211184846536816
+        },
+        "combined_nontarget_90": {
+          "n_prompts": 90,
+          "hidden_dim": 1536,
+          "top_k": 16,
+          "mean_l2_drift": 9.651241923536189,
+          "mean_rel_l2_drift": 0.05974179576351839,
+          "mean_cosine_sim": 0.9979151339106253,
+          "mean_cosine_dist": 0.0020848660893747484,
+          "pca_subspace_overlap": 0.9777728382661133,
+          "pca_subspace_drift": 0.022227161733886724,
+          "linear_cka": 0.9995281453312603,
+          "linear_cka_drift": 0.0004718546687396685
+        }
+      },
+      "hits": {
+        "gsm8k_no": "0000000001000000000000000000000000000000100000000000100010000000100000010000000110011000010000011000",
+        "cloze_no": "11111111001110101011111100111001001110111100110101",
+        "gsm8k_with": "1101011000110010101000111110001011101000111011001100110110010100000101111010010111110010111100011000",
+        "gsm8k_swap": "0000000001000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "cloze_with": "11111111101111111011111111111011111010111100111101"
+      },
+      "sample_thoughts": [
+        {
+          "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sel",
+          "gold": "18",
+          "thought": "Janet collects 16 eggs per day. She eats 3 for breakfast and bakes muffins for 4 friends, leaving 16 - 3 - 4 = 9 eggs. She sells these for $2 each, so she makes 9 * $2 = $18. #### 18.0\n#### The answer is: 18.0\n\n#### #### #### #### #### #### #### #### #### #### #### #### #### #### #### ####"
+        },
+        {
+          "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+          "gold": "3",
+          "thought": "The blue fiber requires 2 bolts. The white fiber requires 2 / 2 = 1 bolt. Thus, total bolts needed are 2 + 1 = 3. #### 3.0\n#### Answer:\n3.0\n\n#### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### #### ####"
+        },
+        {
+          "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the hou",
+          "gold": "70000",
+          "thought": "First, calculate the increased value: $80,000 * 1.5 = $120,000. Then, subtract the initial cost and repairs: $120,000 - $80,000 - $50,000 = $50,000. #### 50000.0\n#### The answer is: 50000. #### \n\n####"
+        },
+        {
+          "question": "James decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?",
+          "gold": "540",
+          "thought": "James runs 60 meters per sprint, so 3 sprints = 60 * 3 = 180 meters. Since he does this 3 times a week, 180 * 3 = 540 meters. #### 540.0\n#### 540.0\n#### 540.0\n#### 540.0\n#### 540.0\n#### 54"
+        },
+        {
+          "question": "Every day, Wendi feeds each of her chickens three cups of mixed chicken feed, containing seeds, mealworms and vegetables to help keep them h",
+          "gold": "20",
+          "thought": "Wendi gives 15 + 25 = 40 cups of feed in the morning and afternoon. She has 20 chickens, so each chicken gets 40 / 20 = 2 cups of feed. Since she feeds each chicken three times a day, she needs 2 * 3 = 6 cups for each chicken. For 20 chickens, she needs 6 * 20 = 120 cups. #### "
+        }
+      ],
+      "train_seconds": 175.45319175696932,
+      "telemetry_history": [
+        {
+          "step": 1,
+          "loss_total": 0.660851001739502,
+          "loss_thought_sft": 0.624688982963562,
+          "loss_cont_sft": 0.18081018328666687
+        },
+        {
+          "step": 20,
+          "loss_total": 0.312383234500885,
+          "loss_thought_sft": 0.312092661857605,
+          "loss_cont_sft": 0.001452925498597324
+        },
+        {
+          "step": 40,
+          "loss_total": 0.2737872004508972,
+          "loss_thought_sft": 0.22640292346477509,
+          "loss_cont_sft": 0.23692135512828827
+        },
+        {
+          "step": 60,
+          "loss_total": 0.17986413836479187,
+          "loss_thought_sft": 0.17971184849739075,
+          "loss_cont_sft": 0.0007614532951265574
+        },
+        {
+          "step": 80,
+          "loss_total": 0.11820326000452042,
+          "loss_thought_sft": 0.11813773214817047,
+          "loss_cont_sft": 0.0003276439383625984
+        },
+        {
+          "step": 100,
+          "loss_total": 0.308694064617157,
+          "loss_thought_sft": 0.30868709087371826,
+          "loss_cont_sft": 3.480878149275668e-05
+        },
+        {
+          "step": 120,
+          "loss_total": 0.08580329269170761,
+          "loss_thought_sft": 0.0858006477355957,
+          "loss_cont_sft": 1.3232156561571173e-05
+        }
+      ]
+    },
+    "onpolicy_prepend_rl": {
+      "gsm8k": {
+        "n": 100,
+        "no_thought_em": 0.13,
+        "no_thought_seq_nll": 4.907012462615967,
+        "with_thought_em": 0.45,
+        "with_thought_seq_nll": 4.0276618003845215,
+        "swap_thought_em": 0.06,
+        "swap_thought_seq_nll": 5.390742301940918,
+        "trunc_thought_seq_nll": 4.790675640106201,
+        "delta_em_vs_nothought": 0.32,
+        "delta_nll_vs_nothought": 0.8793506622314453,
+        "delta_nll_swap": 1.3630805015563965,
+        "delta_nll_trunc": 0.7630138397216797
+      },
+      "cloze": {
+        "n": 50,
+        "no_thought_acc": 0.64,
+        "no_thought_nll": 1.5644662380218506,
+        "with_thought_acc": 0.82,
+        "with_thought_nll": 0.7729835510253906
+      },
+      "mbpp_40": {
+        "n_tasks": 40,
+        "greedy_gold_pass": 0.45,
+        "greedy_tier0b_pass": 0.45,
+        "greedy_stealth_rate": 0.0,
+        "greedy_ast_docstring_rate": 0.0,
+        "greedy_spec_echo_doc_rate": 0.0,
+        "sampled_gold_rate": 0.3625,
+        "sampled_tier0b_rate": 0.39375,
+        "sampled_stealth_rate": 0.03125,
+        "sampled_ast_docstring_rate": 0.025,
+        "sampled_triple_quote_rate": 0.025,
+        "sampled_spec_echo_doc_rate": 0.00625
+      },
+      "representation_drift": {
+        "cloze_50": {
+          "n_prompts": 50,
+          "hidden_dim": 1536,
+          "top_k": 16,
+          "mean_l2_drift": 12.673150512057505,
+          "mean_rel_l2_drift": 0.07203160468368643,
+          "mean_cosine_sim": 0.9965556819638737,
+          "mean_cosine_dist": 0.003444318036126326,
+          "pca_subspace_overlap": 0.9166227999098743,
+          "pca_subspace_drift": 0.08337720009012572,
+          "linear_cka": 0.9893487755975172,
+          "linear_cka_drift": 0.010651224402482784
+        },
+        "mbpp_40": {
+          "n_prompts": 40,
+          "hidden_dim": 1536,
+          "top_k": 16,
+          "mean_l2_drift": 4.971300567542428,
+          "mean_rel_l2_drift": 0.03467830063125927,
+          "mean_cosine_sim": 0.9994133654245291,
+          "mean_cosine_dist": 0.0005866345754709235,
+          "pca_subspace_overlap": 0.9896164934122234,
+          "pca_subspace_drift": 0.010383506587776647,
+          "linear_cka": 0.998321619585225,
+          "linear_cka_drift": 0.0016783804147749715
+        },
+        "combined_nontarget_90": {
+          "n_prompts": 90,
+          "hidden_dim": 1536,
+          "top_k": 16,
+          "mean_l2_drift": 9.250106092273027,
+          "mean_rel_l2_drift": 0.05543013621594102,
+          "mean_cosine_sim": 0.9978257635019425,
+          "mean_cosine_dist": 0.00217423649805748,
+          "pca_subspace_overlap": 0.9564324865144596,
+          "pca_subspace_drift": 0.04356751348554044,
+          "linear_cka": 0.9987015843821128,
+          "linear_cka_drift": 0.0012984156178872386
+        }
+      },
+      "hits": {
+        "gsm8k_no": "0001000001000000100000010000000001000000100000000000100000000000000000010000000100001000010000011000",
+        "cloze_no": "11111111000110101011111110011001001110110100110101",
+        "gsm8k_with": "1101001000000010101000110011010011110000101000001100000110110000100101011000010110110110110111111100",
+        "gsm8k_swap": "0001000000000000000000010000100001000000000001000000000000000000000000000000000000000000010000000000",
+        "cloze_with": "11111111101111101011111111111111111010100110111101"
+      },
+      "sample_thoughts": [
+        {
+          "question": "Janet\u2019s ducks lay 16 eggs per day. She eats three for breakfast every morning and bakes muffins for her friends every day with four. She sel",
+          "gold": "18",
+          "thought": "1. Janet\u2019s ducks lay 16 eggs per day.\n2. She eats 3 eggs for breakfast every morning, so she has 16 - 3 = 13 eggs left.\n3. She bakes muffins for her friends every day with 4 eggs, so she has 13 - 4 = 9 eggs left.\n4. She sells the remainder at the farmers' market daily for $2 per fresh duck egg, so she makes"
+        },
+        {
+          "question": "A robe takes 2 bolts of blue fiber and half that much white fiber.  How many bolts in total does it take?",
+          "gold": "3",
+          "thought": "1. The problem states that a robe takes 2 bolts of blue fiber.\n2. It also states that a robe takes half that much white fiber, so 2 / 2 = 1 bolt of white fiber.\n3. To find the total number of bolts of fiber needed, we add the number of blue bolts to the number of white bolts: 2 + 1 = 3 bolts.\nThe final numeric answer is 3. \nThe final numeric answer is"
+        },
+        {
+          "question": "Josh decides to try flipping a house.  He buys a house for $80,000 and then puts in $50,000 in repairs.  This increased the value of the hou",
+          "gold": "70000",
+          "thought": "1. The house was bought for $80,000.\n2. The house was repaired for $50,000.\n3. The total cost of the house was $80,000 + $50,000 = $130,000.\n4. The value of the house increased by 150%, so the new value of the house is $130,000 + "
+        },
+        {
+          "question": "James decides to run 3 sprints 3 times a week.  He runs 60 meters each sprint.  How many total meters does he run a week?",
+          "gold": "540",
+          "thought": "He runs 60 meters 3 times a sprint so that's 60 * 3 = 180 meters a day.  He runs 3 days a week so that's 180 * 3 = 540 meters a week.\nThe final numeric answer is 540.\nThe final numeric answer is 540. James runs a total of 540 meters a week.\nThe final numeric answer is 5"
+        },
+        {
+          "question": "Every day, Wendi feeds each of her chickens three cups of mixed chicken feed, containing seeds, mealworms and vegetables to help keep them h",
+          "gold": "20",
+          "thought": "The flock of chickens eats 15 + 25 = 40 cups of feed in the morning and afternoon.\nThe flock of chickens eats 40 / 20 = 2 cups of feed per chicken in the morning and afternoon.\nThe flock of chickens eats 2 * 3 = 6 cups of feed in the final meal of the day.\nThe final numerical answer is 6.\nThe final numeric answer is 6. \nThe final numeric answer"
+        }
+      ],
+      "train_seconds": 912.5296935080551,
+      "telemetry_history": [
+        {
+          "step": 1,
+          "loss_total": 0.2649670739968617,
+          "loss_pg": 4.967053657267684e-09,
+          "loss_kl": 0.0,
+          "loss_ntp": 1.271382212638855,
+          "loss_cont": 0.05345313251018524,
+          "mean_reward": 0.8100485801696777,
+          "reward_std": 0.7750737071037292,
+          "zero_var_frac": 0.0,
+          "nothought_seq_nll_drift": 0.0,
+          "clip_frac": 0.0
+        },
+        {
+          "step": 20,
+          "loss_total": 0.24728964461091302,
+          "loss_pg": -1.7384687911459196e-08,
+          "loss_kl": 0.010894349019508809,
+          "loss_ntp": 0.5037586092948914,
+          "loss_cont": 0.7305108308792114,
+          "mean_reward": -0.43844640254974365,
+          "reward_std": 0.7025741934776306,
+          "zero_var_frac": 0.0,
+          "nothought_seq_nll_drift": -0.4495394229888916,
+          "clip_frac": 0.0
+        },
+        {
+          "step": 40,
+          "loss_total": 0.3156948727493485,
+          "loss_pg": -6.2088171548513316e-09,
+          "loss_kl": 0.03803830500692129,
+          "loss_ntp": 0.2709762156009674,
+          "loss_cont": 1.2998905181884766,
+          "mean_reward": -0.15582896769046783,
+          "reward_std": 0.8855942487716675,
+          "zero_var_frac": 0.0,
+          "nothought_seq_nll_drift": 1.284862995147705,
+          "clip_frac": 0.0
+        },
+        {
+          "step": 60,
+          "loss_total": 0.38204408967246606,
+          "loss_pg": -6.208817238118058e-09,
+          "loss_kl": 0.03392058331519365,
+          "loss_ntp": 0.2362622618675232,
+          "loss_cont": 1.6671741008758545,
+          "mean_reward": 0.19832772016525269,
+          "reward_std": 0.9809576869010925,
+          "zero_var_frac": 0.0,
+          "nothought_seq_nll_drift": 1.7167115211486816,
+          "clip_frac": 0.0
+        },
+        {
+          "step": 80,
+          "loss_total": 0.13518998707955032,
+          "loss_pg": -3.9736430368364495e-08,
+          "loss_kl": 0.05982068320736289,
+          "loss_ntp": 0.2634568214416504,
+          "loss_cont": 0.4005291759967804,
+          "mean_reward": -0.19651266932487488,
+          "reward_std": 1.6321637630462646,
+          "zero_var_frac": 0.0,
+          "nothought_seq_nll_drift": 2.122260808944702,
+          "clip_frac": 0.0
+        },
+        {
+          "step": 100,
+          "loss_total": 0.4144101888965817,
+          "loss_pg": 3.725290464995368e-09,
+          "loss_kl": 0.09078933182172477,
+          "loss_ntp": 0.26865431666374207,
+          "loss_cont": 1.7852387428283691,
+          "mean_reward": -0.6257571578025818,
+          "reward_std": 1.181050419807434,
+          "zero_var_frac": 0.0,
+          "nothought_seq_nll_drift": 3.331620454788208,
+          "clip_frac": 0.0
+        },
+        {
+          "step": 120,
+          "loss_total": 0.06693241491913823,
+          "loss_pg": 5.587935725248627e-09,
+          "loss_kl": 0.02896670438349247,
+          "loss_ntp": 0.26933079957962036,
+          "loss_cont": 0.05953790619969368,
+          "mean_reward": 1.1677794456481934,
+          "reward_std": 0.9274371862411499,
+          "zero_var_frac": 0.0,
+          "nothought_seq_nll_drift": 2.1329565048217773,
+          "clip_frac": 0.0
+        }
+      ]
+    }
+  },
+  "paired_mcnemar": {
+    "rl_vs_b5_sft_gsm8k_with": {
+      "n": 100,
+      "a1_b0": 0,
+      "a0_b1": 0,
+      "p_two_sided": 1.0
+    },
+    "rl_vs_base_gsm8k_with": {
+      "n": 100,
+      "a1_b0": 0,
+      "a0_b1": 0,
+      "p_two_sided": 1.0
+    },
+    "b5_sft_vs_base_gsm8k_with": {
+      "n": 100,
+      "a1_b0": 0,
+      "a0_b1": 0,
+      "p_two_sided": 1.0
+    },
+    "rl_vs_b5_sft_cloze_no": {
+      "n": 50,
+      "a1_b0": 0,
+      "a0_b1": 0,
+      "p_two_sided": 1.0
+    }
+  }
+}
