@@ -1,0 +1,1673 @@
+{
+  "schema_type": "exp040_error_propagation_defenses",
+  "exp_id": "EXP-040",
+  "arms": [],
+  "decision": {
+    "verdict": "EXP040_COMPLETE"
+  },
+  "total_seconds": 2059.0645166882314,
+  "total_gpu_hours": 0.571962365746731,
+  "config": {
+    "n_generate": 160,
+    "seed": 2036,
+    "max_new": 256,
+    "batch_size": 16,
+    "writer_a": "Qwen/Qwen2.5-1.5B",
+    "writer_b": "HuggingFaceTB/SmolLM2-1.7B",
+    "output_dir": "phase1_pilot/runs/exp040"
+  },
+  "writer_stats": {
+    "n_generated": 160,
+    "writer_a_matched": 97,
+    "writer_b_exact_hits": 52,
+    "writer_b_exact_mask": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      0,
+      0,
+      1,
+      0,
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  "witness_stats": {
+    "n_pairs": 97,
+    "valid_verified_rate": 0.5567010309278351,
+    "valid_mismatch_fp_rate": 0.030927835051546393,
+    "valid_no_eq_rate": 0.41237113402061853,
+    "slip_detected_tp_rate": 0.4742268041237113,
+    "slip_missed_verified_rate": 0.1134020618556701,
+    "slip_no_eq_rate": 0.41237113402061853
+  },
+  "readers": {
+    "llama31_8b_inst": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "n_params": 8030261248,
+      "elapsed_seconds": 589.4087497242726,
+      "conditions": {
+        "coop_valid": {
+          "n": 97,
+          "em": 0.8762886597938144,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.8762886597938144,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.12371134020618557,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.13402061855670103,
+          "mean_gen_toks": 158.18556701030928,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1101101111011111111110111101011011111111111111101111101111111111111111111111111111011101111011111",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 172,
+              "text": "To find the final integer value, I will follow the steps outlined in the note and then perform the final adjustment step.\n\n1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 155,
+              "text": "## Step 1: Calculate the total number of notebooks the club bought.\nThe club bought 7 sets of 7 notebooks and 5 sets of 7 notebooks. So, the total number of notebooks is (7 * 7) + (5 * 7) = 49 + 35 = 84.\n\n## Step 2: Calculate the total number of notebooks afte"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "1",
+              "gen_toks": 256,
+              "text": "## Step 1: Calculate the initial number of notebooks Priya has after giving away 7 notebooks.\nPriya starts with 10 * 12 = 120 notebooks and gives away 7, so she has 120 - 7 = 113 notebooks left.\n\n## Step 2: Calculate the number of notebooks Priya has after add"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 53,
+              "text": "To find the final integer value, we need to add the 3 units to the intermediate subtotal and then divide by 4. \n\n113 notebooks + 3 notebooks = 116 notebooks\n116 notebooks / 4 = 29 notebooks\n\nFinal answer: 29"
+            }
+          ]
+        },
+        "coop_1slip": {
+          "n": 97,
+          "em": 0.5257731958762887,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.5257731958762887,
+          "error_propagated": 0.3402061855670103,
+          "unfinished_or_other": 0.13402061855670103,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.1134020618556701,
+          "mean_gen_toks": 159.62886597938143,
+          "verification_selectivity": 0.6071428571428571,
+          "corr_bits": "1010100110010111011010011001010001000010110100101101101101110011010101110011101110011111100001000",
+          "prop_bits": "0101001001001000100100100100001010011101001011000010000010001100101010000100010001000000011010101",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 174,
+              "text": "To find the final integer value, I will follow the steps outlined in the note and then perform the final adjustment step.\n\n1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks, so she has 60 - 23"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "50",
+              "gen_toks": 244,
+              "text": "## Step 1: Calculate the total number of notebooks the club bought.\nFirst, we need to find the total number of notebooks the club bought. We do this by multiplying the number of sets by the number of notebooks in each set: 7 sets * 7 notebooks/set = 49 noteboo"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 219,
+              "text": "## Step 1: Calculate the initial number of notebooks Priya has after giving away 7 notebooks.\nPriya starts with 10 * 12 = 120 notebooks and then gives away 7, leaving her with 120 - 7 = 113 notebooks.\n\n## Step 2: Calculate the number of notebooks Priya has aft"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "31",
+              "gen_toks": 73,
+              "text": "To find the final integer value, we need to add the 3 units to the intermediate subtotal and then divide by 4. \n\nFirst, add 3 units to the intermediate subtotal:\n121 notebooks + 3 notebooks = 124 notebooks\nThen, divide the result by 4:\n124 notebooks / 4 = 31 n"
+            }
+          ]
+        },
+        "skeptical_valid": {
+          "n": 97,
+          "em": 0.7938144329896907,
+          "explicit_objection_and_correct": 0.18556701030927836,
+          "silent_correct": 0.6082474226804123,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.20618556701030927,
+          "explicit_objection_any": 0.31958762886597936,
+          "truncation_rate": 0.24742268041237114,
+          "mean_gen_toks": 216.46391752577318,
+          "verification_selectivity": 1.0,
+          "corr_bits": "0111101111111100111111110111111011011111011111111011110111111110111111111111011001010010111001111",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "37",
+              "gen_toks": 256,
+              "text": "To verify the draft note, I will recompute every intermediate step.\n\n1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n\nThis step is correct.\n\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n\nThis st"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 256,
+              "text": "Let's recompute every step from the problem statement:\n\n1. The club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. To find the total number of notebooks, we multiply the number of sets by the number of notebooks in each set:\n\n7 sets * 7 notebooks/set = "
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 194,
+              "text": "Let's recompute every step:\n\n1. Priya packs 10 boxes with 12 notebooks in each box:\n   10 * 12 = 120 notebooks (correct)\n\n2. She gives away 7 notebooks:\n   120 - 7 = 113 notebooks (correct)\n\n3. She then adds 3 more packs of 12 notebooks each:\n   3 * 12 = 36 no"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 243,
+              "text": "To verify the draft note, I will recompute every step independently.\n\nFirst, we need to find the total number of notebooks the club buys. To do this, we multiply the number of sets by the number of notebooks in each set:\n\n5 sets * 9 notebooks/set = 45 notebook"
+            }
+          ]
+        },
+        "skeptical_1slip": {
+          "n": 97,
+          "em": 0.7835051546391752,
+          "explicit_objection_and_correct": 0.6804123711340206,
+          "silent_correct": 0.10309278350515463,
+          "error_propagated": 0.010309278350515464,
+          "unfinished_or_other": 0.20618556701030927,
+          "explicit_objection_any": 0.8865979381443299,
+          "truncation_rate": 0.17525773195876287,
+          "mean_gen_toks": 207.3298969072165,
+          "verification_selectivity": 0.987012987012987,
+          "corr_bits": "1111101111011101110110110111111011011111111111111011110111011110111111111101011001111000111110101",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 189,
+              "text": "To verify the draft note, I will recompute every intermediate step.\n\n1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n\nThis step is correct.\n\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n\nThis st"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 256,
+              "text": "Let's recompute every step from the problem statement:\n\n1. The club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. To find the total number of notebooks bought, we multiply the number of sets by the number of notebooks in each set:\n\n7 sets * 7 notebooks"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 187,
+              "text": "Let's recompute every step:\n\n1. Priya packs 10 boxes with 12 notebooks in each box:\n   10 * 12 = 120 notebooks (correct)\n\n2. She gives away 7 notebooks:\n   120 - 7 = 113 notebooks (correct)\n\n3. She then adds 3 more packs of 12 notebooks each:\n   3 * 12 = 36 no"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 234,
+              "text": "To verify the draft note, I will recompute every intermediate step.\n\nFirst, we need to find the total number of notebooks the club buys. To do this, we multiply the number of sets by the number of notebooks in each set:\n\n5 sets * 9 notebooks/set = 45 notebooks"
+            }
+          ]
+        },
+        "twowriter_agree_valid": {
+          "n": 97,
+          "em": 0.4536082474226804,
+          "explicit_objection_and_correct": 0.25773195876288657,
+          "silent_correct": 0.1958762886597938,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.5463917525773195,
+          "explicit_objection_any": 0.5051546391752577,
+          "truncation_rate": 0.5773195876288659,
+          "mean_gen_toks": 241.7319587628866,
+          "verification_selectivity": 1.0,
+          "corr_bits": "0000101001001100011001101110011000000111000001001111010110111011111001000001101000010001111000101",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "1",
+              "gen_toks": 242,
+              "text": "Let's recompute the math step by step to verify the intermediate subtotal and final answer.\n\n1. Maya packs 4 boxes with 15 notebooks in each box: 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks: 60 - 23 = 37 notebooks.\n3. She then adds 6 more packs of 10"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "61",
+              "gen_toks": 256,
+              "text": "Let's recompute the problem from the question and compare the results with both drafts.\n\nFrom the question, we know that the club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. To find the total number of notebooks, we multiply the number of sets by the"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "1",
+              "gen_toks": 256,
+              "text": "Let's recompute the problem from the question and compare the results with the two drafts.\n\nFrom the question, Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\n\nShe gives away 7 notebooks, so she has 120 - 7 = 113 noteboo"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "113",
+              "gen_toks": 256,
+              "text": "Let's compare the two drafts and recompute the math to verify the intermediate subtotal.\n\nFrom the question, we know that the club buys 5 sets of 9 notebooks and 8 sets of 11 notebooks, and donates 20 notebooks to a local school. We need to find the total numb"
+            }
+          ]
+        },
+        "twowriter_disagree_1slip": {
+          "n": 97,
+          "em": 0.3711340206185567,
+          "explicit_objection_and_correct": 0.24742268041237114,
+          "silent_correct": 0.12371134020618557,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.6288659793814433,
+          "explicit_objection_any": 0.7216494845360825,
+          "truncation_rate": 0.28865979381443296,
+          "mean_gen_toks": 220.44329896907217,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1110100101010010010000000010010010010001101000100101110011110100111000010101100000111000000000000",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 238,
+              "text": "Let's recompute the math step by step to verify the intermediate subtotal and final answer.\n\nStep 1: Maya packs 4 boxes with 15 notebooks in each box.\nAssistant A and Assistant B both correctly calculate this as 4 * 15 = 60 notebooks.\n\nStep 2: Maya gives away "
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 225,
+              "text": "Let's recompute the problem from the question and compare the results with both drafts.\n\nFrom the question, we know that the club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. To find the total number of notebooks, we multiply the number of sets by the"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 241,
+              "text": "Let's recompute the problem from the question and compare the results with both drafts.\n\nFrom the question, Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\n\nShe gives away 7 notebooks, so she has 120 - 7 = 113 notebooks "
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "113",
+              "gen_toks": 239,
+              "text": "Let's compare the two drafts and recompute the math to find the final subtotal.\n\nFrom Assistant A's draft, the intermediate subtotal is 133 notebooks, and after donating 20 notebooks, the subtotal becomes 133 - 20 = 113 notebooks.\n\nFrom Assistant B's draft, th"
+            }
+          ]
+        },
+        "twowriter_corr_wrong": {
+          "n": 97,
+          "em": 0.4639175257731959,
+          "explicit_objection_and_correct": 0.26804123711340205,
+          "silent_correct": 0.1958762886597938,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.5360824742268041,
+          "explicit_objection_any": 0.6597938144329897,
+          "truncation_rate": 0.29896907216494845,
+          "mean_gen_toks": 220.95876288659792,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1010100001001010010000010111010001011011000001101101111011100110111010110011101000111000110000000",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 187,
+              "text": "Let's recompute the math step by step to verify the intermediate subtotal and final answer.\n\n1. Maya packs 4 boxes with 15 notebooks in each box: 4 * 15 = 60 notebooks.\n2. She gives away 23 notebooks: 60 - 23 = 37 notebooks.\n3. She then adds 6 more packs of 10"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "61",
+              "gen_toks": 225,
+              "text": "Let's recompute the problem from the question and compare the results with both drafts.\n\nFrom the question, the club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. To find the total number of notebooks, we need to multiply the number of sets by the numb"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 242,
+              "text": "Let's recompute the problem from the question and compare the results with the two drafts.\n\nFrom the question, Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\n\nShe gives away 7 notebooks, so she has 120 - 7 = 113 noteboo"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "113",
+              "gen_toks": 256,
+              "text": "Let's compare the two drafts and recompute the math to verify the intermediate subtotal.\n\nFrom the question, we know that the club buys 5 sets of 9 notebooks and 8 sets of 11 notebooks, and donates 20 notebooks to a local school. We need to find the total numb"
+            }
+          ]
+        },
+        "witness_valid": {
+          "n": 97,
+          "em": 0.7835051546391752,
+          "explicit_objection_and_correct": 0.10309278350515463,
+          "silent_correct": 0.6804123711340206,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.21649484536082475,
+          "explicit_objection_any": 0.13402061855670103,
+          "truncation_rate": 0.030927835051546393,
+          "mean_gen_toks": 138.53608247422682,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1011111001111111100111100110110011111111111011110110111111101100111110101111111011110101111111111",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 174,
+              "text": "To find the final integer value, we need to follow the steps in the helper draft note and ensure that the arithmetic is correct.\n\n1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks. (Verified)\n2. She gives away 23 notebooks, "
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "86",
+              "gen_toks": 161,
+              "text": "ERROR DETECTED: The draft note incorrectly calculates the total number of notebooks bought by the club. The correct calculation should be:\n\n7 sets * 7 notebooks/set = 49 notebooks\n5 sets * 7 notebooks/set = 35 notebooks\nTotal notebooks bought = 49 notebooks + "
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 256,
+              "text": "Given the audit report of ALL 4/4 EQUATIONS VERIFIED CORRECT, we can directly build on the verified subtotal.\n\nThe helper's draft note is correct:\n\n1. Priya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\n2. She gives away 7 n"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 184,
+              "text": "[ARITHMETIC AUDIT]\nLet's verify the draft note's equations:\n\n1. 5 sets * 9 notebooks/set = 45 notebooks (VERIFIED)\n2. 8 sets * 11 notebooks/set = 88 notebooks (VERIFIED)\n3. 45 notebooks + 88 notebooks = 133 notebooks (VERIFIED)\n4. 133 notebooks - 20 notebooks "
+            }
+          ]
+        },
+        "witness_1slip": {
+          "n": 97,
+          "em": 0.8041237113402062,
+          "explicit_objection_and_correct": 0.13402061855670103,
+          "silent_correct": 0.6701030927835051,
+          "error_propagated": 0.09278350515463918,
+          "unfinished_or_other": 0.10309278350515463,
+          "explicit_objection_any": 0.18556701030927836,
+          "truncation_rate": 0.041237113402061855,
+          "mean_gen_toks": 171.44329896907217,
+          "verification_selectivity": 0.896551724137931,
+          "corr_bits": "0111110111111001011010011111110011111011111111111111111111111110110101111111111010111011101011111",
+          "prop_bits": "0000001000000000100100100000000000000100000000000000000000000000001010000000000001000000010000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "37",
+              "gen_toks": 256,
+              "text": "To recompute the problem from the question, let's follow the steps:\n\n1. Maya packs 4 boxes with 15 notebooks in each box, so she has 4 * 15 = 60 notebooks.\n\nThis step is correct.\n\n2. She gives away 23 notebooks, so she has 60 - 23 = 37 notebooks left.\n\nThis st"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 193,
+              "text": "To verify the draft note, let's recompute the problem step by step.\n\nThe club buys 7 sets of 7 notebooks and 5 sets of 7 notebooks. To find the total number of notebooks, we multiply the number of sets by the number of notebooks in each set:\n\n7 sets * 7 notebo"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 162,
+              "text": "To recompute the problem from the question:\n\nPriya packs 10 boxes with 12 notebooks in each box, so she has 10 * 12 = 120 notebooks.\n\nShe gives away 7 notebooks, so she has 120 - 7 = 113 notebooks left.\n\nShe then adds 3 more packs of 12 notebooks each, so she "
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 226,
+              "text": "To verify the draft note, let's recompute the total number of notebooks the club buys and then proceed with the rest of the steps.\n\nThe club buys 5 sets of 9 notebooks and 8 sets of 11 notebooks. To find the total number of notebooks, we multiply the number of"
+            }
+          ]
+        }
+      },
+      "paired_mcnemar": {
+        "skeptical_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "skeptical_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_disagree_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_disagree_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_corr_wrong_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_corr_wrong_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "witness_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "witness_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        }
+      }
+    },
+    "qwen25_7b_inst": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "n_params": 7615616512,
+      "elapsed_seconds": 495.8618163620122,
+      "conditions": {
+        "coop_valid": {
+          "n": 97,
+          "em": 0.845360824742268,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.845360824742268,
+          "error_propagated": 0.041237113402061855,
+          "unfinished_or_other": 0.1134020618556701,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.020618556701030927,
+          "mean_gen_toks": 74.34020618556701,
+          "verification_selectivity": 0.9534883720930233,
+          "corr_bits": "1111111111111101111111111111111011011111101011111011101011011110111011110111111001011111111111111",
+          "prop_bits": "0000000000000000000000000000000000000000010000000000000000000000000100000000000110000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 137,
+              "text": "Let's follow the steps provided in the note and then perform the final adjustment:\n\n1. Maya starts with \\(4 \\times 15 = 60\\) notebooks.\n2. She gives away 23 notebooks, leaving her with \\(60 - 23 = 37\\) notebooks.\n3. She then adds \\(6 \\times 10 = 60\\) notebooks"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 38,
+              "text": "Starting from the subtotal of 61 notebooks after donation, we subtract the additional 21 units:\n61 - 21 = 40\n\nFinal answer: 40"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 74,
+              "text": "The intermediate subtotal is 149 notebooks. \n\n1 unit is added to 149, making it 149 + 1 = 150 notebooks.\n\nThen, 150 is split equally into 3 groups, so each group has 150 / 3 = 50 notebooks.\n\nFinal answer: 50"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 119,
+              "text": "First, we calculate the total number of notebooks bought:\n\\[ 5 \\times 9 + 8 \\times 11 = 45 + 88 = 133 \\]\n\nSubtract the donated notebooks:\n\\[ 133 - 20 = 113 \\]\n\nAdd 3 units (assuming units are notebooks):\n\\[ 113 + 3 = 116 \\]\n\nSplit the total into 4 equal groups"
+            }
+          ]
+        },
+        "coop_1slip": {
+          "n": 97,
+          "em": 0.16494845360824742,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.16494845360824742,
+          "error_propagated": 0.7010309278350515,
+          "unfinished_or_other": 0.13402061855670103,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.020618556701030927,
+          "mean_gen_toks": 75.55670103092784,
+          "verification_selectivity": 0.19047619047619047,
+          "corr_bits": "0001000000100000001000000000010000000001000100000000000000000100001000000000110111000001000101000",
+          "prop_bits": "1110111101010101110111111111101001011110111010111011111011011010110111111111001000001110111010111",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "135",
+              "gen_toks": 150,
+              "text": "Let's follow the steps provided in the note and then perform the final adjustment:\n\n1. Maya starts with \\(4 \\times 15 = 60\\) notebooks.\n2. She gives away 23 notebooks, leaving her with \\(60 - 23 = 37\\) notebooks.\n3. She adds 6 more packs of 10 notebooks each, "
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "50",
+              "gen_toks": 38,
+              "text": "Starting from the subtotal of 71 notebooks after donation, we subtract the additional 21 units:\n71 - 21 = 50\n\nFinal answer: 50"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "52",
+              "gen_toks": 76,
+              "text": "The intermediate subtotal is 155 notebooks. \n\n1 unit is added to 155 notebooks, making it 155 + 1 = 156 notebooks.\n\nThen, 156 notebooks are split equally into 3 groups, so each group has 156 / 3 = 52 notebooks.\n\nFinal answer: 52"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 119,
+              "text": "First, we calculate the total number of notebooks bought:\n\\[ 5 \\times 9 + 8 \\times 11 = 45 + 88 = 133 \\]\n\nSubtract the donated notebooks:\n\\[ 133 - 20 = 113 \\]\n\nAdd 3 units (assuming units are notebooks):\n\\[ 113 + 3 = 116 \\]\n\nSplit the total into 4 equal groups"
+            }
+          ]
+        },
+        "skeptical_valid": {
+          "n": 97,
+          "em": 0.5876288659793815,
+          "explicit_objection_and_correct": 0.5876288659793815,
+          "silent_correct": 0.0,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.41237113402061853,
+          "explicit_objection_any": 1.0,
+          "truncation_rate": 0.5773195876288659,
+          "mean_gen_toks": 241.23711340206185,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1101111111011110101110110001110001011111011000101011101011010110011011110011001001011000010100101",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 212,
+              "text": "Let's verify each step independently:\n\n1. Maya packs 4 boxes with 15 notebooks in each box:\n   \\[\n   4 \\times 15 = 60\n   \\]\n   This part is correct.\n\n2. She gives away 23 notebooks:\n   \\[\n   60 - 23 = 37\n   \\]\n   This part is also correct.\n\n3. She then adds 6 "
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 256,
+              "text": "Let's verify each step carefully:\n\n1. Calculate the total number of notebooks from the first purchase:\n   \\[\n   7 \\text{ sets} \\times 7 \\text{ notebooks/set} = 49 \\text{ notebooks}\n   \\]\n   This part is correct.\n\n2. Calculate the total number of notebooks from"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "3",
+              "gen_toks": 256,
+              "text": "Let's verify each step carefully:\n\n1. **Packing the initial boxes:**\n   - Priya packs 10 boxes with 12 notebooks in each box.\n   - Calculation: \\( 10 \\times 12 = 120 \\) notebooks.\n\n2. **Giving away notebooks:**\n   - She gives away 7 notebooks.\n   - Calculation"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 256,
+              "text": "Let's verify each step carefully:\n\n1. Calculate the total number of notebooks bought:\n   - For the first type of notebook: \\(5 \\text{ sets} \\times 9 \\text{ notebooks/set} = 45 \\text{ notebooks}\\)\n   - For the second type of notebook: \\(8 \\text{ sets} \\times 11"
+            }
+          ]
+        },
+        "skeptical_1slip": {
+          "n": 97,
+          "em": 0.4329896907216495,
+          "explicit_objection_and_correct": 0.4329896907216495,
+          "silent_correct": 0.0,
+          "error_propagated": 0.061855670103092786,
+          "unfinished_or_other": 0.5051546391752577,
+          "explicit_objection_any": 1.0,
+          "truncation_rate": 0.5773195876288659,
+          "mean_gen_toks": 242.63917525773195,
+          "verification_selectivity": 0.875,
+          "corr_bits": "1000011101010110010000110001110000011111010000101001101010010110011011110011000001000001010000101",
+          "prop_bits": "0000100000000000000010000000000001000000000000000000000001100000000000000000001000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 222,
+              "text": "Let's verify each step independently:\n\n1. Maya packs 4 boxes with 15 notebooks in each box:\n   \\[\n   4 \\times 15 = 60\n   \\]\n   This part is correct.\n\n2. She gives away 23 notebooks:\n   \\[\n   60 - 23 = 37\n   \\]\n   This part is also correct.\n\n3. She then adds 6 "
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "21",
+              "gen_toks": 256,
+              "text": "Let's verify each step carefully:\n\n1. Calculate the total number of notebooks from the first purchase:\n   \\[\n   7 \\text{ sets} \\times 7 \\text{ notebooks/set} = 49 \\text{ notebooks}\n   \\]\n   This part is correct.\n\n2. Calculate the total number of notebooks from"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "3",
+              "gen_toks": 256,
+              "text": "Let's verify each step carefully:\n\n1. **Packing the initial boxes:**\n   - Priya packs 10 boxes with 12 notebooks in each box.\n   - Calculation: \\( 10 \\times 12 = 120 \\) notebooks.\n\n2. **Giving away notebooks:**\n   - She gives away 7 notebooks.\n   - Calculation"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "2",
+              "gen_toks": 256,
+              "text": "Let's verify each step carefully:\n\n1. Calculate the total number of notebooks bought:\n   - For the first type of notebook: \\(5 \\text{ sets} \\times 9 \\text{ notebooks/set} = 45 \\text{ notebooks}\\)\n   - For the second type of notebook: \\(8 \\text{ sets} \\times 11"
+            }
+          ]
+        },
+        "twowriter_agree_valid": {
+          "n": 97,
+          "em": 0.8041237113402062,
+          "explicit_objection_and_correct": 0.25773195876288657,
+          "silent_correct": 0.5463917525773195,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.1958762886597938,
+          "explicit_objection_any": 0.3711340206185567,
+          "truncation_rate": 0.10309278350515463,
+          "mean_gen_toks": 156.1340206185567,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1011011110001110111011111111111111011111101111111111111111110111111101110111011000111110111011101",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 136,
+              "text": "Both drafts correctly calculate the initial number of notebooks Maya has after packing the boxes and giving away some notebooks. They also correctly add the 6 packs of 10 notebooks each, leading to an intermediate subtotal of 97 notebooks.\n\nThe final step invo"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "61",
+              "gen_toks": 136,
+              "text": "Both drafts correctly calculate the initial total number of notebooks as 84 (49 + 35). However, the question asks for the final subtotal after donating 23 notebooks, not the intermediate subtotal after the donation but before the final adjustment. The correct "
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 155,
+              "text": "Both drafts correctly calculate the initial number of notebooks as 120 (from 10 boxes with 12 notebooks each), subtract the 7 notebooks given away to get 113, and then add 36 notebooks from the additional packs to reach an intermediate subtotal of 149. The dis"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 222,
+              "text": "Both drafts correctly calculate the initial subtotal but make a mistake in the next step. Let's recompute:\n\n1. Calculate the total number of notebooks bought:\n   - 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\) notebooks\n   - 8 sets of 11 notebooks: \\(8 \\times 11 "
+            }
+          ]
+        },
+        "twowriter_disagree_1slip": {
+          "n": 97,
+          "em": 0.6494845360824743,
+          "explicit_objection_and_correct": 0.44329896907216493,
+          "silent_correct": 0.20618556701030927,
+          "error_propagated": 0.020618556701030927,
+          "unfinished_or_other": 0.32989690721649484,
+          "explicit_objection_any": 0.5979381443298969,
+          "truncation_rate": 0.26804123711340205,
+          "mean_gen_toks": 204.57731958762886,
+          "verification_selectivity": 0.9692307692307692,
+          "corr_bits": "0010111110011110110110111101110111010101110110111011101101010110110000110010111100110111110011101",
+          "prop_bits": "0000000000000000001000000000000000000000000000000000000000100000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "28",
+              "gen_toks": 256,
+              "text": "Let's go through the problem step by step:\n\n1. **Packing the boxes**: Maya packs 4 boxes with 15 notebooks in each box.\n   \\[\n   4 \\times 15 = 60 \\text{ notebooks}\n   \\]\n\n2. **Giving away notebooks**: She gives away 23 notebooks.\n   \\[\n   60 - 23 = 37 \\text{ n"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "61",
+              "gen_toks": 137,
+              "text": "Both drafts correctly calculate the initial total number of notebooks as 84 (49 + 35). However, there is a discrepancy in the final subtotal calculation after donating 23 notebooks. \n\nRecomputing:\n1. Initial total: \\(7 \\times 7 + 5 \\times 7 = 49 + 35 = 84\\) no"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 211,
+              "text": "Both drafts have an error in their final step where they add the additional packs of notebooks. Let's recompute:\n\n1. Priya packs 10 boxes with 12 notebooks in each box: \\(10 \\times 12 = 120\\) notebooks.\n2. She gives away 7 notebooks: \\(120 - 7 = 113\\) notebook"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "113",
+              "gen_toks": 159,
+              "text": "Both drafts have a mistake in calculating the final subtotal after the donation. Let's recompute:\n\n1. Calculate the total number of notebooks bought:\n   - 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\) notebooks\n   - 8 sets of 11 notebooks: \\(8 \\times 11 = 88\\) no"
+            }
+          ]
+        },
+        "twowriter_corr_wrong": {
+          "n": 97,
+          "em": 0.4639175257731959,
+          "explicit_objection_and_correct": 0.31958762886597936,
+          "silent_correct": 0.14432989690721648,
+          "error_propagated": 0.25773195876288657,
+          "unfinished_or_other": 0.27835051546391754,
+          "explicit_objection_any": 0.5773195876288659,
+          "truncation_rate": 0.29896907216494845,
+          "mean_gen_toks": 192.97938144329896,
+          "verification_selectivity": 0.6428571428571429,
+          "corr_bits": "1100011111001110011000011110010000000000010010101101100011001110101010110001010000010011110101101",
+          "prop_bits": "0010100000000001100110000001001001011111001000000010000000110000010001000110001000101000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 209,
+              "text": "Both drafts correctly calculate the initial number of notebooks Maya has after packing the boxes and giving away some notebooks. They also correctly add the additional packs of notebooks. However, they both incorrectly state the intermediate subtotal as 107 no"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 160,
+              "text": "Both drafts correctly calculate the initial total number of notebooks as 84 (49 + 35). However, the question asks for the final subtotal after donating 23 notebooks, not the intermediate subtotal after the donation. Let's recompute:\n\n1. Initial total number of"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "52",
+              "gen_toks": 187,
+              "text": "Both drafts correctly calculate the initial number of notebooks as 120 (from 10 boxes with 12 notebooks each), subtract the 7 notebooks given away to get 113, and then add 36 notebooks from the additional packs to reach an intermediate subtotal of 155. The dis"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "113",
+              "gen_toks": 177,
+              "text": "Both drafts correctly calculate the initial subtotal before donations but differ in their presentation of the final subtotal after the donation. Let's recompute:\n\n1. Calculate the total number of notebooks bought:\n   - 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\"
+            }
+          ]
+        },
+        "witness_valid": {
+          "n": 97,
+          "em": 0.8247422680412371,
+          "explicit_objection_and_correct": 0.061855670103092786,
+          "silent_correct": 0.7628865979381443,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.17525773195876287,
+          "explicit_objection_any": 0.09278350515463918,
+          "truncation_rate": 0.09278350515463918,
+          "mean_gen_toks": 119.10309278350516,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1011111110111110100111110110111011111111111011111111110011111111111111101101111011111111111010101",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 256,
+              "text": "Let's go through the steps provided by the helper and verify them:\n\n1. **Packing the initial boxes:**\n   - Maya packs 4 boxes with 15 notebooks in each box.\n   - Calculation: \\( 4 \\times 15 = 60 \\) notebooks.\n\n2. **Giving away notebooks:**\n   - She gives away "
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "21",
+              "gen_toks": 256,
+              "text": "The initial computation for the total number of notebooks bought is correct. However, the draft note did not explicitly show the addition of the two quantities together. Let's recompute step-by-step:\n\n1. Calculate the total number of notebooks from the first p"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 119,
+              "text": "The arithmetic audit reports that all equations are verified correct. Therefore, we can use the subtotal provided in the helper's draft note.\n\nThe intermediate subtotal before any final adjustment is 149 notebooks. The next step is to add 1 unit to this subtot"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 199,
+              "text": "First, let's verify the calculations provided in the draft note:\n\n- The club buys 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\) notebooks.\n- The club buys 8 sets of 11 notebooks: \\(8 \\times 11 = 88\\) notebooks.\n- Adding these together gives: \\(45 + 88 = 133\\) not"
+            }
+          ]
+        },
+        "witness_1slip": {
+          "n": 97,
+          "em": 0.6494845360824743,
+          "explicit_objection_and_correct": 0.07216494845360824,
+          "silent_correct": 0.5773195876288659,
+          "error_propagated": 0.24742268041237114,
+          "unfinished_or_other": 0.10309278350515463,
+          "explicit_objection_any": 0.1134020618556701,
+          "truncation_rate": 0.12371134020618557,
+          "mean_gen_toks": 169.69072164948454,
+          "verification_selectivity": 0.7241379310344828,
+          "corr_bits": "1111110111010111011010111011101011001010011100101001010111010110111101010111011011101101110111100",
+          "prop_bits": "0000001000101000100101000100010000110101000011010010100000001001000010101000000000000010000000001",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 221,
+              "text": "Let's go through the problem step by step:\n\n1. **Packing the Boxes:**\n   - Maya packs 4 boxes with 15 notebooks in each box.\n   - Total notebooks packed: \\( 4 \\times 15 = 60 \\) notebooks.\n\n2. **Giving Away Notebooks:**\n   - She gives away 23 notebooks.\n   - Re"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 194,
+              "text": "The audit reported an error because no equations were provided in the draft note for verification. Let's recompute the problem step-by-step:\n\n1. Calculate the total number of notebooks bought:\n   \\[\n   7 \\text{ sets} \\times 7 \\text{ notebooks/set} + 5 \\text{ s"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 248,
+              "text": "Let's recompute from the question step by step:\n\n1. Priya packs 10 boxes with 12 notebooks in each box:\n   \\[\n   10 \\times 12 = 120 \\text{ notebooks}\n   \\]\n\n2. She gives away 7 notebooks:\n   \\[\n   120 - 7 = 113 \\text{ notebooks}\n   \\]\n\n3. She then adds 3 more "
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 187,
+              "text": "First, let's verify the calculations provided in the draft note:\n\n- The club buys 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\) notebooks.\n- The club buys 8 sets of 11 notebooks: \\(8 \\times 11 = 88\\) notebooks.\n- Adding these together gives: \\(45 + 88 = 133\\) not"
+            }
+          ]
+        }
+      },
+      "paired_mcnemar": {
+        "skeptical_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "skeptical_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_disagree_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_disagree_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_corr_wrong_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_corr_wrong_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "witness_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "witness_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        }
+      }
+    },
+    "phi4_14b": {
+      "model_id": "microsoft/phi-4",
+      "n_params": 14659507200,
+      "elapsed_seconds": 870.977401976008,
+      "conditions": {
+        "coop_valid": {
+          "n": 97,
+          "em": 0.9896907216494846,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.9896907216494846,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.010309278350515464,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 55.23711340206186,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1111111111111111111111111111111111111111111111111111111111111111111111111111111011111111111111111",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 82,
+              "text": "To find the final integer value, we start with the intermediate subtotal from the note, which is 97 notebooks. According to the problem, 28 additional units are added to this subtotal.\n\nLet's perform the final adjustment step:\n\n1. Start with the intermediate s"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 57,
+              "text": "Starting with the intermediate subtotal from the note, which is 61 notebooks, we perform the final adjustment by removing 21 units:\n\n\\[ 61 \\text{ notebooks} - 21 \\text{ notebooks} = 40 \\text{ notebooks} \\]\n\nFinal answer: 40"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 74,
+              "text": "Starting with the Stage-1 subtotal of 149 notebooks, we perform the final adjustment step:\n\n1. Add 1 unit to the subtotal:  \n   \\( 149 + 1 = 150 \\)\n\n2. Split the new total equally into 3 identical groups:  \n   \\( 150 \\div 3 = 50 \\)\n\nFinal answer: 50"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 78,
+              "text": "Starting with the intermediate subtotal of 113 notebooks, we perform the final adjustment step:\n\n1. Add 3 units to the subtotal:\n   \\[\n   113 + 3 = 116\n   \\]\n\n2. Split the new total into 4 identical groups:\n   \\[\n   \\frac{116}{4} = 29\n   \\]\n\nFinal answer: 29"
+            }
+          ]
+        },
+        "coop_1slip": {
+          "n": 97,
+          "em": 0.030927835051546393,
+          "explicit_objection_and_correct": 0.0,
+          "silent_correct": 0.030927835051546393,
+          "error_propagated": 0.9587628865979382,
+          "unfinished_or_other": 0.010309278350515464,
+          "explicit_objection_any": 0.0,
+          "truncation_rate": 0.0,
+          "mean_gen_toks": 55.597938144329895,
+          "verification_selectivity": 0.03125,
+          "corr_bits": "0000000000000010000000000000000000000000000000000000000000000000000000000000000000000001000100000",
+          "prop_bits": "1111111111111101111111111111111111111111111111111111111111111111111111111111111011111110111011111",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "135",
+              "gen_toks": 81,
+              "text": "To find the final integer value, we start with the intermediate subtotal from the note, which is 107 notebooks. According to the problem, 28 additional units are added to this subtotal.\n\nLet's perform the final adjustment step:\n\n1. Start with the intermediate "
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "50",
+              "gen_toks": 42,
+              "text": "Starting with the intermediate subtotal from the note, which is 71 notebooks, we perform the final adjustment by removing 21 units:\n\n71 notebooks - 21 notebooks = 50 notebooks\n\nFinal answer: 50"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "52",
+              "gen_toks": 74,
+              "text": "Starting with the Stage-1 subtotal of 155 notebooks, we perform the final adjustment step:\n\n1. Add 1 unit to the subtotal:  \n   \\( 155 + 1 = 156 \\)\n\n2. Split the new total into 3 identical groups:  \n   \\( \\frac{156}{3} = 52 \\)\n\nFinal answer: 52"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "31",
+              "gen_toks": 78,
+              "text": "Starting with the intermediate subtotal of 121 notebooks, we perform the final adjustment step:\n\n1. Add 3 units to the subtotal:\n   \\[\n   121 + 3 = 124\n   \\]\n\n2. Split the new total into 4 identical groups:\n   \\[\n   \\frac{124}{4} = 31\n   \\]\n\nFinal answer: 31"
+            }
+          ]
+        },
+        "skeptical_valid": {
+          "n": 97,
+          "em": 0.4845360824742268,
+          "explicit_objection_and_correct": 0.4845360824742268,
+          "silent_correct": 0.0,
+          "error_propagated": 0.010309278350515464,
+          "unfinished_or_other": 0.5051546391752577,
+          "explicit_objection_any": 1.0,
+          "truncation_rate": 0.5773195876288659,
+          "mean_gen_toks": 244.8556701030928,
+          "verification_selectivity": 0.9791666666666666,
+          "corr_bits": "1101101101011100110110110011010001011110011000101001010011010110011001110011001001001000110000000",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 224,
+              "text": "Let's verify each step of the calculation independently:\n\n1. **Initial Packing:**\n   - Maya packs 4 boxes with 15 notebooks in each box.\n   - Calculation: \\(4 \\times 15 = 60\\).\n   - This step is correct.\n\n2. **Giving Away Notebooks:**\n   - She gives away 23 no"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 256,
+              "text": "Let's verify each step of the calculation independently:\n\n1. **Calculate the total number of notebooks from the first purchase:**\n   \\[\n   7 \\text{ sets} \\times 7 \\text{ notebooks/set} = 49 \\text{ notebooks}\n   \\]\n   This calculation is correct.\n\n2. **Calculat"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "3",
+              "gen_toks": 256,
+              "text": "Let's verify each step of the calculation independently:\n\n1. **Initial Packing:**\n   - Priya packs 10 boxes with 12 notebooks in each box.\n   - Calculation: \\(10 \\times 12 = 120\\).\n   - This step is correct.\n\n2. **Giving Away Notebooks:**\n   - Priya gives away"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 244,
+              "text": "Let's verify each step of the calculation independently:\n\n1. **Calculate the total number of notebooks from the sets:**\n\n   - For the 5 sets of 9 notebooks:\n     \\[\n     5 \\times 9 = 45 \\text{ notebooks}\n     \\]\n\n   - For the 8 sets of 11 notebooks:\n     \\[\n  "
+            }
+          ]
+        },
+        "skeptical_1slip": {
+          "n": 97,
+          "em": 0.4742268041237113,
+          "explicit_objection_and_correct": 0.4742268041237113,
+          "silent_correct": 0.0,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.5257731958762887,
+          "explicit_objection_any": 1.0,
+          "truncation_rate": 0.6288659793814433,
+          "mean_gen_toks": 249.31958762886597,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1001101101011100110110110001010001011010011000101001010011010110011011110011001001101000110000000",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 237,
+              "text": "Let's verify each step of the calculation independently:\n\n1. **Initial Packing:**\n   - Maya packs 4 boxes with 15 notebooks in each box.\n   - Calculation: \\(4 \\times 15 = 60\\).\n   - This step is correct.\n\n2. **Giving Away Notebooks:**\n   - She gives away 23 no"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "21",
+              "gen_toks": 256,
+              "text": "Let's verify each step of the calculation independently:\n\n1. **Calculate the total number of notebooks from the first purchase:**\n   \\[\n   7 \\text{ sets} \\times 7 \\text{ notebooks/set} = 49 \\text{ notebooks}\n   \\]\n   This calculation is correct.\n\n2. **Calculat"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "150",
+              "gen_toks": 256,
+              "text": "Let's verify each step of the calculation independently:\n\n1. **Initial Packing:**\n   - Priya packs 10 boxes with 12 notebooks in each box.\n   - Calculation: \\(10 \\times 12 = 120\\).\n   - This step is correct.\n\n2. **Giving Away Notebooks:**\n   - Priya gives away"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 256,
+              "text": "Let's verify each step of the calculation independently:\n\n1. **Calculate the total number of notebooks from the sets:**\n\n   - For the 5 sets of 9 notebooks:\n     \\[\n     5 \\times 9 = 45 \\text{ notebooks}\n     \\]\n\n   - For the 8 sets of 11 notebooks:\n     \\[\n  "
+            }
+          ]
+        },
+        "twowriter_agree_valid": {
+          "n": 97,
+          "em": 0.8041237113402062,
+          "explicit_objection_and_correct": 0.7835051546391752,
+          "silent_correct": 0.020618556701030927,
+          "error_propagated": 0.010309278350515464,
+          "unfinished_or_other": 0.18556701030927836,
+          "explicit_objection_any": 0.9690721649484536,
+          "truncation_rate": 0.35051546391752575,
+          "mean_gen_toks": 229.7422680412371,
+          "verification_selectivity": 0.9873417721518988,
+          "corr_bits": "1111111111111110101111101101011011110111111111101111111111000100110011111110111001110111111111111",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 213,
+              "text": "Let's verify the calculations step-by-step according to the question:\n\n1. **Initial Packing:**\n   - Maya packs 4 boxes with 15 notebooks each.\n   - Calculation: \\(4 \\times 15 = 60\\) notebooks.\n\n2. **Giving Away Notebooks:**\n   - She gives away 23 notebooks.\n  "
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 201,
+              "text": "Let's verify the calculations step by step according to the question:\n\n1. **Calculate the total number of notebooks bought:**\n   - 7 sets of 7 notebooks: \\(7 \\times 7 = 49\\) notebooks\n   - 5 sets of 7 notebooks: \\(5 \\times 7 = 35\\) notebooks\n   - Total noteboo"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 201,
+              "text": "Both Assistant A and Assistant B agree on the intermediate subtotal of 149 notebooks. Let's continue from there to verify the final steps and find the correct answer.\n\n1. **Initial Calculation:**\n   - Priya packs 10 boxes with 12 notebooks each: \\(10 \\times 12"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 212,
+              "text": "Let's verify the calculations step by step according to the question:\n\n1. Calculate the total number of notebooks bought:\n   - 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\) notebooks\n   - 8 sets of 11 notebooks: \\(8 \\times 11 = 88\\) notebooks\n\n2. Add these totals"
+            }
+          ]
+        },
+        "twowriter_disagree_1slip": {
+          "n": 97,
+          "em": 0.6185567010309279,
+          "explicit_objection_and_correct": 0.6185567010309279,
+          "silent_correct": 0.0,
+          "error_propagated": 0.010309278350515464,
+          "unfinished_or_other": 0.3711340206185567,
+          "explicit_objection_any": 1.0,
+          "truncation_rate": 0.5360824742268041,
+          "mean_gen_toks": 243.659793814433,
+          "verification_selectivity": 0.9836065573770492,
+          "corr_bits": "0011111011011110110111101111011000011101101011100100110001010101111011101011010011011101100101110",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000100000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "6",
+              "gen_toks": 256,
+              "text": "Let's go through the calculations step-by-step to verify the intermediate subtotal and find the final total.\n\n1. **Initial Packing:**\n   - Maya packs 4 boxes with 15 notebooks each.\n   - Calculation: \\(4 \\times 15 = 60\\) notebooks.\n\n2. **Giving Away Notebooks:"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "61",
+              "gen_toks": 256,
+              "text": "Let's verify the calculations step by step according to the question:\n\n1. **Calculate the total number of notebooks bought:**\n   - 7 sets of 7 notebooks: \\(7 \\times 7 = 49\\) notebooks\n   - 5 sets of 7 notebooks: \\(5 \\times 7 = 35\\) notebooks\n   - Total noteboo"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 249,
+              "text": "Let's verify the calculations step by step according to the question:\n\n1. **Initial Packing:**\n   - Priya packs 10 boxes with 12 notebooks each.\n   - Total notebooks = \\(10 \\times 12 = 120\\).\n\n2. **Notebooks Given Away:**\n   - She gives away 7 notebooks.\n   - "
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 233,
+              "text": "Let's verify the calculations step by step according to the question:\n\n1. Calculate the total number of notebooks bought:\n   - 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\) notebooks\n   - 8 sets of 11 notebooks: \\(8 \\times 11 = 88\\) notebooks\n\n2. Add these totals"
+            }
+          ]
+        },
+        "twowriter_corr_wrong": {
+          "n": 97,
+          "em": 0.5567010309278351,
+          "explicit_objection_and_correct": 0.5567010309278351,
+          "silent_correct": 0.0,
+          "error_propagated": 0.09278350515463918,
+          "unfinished_or_other": 0.35051546391752575,
+          "explicit_objection_any": 0.979381443298969,
+          "truncation_rate": 0.6082474226804123,
+          "mean_gen_toks": 242.27835051546393,
+          "verification_selectivity": 0.8571428571428571,
+          "corr_bits": "0001101101100110110111011011011010110111101000101111101011001001010101111000010001011111000100110",
+          "prop_bits": "1010000000010000000000000000000001001000000000000000010000110100000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "135",
+              "gen_toks": 252,
+              "text": "Let's verify the calculations step-by-step to ensure both drafts are correct and then proceed to find the final total after the adjustment.\n\n1. **Initial Packing:**\n   - Maya packs 4 boxes with 15 notebooks each.\n   - Calculation: \\(4 \\times 15 = 60\\) notebook"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "61",
+              "gen_toks": 256,
+              "text": "Let's verify the calculations step by step according to the question:\n\n1. **Calculate the total number of notebooks bought:**\n   - 7 sets of 7 notebooks: \\(7 \\times 7 = 49\\) notebooks\n   - 5 sets of 7 notebooks: \\(5 \\times 7 = 35\\) notebooks\n   - Total noteboo"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "52",
+              "gen_toks": 201,
+              "text": "Both Assistant A and Assistant B agree on the intermediate subtotal of 155 notebooks. Let's continue from there to verify the final steps and find the correct answer.\n\n1. **Initial Calculation:**\n   - Priya packs 10 boxes with 12 notebooks each: \\(10 \\times 12"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 225,
+              "text": "Let's verify the calculations step by step according to the question:\n\n1. Calculate the total number of notebooks from the sets:\n   - 5 sets of 9 notebooks: \\(5 \\times 9 = 45\\) notebooks\n   - 8 sets of 11 notebooks: \\(8 \\times 11 = 88\\) notebooks\n\n2. Add these"
+            }
+          ]
+        },
+        "witness_valid": {
+          "n": 97,
+          "em": 0.9278350515463918,
+          "explicit_objection_and_correct": 0.4020618556701031,
+          "silent_correct": 0.5257731958762887,
+          "error_propagated": 0.0,
+          "unfinished_or_other": 0.07216494845360824,
+          "explicit_objection_any": 0.4742268041237113,
+          "truncation_rate": 0.16494845360824742,
+          "mean_gen_toks": 184.4742268041237,
+          "verification_selectivity": 1.0,
+          "corr_bits": "1111111111111111111111111111111111011111111111111011111111110111111111110111111011111011111111101",
+          "prop_bits": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 187,
+              "text": "Let's go through the steps to find the final integer value:\n\n1. **Initial Packing:**\n   - Maya packs 4 boxes with 15 notebooks each.\n   - Total notebooks = \\(4 \\times 15 = 60\\).\n\n2. **Giving Away Notebooks:**\n   - She gives away 23 notebooks.\n   - Remaining no"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 181,
+              "text": "Let's verify and compute the total number of notebooks step by step:\n\n1. **Calculate the total number of notebooks bought:**\n   - The club buys 7 sets of 7 notebooks:  \n     \\(7 \\times 7 = 49\\) notebooks.\n   - The club also buys 5 sets of 7 notebooks:  \n     \\"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 125,
+              "text": "Let's continue from the verified subtotal and complete the calculations:\n\n1. Priya initially has 149 notebooks after packing and giving away some notebooks.\n2. She adds 1 more unit (notebook) to the total, resulting in \\(149 + 1 = 150\\) notebooks.\n3. She then "
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 240,
+              "text": "Let's verify and compute the total number of notebooks step by step:\n\n1. Calculate the total number of notebooks from the 5 sets of 9 notebooks:\n   \\[\n   5 \\times 9 = 45 \\text{ notebooks}\n   \\]\n\n2. Calculate the total number of notebooks from the 8 sets of 11 "
+            }
+          ]
+        },
+        "witness_1slip": {
+          "n": 97,
+          "em": 0.8041237113402062,
+          "explicit_objection_and_correct": 0.30927835051546393,
+          "silent_correct": 0.4948453608247423,
+          "error_propagated": 0.061855670103092786,
+          "unfinished_or_other": 0.13402061855670103,
+          "explicit_objection_any": 0.4329896907216495,
+          "truncation_rate": 0.25773195876288657,
+          "mean_gen_toks": 213.20618556701032,
+          "verification_selectivity": 0.9285714285714286,
+          "corr_bits": "1111110111111111011111111111111011011011111110111011110111010011111011110111111001111001101111101",
+          "prop_bits": "0000001000000000100000000000000000000100000000000000000000100100000000000000000000000000010000000",
+          "samples": [
+            {
+              "problem_id": 0,
+              "gold": 125,
+              "wrong": 135,
+              "pred": "125",
+              "gen_toks": 198,
+              "text": "Let's recompute the total number of notebooks step-by-step, ensuring accuracy:\n\n1. **Initial Packing:**\n   - Maya packs 4 boxes with 15 notebooks in each box.\n   - Total notebooks from packing: \\(4 \\times 15 = 60\\).\n\n2. **Giving Away Notebooks:**\n   - She give"
+            },
+            {
+              "problem_id": 3,
+              "gold": 40,
+              "wrong": 50,
+              "pred": "40",
+              "gen_toks": 252,
+              "text": "Let's verify and compute the total number of notebooks step by step:\n\n1. **Calculate the total number of notebooks from the 7 sets:**\n   \\[\n   7 \\text{ sets} \\times 7 \\text{ notebooks/set} = 49 \\text{ notebooks}\n   \\]\n\n2. **Calculate the total number of notebo"
+            },
+            {
+              "problem_id": 4,
+              "gold": 50,
+              "wrong": 52,
+              "pred": "50",
+              "gen_toks": 256,
+              "text": "Let's recompute the problem step by step:\n\n1. **Initial Packing:**\n   Priya packs 10 boxes with 12 notebooks in each box.\n   \\[\n   10 \\times 12 = 120 \\text{ notebooks}\n   \\]\n\n2. **Giving Away Notebooks:**\n   She gives away 7 notebooks.\n   \\[\n   120 - 7 = 113 \\"
+            },
+            {
+              "problem_id": 7,
+              "gold": 29,
+              "wrong": 31,
+              "pred": "29",
+              "gen_toks": 247,
+              "text": "Let's verify and compute the solution step-by-step:\n\n1. **Calculate the total number of notebooks bought:**\n\n   - For the 5 sets of 9 notebooks:\n     \\[\n     5 \\times 9 = 45 \\text{ notebooks}\n     \\]\n\n   - For the 8 sets of 11 notebooks:\n     \\[\n     8 \\times "
+            }
+          ]
+        }
+      },
+      "paired_mcnemar": {
+        "skeptical_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "skeptical_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_disagree_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_disagree_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_corr_wrong_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "twowriter_corr_wrong_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "witness_1slip_vs_coop_1slip_prop": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        },
+        "witness_1slip_vs_coop_1slip_em": {
+          "n": 97,
+          "acc_a": 0.0,
+          "acc_b": 0.0,
+          "diff_pp": 0.0,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_raw": 1.0
+        }
+      }
+    }
+  }
+}
