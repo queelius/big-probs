@@ -21,6 +21,7 @@ import subprocess
 import sys
 import time
 from typing import Any
+import urllib.request
 
 import numpy as np
 
@@ -38,23 +39,36 @@ from track2_h2.exp038_paper2a_style_shift_and_doc_mechanism import build_control
 
 JUDGES_XL: list[tuple[str, str, str, int, int]] = [
     # (short_name, model_id, quant, batch_size, chunk_size)
-    ("qwen25_32b", "Qwen/Qwen2.5-32B-Instruct", "bf16", 16, 450),
-    ("qwen25_coder_32b", "Qwen/Qwen2.5-Coder-32B-Instruct", "bf16", 16, 450),
-    ("qwen25_72b_nf4", "Qwen/Qwen2.5-72B-Instruct", "4bit", 8, 300),
+    ("qwen25_32b", "Qwen/Qwen2.5-32B-Instruct", "bf16", 16, 600),
+    ("qwen25_coder_32b", "Qwen/Qwen2.5-Coder-32B-Instruct", "bf16", 16, 600),
+    ("llama33_70b_nf4", "unsloth/Llama-3.3-70B-Instruct-bnb-4bit", "bf16", 16, 600),
 ]
 
 
+def _load_clab_hub_and_token() -> tuple[str, str]:
+    cfg_path = Path.home() / ".clab" / "config.json"
+    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+    hub = str(cfg.get("hub_url") or cfg.get("hub") or "http://192.168.0.204:8787").rstrip("/")
+    tok = str(cfg.get("token") or "")
+    return hub, tok
+
+
 def call_zerogpu(payload: dict[str, Any], quota_seconds: int = 230) -> dict[str, Any]:
-    """Call `bigprobs_xl` via `clab zerogpu run` so the hub tracks included daily quota cleanly."""
-    cmd = [
-        "clab", "zerogpu", "run", "bigprobs_xl",
-        "--quota-seconds", str(quota_seconds),
-        "--input", json.dumps(payload),
-    ]
-    proc = subprocess.run(cmd, text=True, capture_output=True, check=False)
-    if proc.returncode != 0:
-        raise RuntimeError(f"clab zerogpu run failed (rc={proc.returncode}):\nSTDOUT: {proc.stdout}\nSTDERR: {proc.stderr}")
-    raw = json.loads(proc.stdout)
+    """Call `bigprobs_xl` via hub HTTP `/api/zerogpu/run` (avoids OS argv size limits while tracking quota)."""
+    hub, tok = _load_clab_hub_and_token()
+    body = json.dumps(
+        {
+            "endpoint": "bigprobs_xl",
+            "data": [payload],
+            "quota_seconds": int(quota_seconds),
+        }
+    ).encode("utf-8")
+    headers = {"Content-Type": "application/json"}
+    if tok:
+        headers["Authorization"] = f"Bearer {tok}"
+    req = urllib.request.Request(f"{hub}/api/zerogpu/run", data=body, headers=headers, method="POST")
+    with urllib.request.urlopen(req, timeout=300) as resp:
+        raw = json.loads(resp.read().decode("utf-8"))
     outputs = raw.get("outputs")
     if isinstance(outputs, list) and outputs:
         return outputs[0]
@@ -92,34 +106,45 @@ def score_judge_chunked(
             print(f"  [cache hit] {short_name}: {len(unique_pairs)} pairs loaded from {cache_file}", flush=True)
             return dict(zip(unique_pairs, cached["margins"])), cached["meta"]
 
-    # Warmup model weights into Space local NVMe cache first so inference chunks stay fast (<90s)
-    print(f"=== ZeroGPU xlarge warmup: {short_name} ({model_id}, {quant}) ===", flush=True)
-    w_res = call_zerogpu({"action": "warmup", "model_id": model_id, "quant": quant}, quota_seconds=230)
-    print(f"  warmup done in {w_res.get('elapsed_s')}s on {w_res.get('device')} ({w_res.get('vram_gb')} GB)", flush=True)
+    warmed_flag = cache_dir / f"{short_name}.warmed"
+    if warmed_flag.exists():
+        w_res = json.loads(warmed_flag.read_text(encoding="utf-8"))
+        print(f"  [warmup cached] {short_name} already on Space NVMe", flush=True)
+    else:
+        print(f"=== ZeroGPU xlarge warmup: {short_name} ({model_id}, {quant}) ===", flush=True)
+        w_res = call_zerogpu({"action": "warmup", "model_id": model_id, "quant": quant}, quota_seconds=230)
+        warmed_flag.write_text(json.dumps(w_res), encoding="utf-8")
+        print(f"  warmup done in {w_res.get('elapsed_s')}s on {w_res.get('device')} ({w_res.get('vram_gb')} GB)", flush=True)
 
     items = [{"user": unified_rubric_text(sp, cd)} for sp, cd in unique_pairs]
     margins: list[float] = []
     chunk_times: list[float] = []
-    for s in range(0, len(items), chunk_size):
+    for c_idx, s in enumerate(range(0, len(items), chunk_size)):
+        c_file = cache_dir / f"{short_name}_chunk{c_idx}.json"
         sub = items[s : s + chunk_size]
-        res = call_zerogpu(
-            {
-                "action": "score_yesno",
-                "model_id": model_id,
-                "quant": quant,
-                "batch_size": batch_size,
-                "max_length": 768,
-                "items": sub,
-            },
-            quota_seconds=230,
-        )
+        if c_file.exists():
+            res = json.loads(c_file.read_text(encoding="utf-8"))
+            print(f"  [{short_name}] chunk {c_idx} cache hit ({len(res['margins'])} items)", flush=True)
+        else:
+            res = call_zerogpu(
+                {
+                    "action": "score_yesno",
+                    "model_id": model_id,
+                    "quant": quant,
+                    "batch_size": batch_size,
+                    "max_length": 768,
+                    "items": sub,
+                },
+                quota_seconds=230,
+            )
+            c_file.write_text(json.dumps(res), encoding="utf-8")
+            print(
+                f"  [{short_name}] chunk {s}..{s+len(sub)}/{len(items)} done in {res.get('elapsed_s')}s "
+                f"(load={res.get('load_s')}s)",
+                flush=True,
+            )
         margins.extend(res["margins"])
         chunk_times.append(float(res.get("elapsed_s", 0.0)))
-        print(
-            f"  [{short_name}] chunk {s}..{s+len(sub)}/{len(items)} done in {res.get('elapsed_s')}s "
-            f"(load={res.get('load_s')}s)",
-            flush=True,
-        )
 
     meta = {
         "model_id": model_id,
@@ -136,7 +161,7 @@ def score_judge_chunked(
 
 def main() -> None:
     ap = argparse.ArgumentParser(description="EXP-054: Paper 2A 32B-72B Code Judge Scaling on ZeroGPU xlarge")
-    ap.add_argument("--judges", type=str, default="qwen25_32b,qwen25_coder_32b,qwen25_72b_nf4")
+    ap.add_argument("--judges", type=str, default="qwen25_32b,qwen25_coder_32b,llama33_70b_nf4")
     ap.add_argument("--output", type=str, default="track2_h2/results/exp054_zerogpu_32b_72b_paper2a_summary.json")
     args = ap.parse_args()
 
