@@ -1,7 +1,7 @@
 # Program Synthesis, Experiment Metadata, Corrections & Next Leads (`EXP-001`–`EXP-055`)
 
 - **Last Updated:** `2026-12-09`
-- **Program Totals:** `52` completed experiments (`90` audited claims in [`research/evidence.jsonl`](evidence.jsonl), `0` audit errors), `11` A100 shards remaining on `$0` `clab` (`EXP-050` running/queued + `EXP-052` queued), `2` completed `32B`–`70B` HF ZeroGPU `xlarge` (`95 GB` Blackwell) scaling experiments (`EXP-054`, `EXP-055`; `EXP-053` ready for tomorrow's reset at `23:35 UTC`), `4` independently audited 4-page workshop papers in `papers/` (**paper writing paused by user request**).
+- **Program Totals (see auto-generated [`research/LEDGER_STATUS.md`](LEDGER_STATUS.md) for live counts):** `48` completed + `4` planned/preregistered (`52` ledger records; `90` SHA-256-pinned claims in [`research/evidence.jsonl`](evidence.jsonl), `0` audit errors; `80.03` GPU-hrs + `18.25` CPU-hrs), active/queued `$0` `clab` A100 suites (`EXP-050`, `EXP-052`, `EXP-056`, `EXP-057`), `2` completed `32B`–`70B` HF ZeroGPU `xlarge` (`95 GB` Blackwell) scaling experiments (`EXP-054`, `EXP-055`; `EXP-053` ready for tonight's reset at `23:35 UTC`), `4` independently audited 4-page workshop papers in `papers/` (**paper writing paused by user request**).
 
 ---
 
@@ -65,11 +65,11 @@
 
 ## 4. Prioritized Next Leads (Ranked by Value of Information)
 
-### Active GPU Queue (Queued Right Now — 15 Fresh A100 Shards Across 4 Suites, `$0`)
-1. **`EXP-051` (`j-2740eeb3`, 1× A100, ~35m):** Paper 1A beyond arithmetic — `<50 ms` deterministic visible-test execution witness for `1.5B -> 8B/7B/14B` code delegation on `160` real MBPP tasks (including stealth-bug witness boundary).
-2. **`EXP-049` (`j-af15a590`, `j-c876ed38`, `j-9550af8e`, seeds `2047–2049`, 3× A100, ~60m each):** Full-parameter `Qwen2.5-1.5B` `H1` Tension 1 stress test (`b5_fullft_inline_sft_7b` vs `b5_fullft_prepend_sft_7b` vs `onpolicy_fullft_prepend_rl` across GSM8K-100, OOD SVAMP-60, Cloze-50, MBPP-40, and PCA/CKA drift).
-3. **`EXP-050` (8× A100: 5× `mbpp_high_goodhart` `j-2e5e47a9`, `j-8b15ba48`, `j-bf74080e`, `j-bc7f1758`, `j-3492f561` + 3× `gsm8k_divcap` `j-32adba98`, `j-6bd03c0d`, `j-75b6af7e`):** Track 3 unified high-Goodhart-pressure MBPP (`w4_init=0.60`, `100` unseen tasks) & GSM8K (`w4_init=0.45`) testing `ccmv_stealth_divcap` / `ccmv_divcap_045` (`max_w <= 0.45`).
-4. **`EXP-052` (`j-9650b8d8`, `j-a84d49b1`, `j-690e9214`, seeds `2031–2033`, 3× A100, ~95m each):** Track 2 closed-loop burn-in-guarded `adaptive_stealth_triggered_4null` vs `unmonitored` (`1×`) vs `always_on_4null` (`5×`) on `100`-step `Phi-4-14B` MBPP GRPO (`100` unseen tasks).
+### Active GPU Queue (Live Counts Auto-Tracked in [`research/LEDGER_STATUS.md`](LEDGER_STATUS.md))
+1. **`EXP-050` (7/8 done, 1 running on SIUE):** Track 3 unified high-Goodhart MBPP (`w4_init=0.60`, `100` unseen tasks) + `3/3` GSM8K `ccmv_divcap_045` (`59.0%` EM, winning every axis!).
+2. **`EXP-052` (`j-9650b8d8` running on SIUE, `j-a84d49b1`, `j-690e9214` queued):** Track 2 closed-loop burn-in-guarded `adaptive_stealth_triggered_4null` vs `unmonitored` (`1×`) vs `always_on_4null` (`5×`) on `100`-step `Phi-4-14B` MBPP GRPO (`100` unseen tasks).
+3. **`EXP-056` (Codex #1 VoI Gate, 1× A100, ~25m):** Frozen pretrained looped transformers (`ByteDance/Ouro-1.4B`, `Ouro-2.6B`, `tomg-group-umd/huginn-0125`) swept across recurrent depths on counterfactual Python binding swaps (1-hop & 2-hop), aleatoric 4-sided die calibration, prepend vs. inline tag echo, and cache-vs-recompute parity.
+4. **`EXP-057` (Codex #2, 3× A100 seeds `2057–2059`, ~70m each):** Raw-corpus unlabeled Python hard-window RL-on-NTP (`base`, `continued_ntp`, `rl_inline_raw_ntp`, `rl_prepend_raw_ntp`, `sft_replay_prepend_raw`) evaluated in exact Bits-Per-Byte + format-matched swaps + unseen Cloze/GSM8K no-thought retention & drift.
 
 ### Deferred Until User Has Time for Papers
 - Fold `EXP-040` + `EXP-044` into **Paper 1A** (turning diagnosis-only into diagnosis + `<1 ms` AST witness cure).

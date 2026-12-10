@@ -17,6 +17,7 @@ Usage examples (run from phase1_pilot/ or repo root):
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import re
@@ -130,6 +131,33 @@ def _values_match(actual: Any, expected: Any, tol: float = 1e-4) -> bool:
     return actual == expected
 
 
+def file_sha256(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(65536), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def git_last_commit_for_path(rel_path: str, repo_root: Path = REPO_ROOT) -> str | None:
+    proc = subprocess.run(
+        ["git", "log", "-n", "1", "--format=%h", "--", rel_path],
+        cwd=repo_root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    sha = proc.stdout.strip()
+    return sha if proc.returncode == 0 and sha else None
+
+
+def is_cpu_hardware(hw: str | None) -> bool:
+    s = (hw or "").lower()
+    if any(k in s for k in ("gpu", "a100", "h100", "h200", "l4", "t4", "blackwell", "zerogpu", "rtx", "cuda")):
+        return False
+    return "cpu" in s
+
+
 def audit_research(
     *,
     repo_root: Path = REPO_ROOT,
@@ -138,6 +166,7 @@ def audit_research(
     questions_path: Path = DEFAULT_QUESTIONS,
     backlog_path: Path = DEFAULT_BACKLOG,
     check_git: bool = True,
+    reject_moving_refs: bool = True,
 ) -> list[str]:
     """Return a list of audit error messages (empty list == 100% consistent)."""
     errors: list[str] = []
@@ -239,9 +268,22 @@ def audit_research(
             continue
 
         if check_git:
-            sha = ev.get("git_commit")
-            if sha and not git_commit_exists(str(sha), repo_root):
-                errors.append(f"{cid}: evidence.git_commit {sha!r} not found in Git history")
+            for sha_field in ("git_commit", "code_commit", "artifact_commit"):
+                sha = ev.get(sha_field)
+                if not sha:
+                    continue
+                if reject_moving_refs and str(sha).strip().upper() == "HEAD":
+                    errors.append(f"{cid}: evidence.{sha_field} uses moving ref 'HEAD' (pin an immutable commit SHA)")
+                elif not git_commit_exists(str(sha), repo_root):
+                    errors.append(f"{cid}: evidence.{sha_field} {sha!r} not found in Git history")
+
+        expected_sha256 = ev.get("artifact_sha256")
+        if expected_sha256:
+            actual_sha256 = file_sha256(art_path)
+            if actual_sha256 != str(expected_sha256).strip().lower():
+                errors.append(
+                    f"{cid}: artifact SHA-256 mismatch on {rel_art!r} — expected {expected_sha256}, got {actual_sha256}"
+                )
 
         if rel_art.endswith(".json"):
             if rel_art not in json_cache:
@@ -375,14 +417,112 @@ def render_summary_markdown(
 
     completed = [e for e in experiments if e.get("status") == "completed"]
     planned = [e for e in experiments if e.get("status") in ("planned", "preregistered")]
-    total_hrs = sum(float(e.get("compute_hours") or 0.0) for e in completed)
+    gpu_hrs = sum(float(e.get("compute_hours") or 0.0) for e in completed if not is_cpu_hardware(e.get("hardware")))
+    cpu_hrs = sum(float(e.get("compute_hours") or 0.0) for e in completed if is_cpu_hardware(e.get("hardware")))
+    total_hrs = gpu_hrs + cpu_hrs
     lines.extend([
         "",
-        f"## Ledger Totals: {len(completed)} completed, {len(planned)} planned/preregistered, "
+        f"## Ledger Totals: {len(completed)} completed, {len(planned)} planned/preregistered "
+        f"({len(experiments)} total records), "
         f"{len(claims)} structured claims ({len(claims) - len(superseded)} active), "
-        f"{total_hrs:.3f} logged compute-hours.",
+        f"{gpu_hrs:.2f} GPU-hours + {cpu_hrs:.2f} CPU-hours ({total_hrs:.2f} total logged compute-hours).",
     ])
     return "\n".join(lines)
+
+
+def render_ledger_status_markdown(
+    experiments: list[dict[str, Any]],
+    claims: list[dict[str, Any]],
+    *,
+    repo_root: Path = REPO_ROOT,
+    questions_path: Path = DEFAULT_QUESTIONS,
+) -> str:
+    """Auto-generate a drift-free status dashboard directly from JSONL registries and prereg files."""
+    exp_by_id = {e["exp_id"]: e for e in experiments if e.get("exp_id")}
+    claims_by_exp: dict[str, list[str]] = defaultdict(list)
+    for c in claims:
+        if c.get("exp_id") and c.get("claim_id"):
+            claims_by_exp[c["exp_id"]].append(c["claim_id"])
+
+    prereg_dir = repo_root / "research" / "prereg"
+    prereg_ids = sorted(p.stem for p in prereg_dir.glob("EXP-*.md")) if prereg_dir.exists() else []
+    unlogged_prereg = [pid for pid in prereg_ids if pid not in exp_by_id]
+
+    lines = [
+        "# Generated Research Ledger Status (`mine_research.py render-status`)",
+        "",
+        "> **Do not hand-edit.** Generated directly from `research/experiments.jsonl`, `research/evidence.jsonl`, and `research/prereg/*.md`.",
+        "",
+        render_summary_markdown(experiments, claims, questions_path),
+        "",
+        "## Preregistered Experiments Not Yet Logged as Completed",
+        "",
+    ]
+    if unlogged_prereg:
+        lines.append("| Exp ID | Preregistration File | Ledger Status |")
+        lines.append("| :--- | :--- | :---: |")
+        for pid in unlogged_prereg:
+            lines.append(f"| `{pid}` | `research/prereg/{pid}.md` | `preregistered / queued` |")
+    else:
+        lines.append("_None — every preregistered experiment is logged._")
+
+    planned_rows = [e for e in experiments if e.get("status") != "completed"]
+    if planned_rows:
+        lines.extend(["", "## Non-Completed Ledger Entries", "", "| Exp ID | Status | Title |", "| :--- | :---: | :--- |"])
+        for e in planned_rows:
+            lines.append(f"| `{e['exp_id']}` | `{e.get('status')}` | {e.get('title', '—')} |")
+
+    completed = [e for e in experiments if e.get("status") == "completed"]
+    lines.extend([
+        "",
+        f"## Completed Experiments ({len(completed)} Verified)",
+        "",
+        "| Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |",
+        "| :--- | :--- | ---: | :---: | :--- | :--- | :--- |",
+    ])
+    for e in reversed(completed):
+        eid = e["exp_id"]
+        unit = "CPU-hr" if is_cpu_hardware(e.get("hardware")) else "GPU-hr"
+        hrs = float(e.get("compute_hours") or 0.0)
+        cids = ", ".join(f"`{x}`" for x in claims_by_exp.get(eid, [])) or "—"
+        art = (e.get("artifacts") or {}).get("local_metrics") or "—"
+        lines.append(f"| `{eid}` | {e.get('date', '—')} | {hrs:.2f} | {unit} | {cids} | `{art}` | `{e.get('verdict', '—')}` |")
+    return "\n".join(lines) + "\n"
+
+
+def pin_evidence_provenance(
+    *,
+    repo_root: Path = REPO_ROOT,
+    evidence_path: Path = DEFAULT_EVIDENCE,
+) -> tuple[int, int]:
+    """Backfill immutable `artifact_sha256` and replace moving `HEAD` refs with exact artifact commits."""
+    claims = load_jsonl(evidence_path)
+    n_sha_added = 0
+    n_head_fixed = 0
+    for c in claims:
+        ev = c.get("evidence")
+        if not isinstance(ev, dict):
+            continue
+        rel = ev.get("artifact")
+        if not rel:
+            continue
+        art_path = repo_root / rel
+        if art_path.exists():
+            digest = file_sha256(art_path)
+            if ev.get("artifact_sha256") != digest:
+                ev["artifact_sha256"] = digest
+                n_sha_added += 1
+        art_commit = git_last_commit_for_path(rel, repo_root)
+        if art_commit and not ev.get("artifact_commit"):
+            ev["artifact_commit"] = art_commit
+        if str(ev.get("git_commit") or "").strip().upper() == "HEAD":
+            if art_commit:
+                ev["git_commit"] = art_commit
+                n_head_fixed += 1
+    with evidence_path.open("w", encoding="utf-8") as f:
+        for c in claims:
+            f.write(json.dumps(c, ensure_ascii=False) + "\n")
+    return n_sha_added, n_head_fixed
 
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
@@ -397,6 +537,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p_aud.add_argument("--no-git", action="store_true", help="Skip Git commit existence checks")
 
     sub.add_parser("summary", help="Print the hypothesis evidence matrix and compute totals")
+
+    p_rs = sub.add_parser("render-status", help="Auto-generate drift-free LEDGER_STATUS.md from JSONL + prereg")
+    p_rs.add_argument("--output", type=Path, default=REPO_ROOT / "research" / "LEDGER_STATUS.md")
+
+    sub.add_parser("pin-evidence", help="Pin artifact_sha256 and replace moving HEAD refs in evidence.jsonl")
 
     p_q = sub.add_parser("query", help="Filter and export structured evidence claims")
     p_q.add_argument("--rq", default=None, help="Filter by RQ or hypothesis ID (e.g., H1, RQ-01)")
@@ -433,6 +578,15 @@ def main(argv: list[str] | None = None) -> int:
     clms = load_jsonl(args.evidence)
     if args.cmd == "summary":
         print(render_summary_markdown(exps, clms, args.questions))
+        return 0
+    if args.cmd == "render-status":
+        md = render_ledger_status_markdown(exps, clms, questions_path=args.questions)
+        args.output.write_text(md, encoding="utf-8")
+        print(f"Wrote {args.output} ({len(exps)} records, {len(clms)} claims)")
+        return 0
+    if args.cmd == "pin-evidence":
+        n_sha, n_head = pin_evidence_provenance(evidence_path=args.evidence)
+        print(f"Pinned {n_sha} artifact_sha256 digests and replaced {n_head} moving HEAD refs in {args.evidence}")
         return 0
 
     matched = filter_claims(
