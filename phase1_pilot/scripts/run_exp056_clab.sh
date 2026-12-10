@@ -20,11 +20,8 @@ export PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True
 export TOKENIZERS_PARALLELISM=false
 export PYTHONUNBUFFERED=1
 
-if [[ -x /project/alex_phd/envs/vllm/bin/python ]]; then
-  PY_CMD=(/project/alex_phd/envs/vllm/bin/python)
-else
-  PY_CMD=(uv run --no-project --python 3.12 --with torch --with transformers --with accelerate --with numpy --with safetensors --with sentencepiece --with protobuf python)
-fi
+# Both Ouro-1.4B/2.6B (transformers 4.55) and Huginn-0125 (transformers 4.44) require transformers 4.x.
+PY_CMD=(uv run --no-project --python 3.12 --with torch --with 'transformers==4.55.4' --with accelerate --with numpy --with safetensors --with sentencepiece --with protobuf python)
 
 "${PY_CMD[@]}" -c "import torch; print('torch:', torch.__version__, 'gpu:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu')"
 "${PY_CMD[@]}" phase1_pilot/scripts/exp056_looped_counterfactual_and_echo_probe.py \

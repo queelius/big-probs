@@ -239,27 +239,39 @@ def run_ouro_model(
     all_prompts: list[str],
     device: torch.device,
     dtype: torch.dtype,
-    batch_size: int = 8,
+    batch_size: int = 1,
 ) -> tuple[Any, dict[int, torch.Tensor], dict[str, Any]]:
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
     if tok.pad_token_id is None:
         tok.pad_token_id = tok.eos_token_id
     tok.padding_side = "left"
-    model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype, trust_remote_code=True).to(device)
+    cfg = AutoConfig.from_pretrained(model_id, trust_remote_code=True)
+    if not hasattr(cfg, "pad_token_id") or cfg.pad_token_id is None:
+        cfg.pad_token_id = tok.pad_token_id
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id, config=cfg, torch_dtype=dtype, trust_remote_code=True
+    ).to(device)
     model.eval()
     n_params = sum(p.numel() for p in model.parameters())
     total_ut = int(getattr(model.config, "total_ut_steps", 4))
 
-    # Extract logits at ALL UT steps R=1..total_ut in a single pass via model.model(...) + lm_head!
+    # Extract logits at ALL UT steps R=1..total_ut in a single pass via model.model(...) + lm_head.
+    # Use unpadded single-prompt passes when batch_size==1 to avoid left-padding RoPE position skew.
     logits_chunks: dict[int, list[torch.Tensor]] = {r: [] for r in range(1, total_ut + 1)}
     gate_probs_sum = np.zeros(total_ut, dtype=np.float64)
     gate_n = 0
 
     for s in range(0, len(all_prompts), batch_size):
         sub = all_prompts[s : s + batch_size]
-        enc = tok(sub, return_tensors="pt", padding=True, truncation=True, max_length=768).to(device)
+        enc = tok(
+            sub,
+            return_tensors="pt",
+            padding=(len(sub) > 1),
+            truncation=True,
+            max_length=768,
+        ).to(device)
         _, hidden_list, gate_list = model.model(
             input_ids=enc["input_ids"],
             attention_mask=enc["attention_mask"],
@@ -313,33 +325,38 @@ def run_huginn_model(
     depths: list[int],
     device: torch.device,
     dtype: torch.dtype,
-    batch_size: int = 8,
+    batch_size: int = 1,
 ) -> tuple[Any, dict[int, torch.Tensor], dict[str, Any]]:
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoConfig, AutoModelForCausalLM, AutoTokenizer
 
     tok = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
     if tok.pad_token_id is None:
         tok.pad_token_id = tok.eos_token_id
     tok.padding_side = "left"
-    model = AutoModelForCausalLM.from_pretrained(model_id, dtype=dtype, trust_remote_code=True).to(device)
+    cfg = AutoConfig.from_pretrained(model_id, trust_remote_code=True)
+    if not hasattr(cfg, "pad_token_id") or cfg.pad_token_id is None:
+        cfg.pad_token_id = tok.pad_token_id
+    model = AutoModelForCausalLM.from_pretrained(
+        model_id, config=cfg, torch_dtype=dtype, trust_remote_code=True
+    ).to(device)
     model.eval()
     n_params = sum(p.numel() for p in model.parameters())
 
+    # Huginn's forward() ignores attention_mask (prepared_attn_mask = None), so always score unpadded (bs=1).
     logits_by_depth: dict[int, torch.Tensor] = {}
     for r in depths:
         chunks = []
-        for s in range(0, len(all_prompts), batch_size):
-            sub = all_prompts[s : s + batch_size]
-            enc = tok(sub, return_tensors="pt", padding=True, truncation=True, max_length=768).to(device)
+        r_tensor = torch.tensor(r, device=device)
+        for pr in all_prompts:
+            enc = tok(pr, return_tensors="pt", truncation=True, max_length=768).to(device)
             out = model(
                 input_ids=enc["input_ids"],
-                attention_mask=enc["attention_mask"],
-                num_steps=torch.tensor(r, device=device),
+                num_steps=r_tensor,
                 use_cache=False,
             )
             chunks.append(out.logits[:, -1, :].float().cpu())
         logits_by_depth[r] = torch.cat(chunks, dim=0)
-        print(f"  [huginn] depth R={r} scored ({len(all_prompts)} prompts)", flush=True)
+        print(f"  [huginn] depth R={r} scored ({len(all_prompts)} prompts, unpadded)", flush=True)
 
     # Battery D: Cache vs full-recompute parity check at fixed R=4
     parity_max_diff = float("nan")
@@ -374,7 +391,7 @@ def main() -> None:
     ap.add_argument("--n-2hop", type=int, default=40)
     ap.add_argument("--n-die", type=int, default=80)
     ap.add_argument("--n-gsm8k", type=int, default=50)
-    ap.add_argument("--batch-size", type=int, default=8)
+    ap.add_argument("--batch-size", type=int, default=1)
     ap.add_argument("--output-dir", type=str, default="phase1_pilot/runs/exp056")
     args = ap.parse_args()
 

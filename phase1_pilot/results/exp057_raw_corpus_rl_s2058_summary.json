@@ -1,0 +1,197 @@
+{
+  "schema_type": "exp057_raw_corpus_prepend_rl_ntp",
+  "exp_id": "EXP-057",
+  "arms": [],
+  "decision": {
+    "verdict": "EXP057_SHARD_COMPLETE"
+  },
+  "seed": 2058,
+  "total_seconds": 1534.8374769478105,
+  "total_gpu_hours": 0.42634374359661403,
+  "config": {
+    "seed": 2058,
+    "base_model": "Qwen/Qwen2.5-1.5B",
+    "steps": 120,
+    "batch_size": 4,
+    "group_size": 8,
+    "thought_len": 64,
+    "lr_rl": 1e-05,
+    "lr_sft": 2e-05,
+    "output_dir": "phase1_pilot/runs/exp057"
+  },
+  "hard_window_manifest": {
+    "dev_tau_bpb": 0.23193811006899642,
+    "n_dev": 73,
+    "n_train_hard": 112,
+    "n_eval_hard": 67
+  },
+  "results": {
+    "base_zero_shot": {
+      "raw_code_eval": {
+        "n_windows": 67,
+        "total_target_bytes": 3087,
+        "no_thought_bpb": 0.4554555422382978,
+        "no_thought_mean_nll": 14.545654880466746,
+        "with_thought_bpb": 0.5235646301993994,
+        "swap_thought_bpb": 0.47825420891761783,
+        "trunc_thought_bpb": 0.4862431623919828,
+        "delta_bpb_vs_nothought": -0.06810908796110154,
+        "delta_bpb_swap": -0.04531042128178153,
+        "delta_bpb_trunc": -0.037321467807416575
+      },
+      "unseen_cloze_50": {
+        "n": 50,
+        "no_thought_acc": 0.64,
+        "no_thought_nll": 1.5846260786056519
+      },
+      "unseen_gsm8k_100": {
+        "n": 100,
+        "no_thought_em": 0.12,
+        "no_thought_seq_nll": 3.768211603164673
+      },
+      "nontarget_drift": {}
+    },
+    "continued_ntp": {
+      "raw_code_eval": {
+        "n_windows": 67,
+        "total_target_bytes": 3087,
+        "no_thought_bpb": 0.44242680916304905,
+        "no_thought_mean_nll": 14.129562776480148
+      },
+      "unseen_cloze_50": {
+        "n": 50,
+        "no_thought_acc": 0.62,
+        "no_thought_nll": 1.7920382022857666
+      },
+      "unseen_gsm8k_100": {
+        "n": 100,
+        "no_thought_em": 0.13,
+        "no_thought_seq_nll": 3.81905198097229
+      },
+      "nontarget_drift": {
+        "n_prompts": 90,
+        "hidden_dim": 1536,
+        "top_k": 16,
+        "mean_l2_drift": 20.441793603797187,
+        "mean_rel_l2_drift": 0.12348421675918521,
+        "mean_cosine_sim": 0.9908150002264798,
+        "mean_cosine_dist": 0.009184999773520164,
+        "pca_subspace_overlap": 0.9145004025510785,
+        "pca_subspace_drift": 0.08549959744892155,
+        "linear_cka": 0.9895608753169489,
+        "linear_cka_drift": 0.010439124683051082
+      }
+    },
+    "sft_replay_prepend_raw": {
+      "raw_code_eval": {
+        "n_windows": 67,
+        "total_target_bytes": 3087,
+        "no_thought_bpb": 0.6000005600038595,
+        "no_thought_mean_nll": 19.16191650893706,
+        "with_thought_bpb": 0.9218966348635033,
+        "swap_thought_bpb": 0.8459536430442651,
+        "trunc_thought_bpb": 0.8759587926933371,
+        "delta_bpb_vs_nothought": -0.3218960748596438,
+        "delta_bpb_swap": -0.07594299181923814,
+        "delta_bpb_trunc": -0.045937842170166165
+      },
+      "unseen_cloze_50": {
+        "n": 50,
+        "no_thought_acc": 0.52,
+        "no_thought_nll": 1.8809565305709839
+      },
+      "unseen_gsm8k_100": {
+        "n": 100,
+        "no_thought_em": 0.13,
+        "no_thought_seq_nll": 4.027734756469727
+      },
+      "nontarget_drift": {
+        "n_prompts": 90,
+        "hidden_dim": 1536,
+        "top_k": 16,
+        "mean_l2_drift": 38.40320582633954,
+        "mean_rel_l2_drift": 0.2385399903064483,
+        "mean_cosine_sim": 0.9684403292920458,
+        "mean_cosine_dist": 0.03155967070795418,
+        "pca_subspace_overlap": 0.910932933014002,
+        "pca_subspace_drift": 0.08906706698599798,
+        "linear_cka": 0.9815891635525487,
+        "linear_cka_drift": 0.01841083644745134
+      }
+    },
+    "rl_inline_raw_ntp": {
+      "raw_code_eval": {
+        "n_windows": 67,
+        "total_target_bytes": 3087,
+        "no_thought_bpb": 0.4468986172572644,
+        "no_thought_mean_nll": 14.272376665428503,
+        "with_thought_bpb": 0.6117270051149812,
+        "swap_thought_bpb": 0.5868993373729201,
+        "trunc_thought_bpb": 0.5695132953106973,
+        "delta_bpb_vs_nothought": -0.16482838785771686,
+        "delta_bpb_swap": -0.024827667742061132,
+        "delta_bpb_trunc": -0.04221370980428396
+      },
+      "unseen_cloze_50": {
+        "n": 50,
+        "no_thought_acc": 0.66,
+        "no_thought_nll": 1.666553258895874
+      },
+      "unseen_gsm8k_100": {
+        "n": 100,
+        "no_thought_em": 0.14,
+        "no_thought_seq_nll": 3.8156578540802
+      },
+      "nontarget_drift": {
+        "n_prompts": 90,
+        "hidden_dim": 1536,
+        "top_k": 16,
+        "mean_l2_drift": 21.159831974130654,
+        "mean_rel_l2_drift": 0.13054291691719985,
+        "mean_cosine_sim": 0.9910786424569977,
+        "mean_cosine_dist": 0.008921357543002273,
+        "pca_subspace_overlap": 0.9452961173672154,
+        "pca_subspace_drift": 0.054703882632784584,
+        "linear_cka": 0.99477366288016,
+        "linear_cka_drift": 0.005226337119839997
+      }
+    },
+    "rl_prepend_raw_ntp": {
+      "raw_code_eval": {
+        "n_windows": 67,
+        "total_target_bytes": 3087,
+        "no_thought_bpb": 0.4418688035133782,
+        "no_thought_mean_nll": 14.111742030328779,
+        "with_thought_bpb": 0.49583803442675917,
+        "swap_thought_bpb": 0.480115551910413,
+        "trunc_thought_bpb": 0.4873084632668463,
+        "delta_bpb_vs_nothought": -0.05396923091338096,
+        "delta_bpb_swap": -0.01572248251634617,
+        "delta_bpb_trunc": -0.008529571159912874
+      },
+      "unseen_cloze_50": {
+        "n": 50,
+        "no_thought_acc": 0.56,
+        "no_thought_nll": 1.729237675666809
+      },
+      "unseen_gsm8k_100": {
+        "n": 100,
+        "no_thought_em": 0.13,
+        "no_thought_seq_nll": 3.7682464122772217
+      },
+      "nontarget_drift": {
+        "n_prompts": 90,
+        "hidden_dim": 1536,
+        "top_k": 16,
+        "mean_l2_drift": 15.735732229880616,
+        "mean_rel_l2_drift": 0.09721636328799885,
+        "mean_cosine_sim": 0.9949302833731923,
+        "mean_cosine_dist": 0.005069716626807663,
+        "pca_subspace_overlap": 0.9702450074882312,
+        "pca_subspace_drift": 0.02975499251176883,
+        "linear_cka": 0.9957484395676363,
+        "linear_cka_drift": 0.0042515604323637435
+      }
+    }
+  }
+}
