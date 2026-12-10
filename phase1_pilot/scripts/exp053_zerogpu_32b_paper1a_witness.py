@@ -205,7 +205,7 @@ def main() -> None:
         toks = [int(g["gen_toks"]) for g in gens]
         truncs = [int(g["truncated"]) for g in gens]
         preds = [extract_final_int(t) for t in texts]
-        dec = decompose_four_way(texts, preds, matched_probs, truncs, toks)
+        dec = decompose_four_way(texts, preds, toks, args.max_new, matched_probs)
         conditions_out[cname] = dec
         print(
             f"  [32B | {cname:16s}] EM={dec['em']*100:5.1f}%  prop={dec['error_propagated']*100:5.1f}%  "
