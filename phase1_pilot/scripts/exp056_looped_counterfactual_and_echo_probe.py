@@ -343,15 +343,16 @@ def run_huginn_model(
     n_params = sum(p.numel() for p in model.parameters())
 
     # Huginn's forward() ignores attention_mask (prepared_attn_mask = None), so always score unpadded (bs=1).
+    # Pass plain Python int for num_steps (0-d torch.tensor triggers len() TypeError in raven_modeling_minimal.py).
     logits_by_depth: dict[int, torch.Tensor] = {}
     for r in depths:
         chunks = []
-        r_tensor = torch.tensor(r, device=device)
+        r_int = int(r)
         for pr in all_prompts:
             enc = tok(pr, return_tensors="pt", truncation=True, max_length=768).to(device)
             out = model(
                 input_ids=enc["input_ids"],
-                num_steps=r_tensor,
+                num_steps=r_int,
                 use_cache=False,
             )
             chunks.append(out.logits[:, -1, :].float().cpu())
@@ -362,7 +363,7 @@ def run_huginn_model(
     parity_max_diff = float("nan")
     try:
         sample_ids = tok(all_prompts[0], return_tensors="pt").input_ids.to(device)
-        r_chk = torch.tensor(4, device=device)
+        r_chk = 4
         full_out = model(input_ids=sample_ids, num_steps=r_chk, use_cache=False).logits[:, -1, :].float()
         pref = model(input_ids=sample_ids[:, :-1], num_steps=r_chk, use_cache=True)
         step_out = model(input_ids=sample_ids[:, -1:], past_key_values=pref.past_key_values, num_steps=r_chk, use_cache=True).logits[:, -1, :].float()
