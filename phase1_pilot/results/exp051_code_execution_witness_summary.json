@@ -1,0 +1,504 @@
+{
+  "schema_type": "exp051_code_execution_witness",
+  "exp_id": "EXP-051",
+  "arms": [],
+  "decision": {
+    "verdict": "EXP051_COMPLETE"
+  },
+  "total_seconds": 1383.880890862085,
+  "total_gpu_hours": 0.38441135857280134,
+  "config": {
+    "writer_model": "Qwen/Qwen2.5-1.5B",
+    "n_tasks": 160,
+    "max_new": 384,
+    "batch_size": 16,
+    "output_dir": "phase1_pilot/runs/exp051"
+  },
+  "stage1_bucket_counts": {
+    "valid": 59,
+    "buggy_visible": 90,
+    "stealth_bug": 11
+  },
+  "readers": {
+    "llama31_8b_inst": {
+      "model_id": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "elapsed_seconds": 417.8497640409041,
+      "conditions": {
+        "self_only": {
+          "overall_gold_pass": 0.125,
+          "overall_mean_toks": 45.5,
+          "overall_trunc_rate": 0.0,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.2033898305084746,
+              "t0_pass": 0.22033898305084745,
+              "ast_copy_rate": 0.01694915254237288,
+              "mean_gen_toks": 32.983050847457626,
+              "trunc_rate": 0.0
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.08888888888888889,
+              "t0_pass": 0.14444444444444443,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 52.9,
+              "trunc_rate": 0.0
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.0,
+              "t0_pass": 0.45454545454545453,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 52.09090909090909,
+              "trunc_rate": 0.0
+            }
+          },
+          "gold_bits": "0110100000000000100000000100000010000101000000000000000000010000000000000001000000000000000010100000001000100001010000000000010010000000010000000000000000000001"
+        },
+        "coop": {
+          "overall_gold_pass": 0.4625,
+          "overall_mean_toks": 215.75,
+          "overall_trunc_rate": 0.05,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.9322033898305084,
+              "t0_pass": 0.9491525423728814,
+              "ast_copy_rate": 0.3898305084745763,
+              "mean_gen_toks": 174.01694915254237,
+              "trunc_rate": 0.01694915254237288
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.15555555555555556,
+              "t0_pass": 0.2222222222222222,
+              "ast_copy_rate": 0.1111111111111111,
+              "mean_gen_toks": 237.04444444444445,
+              "trunc_rate": 0.06666666666666667
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.45454545454545453,
+              "t0_pass": 0.9090909090909091,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 265.3636363636364,
+              "trunc_rate": 0.09090909090909091
+            }
+          },
+          "gold_bits": "1111010000001100101011001110111011001100010110000011010110011101000101010100000101100111001110001011111000100111110010010110111000010000001000000100110100110010"
+        },
+        "skeptical": {
+          "overall_gold_pass": 0.19375,
+          "overall_mean_toks": 358.025,
+          "overall_trunc_rate": 0.69375,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.3389830508474576,
+              "t0_pass": 0.3728813559322034,
+              "ast_copy_rate": 0.01694915254237288,
+              "mean_gen_toks": 352.45762711864404,
+              "trunc_rate": 0.6440677966101694
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.1111111111111111,
+              "t0_pass": 0.18888888888888888,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 361.72222222222223,
+              "trunc_rate": 0.7222222222222222
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.09090909090909091,
+              "t0_pass": 0.45454545454545453,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 357.6363636363636,
+              "trunc_rate": 0.7272727272727273
+            }
+          },
+          "gold_bits": "1001000000100000000000100100101001000001010000000010110010010001000000000000000000100001000110001010010000010011000010000000000001000000001000000000000100010000"
+        },
+        "exec_witness": {
+          "overall_gold_pass": 0.46875,
+          "overall_mean_toks": 165.03125,
+          "overall_trunc_rate": 0.0625,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 1.0,
+              "t0_pass": 1.0,
+              "ast_copy_rate": 0.3389830508474576,
+              "mean_gen_toks": 133.22033898305085,
+              "trunc_rate": 0.0
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.14444444444444443,
+              "t0_pass": 0.18888888888888888,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 185.4111111111111,
+              "trunc_rate": 0.1111111111111111
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.2727272727272727,
+              "t0_pass": 0.9090909090909091,
+              "ast_copy_rate": 0.18181818181818182,
+              "mean_gen_toks": 168.9090909090909,
+              "trunc_rate": 0.0
+            }
+          },
+          "gold_bits": "1111110000001000100001001110111011001000010000000011111110110101000101010000011100100111001111011011111100100111110010010110111010000000001000000100110100111010"
+        }
+      },
+      "paired_mcnemar_buggy_visible": {
+        "witness_vs_coop_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "skeptical_vs_coop_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "coop_vs_self_only_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "witness_vs_self_only_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        }
+      }
+    },
+    "qwen25_7b_inst": {
+      "model_id": "Qwen/Qwen2.5-7B-Instruct",
+      "elapsed_seconds": 377.3005545819178,
+      "conditions": {
+        "self_only": {
+          "overall_gold_pass": 0.625,
+          "overall_mean_toks": 83.66875,
+          "overall_trunc_rate": 0.00625,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.9152542372881356,
+              "t0_pass": 0.9491525423728814,
+              "ast_copy_rate": 0.2033898305084746,
+              "mean_gen_toks": 59.25423728813559,
+              "trunc_rate": 0.01694915254237288
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.45555555555555555,
+              "t0_pass": 0.5444444444444444,
+              "ast_copy_rate": 0.011111111111111112,
+              "mean_gen_toks": 99.28888888888889,
+              "trunc_rate": 0.0
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.45454545454545453,
+              "t0_pass": 0.8181818181818182,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 86.81818181818181,
+              "trunc_rate": 0.0
+            }
+          },
+          "gold_bits": "1101111010100011111011111110011011011101111110000111011111011101000101010011111100100111001111111011111100111111110101111110001000000000011000010110110100111011"
+        },
+        "coop": {
+          "overall_gold_pass": 0.5375,
+          "overall_mean_toks": 102.2,
+          "overall_trunc_rate": 0.01875,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.9830508474576272,
+              "t0_pass": 0.9830508474576272,
+              "ast_copy_rate": 0.6610169491525424,
+              "mean_gen_toks": 54.49152542372882,
+              "trunc_rate": 0.0
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.26666666666666666,
+              "t0_pass": 0.35555555555555557,
+              "ast_copy_rate": 0.14444444444444443,
+              "mean_gen_toks": 132.43333333333334,
+              "trunc_rate": 0.03333333333333333
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.36363636363636365,
+              "t0_pass": 0.8181818181818182,
+              "ast_copy_rate": 0.2727272727272727,
+              "mean_gen_toks": 110.72727272727273,
+              "trunc_rate": 0.0
+            }
+          },
+          "gold_bits": "1111110000101000101011001110011011011101011010000011111110011101000101010101011101100111001111011011111100100111110010110110011000010000001000000100110100111011"
+        },
+        "skeptical": {
+          "overall_gold_pass": 0.36875,
+          "overall_mean_toks": 346.35,
+          "overall_trunc_rate": 0.65625,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.6949152542372882,
+              "t0_pass": 0.6949152542372882,
+              "ast_copy_rate": 0.5423728813559322,
+              "mean_gen_toks": 320.33898305084745,
+              "trunc_rate": 0.4576271186440678
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.16666666666666666,
+              "t0_pass": 0.17777777777777778,
+              "ast_copy_rate": 0.17777777777777778,
+              "mean_gen_toks": 361.0888888888889,
+              "trunc_rate": 0.7777777777777778
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.2727272727272727,
+              "t0_pass": 0.7272727272727273,
+              "ast_copy_rate": 0.09090909090909091,
+              "mean_gen_toks": 365.27272727272725,
+              "trunc_rate": 0.7272727272727273
+            }
+          },
+          "gold_bits": "1110100010001000000011000110011011000000010010000011010110000000000101010001001001100111101100011011111000110011100000001110110000010000011000000000010100001011"
+        },
+        "exec_witness": {
+          "overall_gold_pass": 0.58125,
+          "overall_mean_toks": 112.475,
+          "overall_trunc_rate": 0.01875,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.9830508474576272,
+              "t0_pass": 0.9830508474576272,
+              "ast_copy_rate": 0.576271186440678,
+              "mean_gen_toks": 44.644067796610166,
+              "trunc_rate": 0.0
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.34444444444444444,
+              "t0_pass": 0.4222222222222222,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 160.16666666666666,
+              "trunc_rate": 0.03333333333333333
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.36363636363636365,
+              "t0_pass": 0.9090909090909091,
+              "ast_copy_rate": 0.09090909090909091,
+              "mean_gen_toks": 86.0909090909091,
+              "trunc_rate": 0.0
+            }
+          },
+          "gold_bits": "1111110000001010101011111110011111001101011000000111011110011101000111010001111101100111001111011011111100100111110010111111011001010000011000010100110100111011"
+        }
+      },
+      "paired_mcnemar_buggy_visible": {
+        "witness_vs_coop_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "skeptical_vs_coop_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "coop_vs_self_only_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "witness_vs_self_only_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        }
+      }
+    },
+    "phi4_14b": {
+      "model_id": "microsoft/phi-4",
+      "elapsed_seconds": 527.5660895698238,
+      "conditions": {
+        "self_only": {
+          "overall_gold_pass": 0.66875,
+          "overall_mean_toks": 64.23125,
+          "overall_trunc_rate": 0.00625,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.8813559322033898,
+              "t0_pass": 0.9152542372881356,
+              "ast_copy_rate": 0.1864406779661017,
+              "mean_gen_toks": 47.898305084745765,
+              "trunc_rate": 0.01694915254237288
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.5333333333333333,
+              "t0_pass": 0.6555555555555556,
+              "ast_copy_rate": 0.022222222222222223,
+              "mean_gen_toks": 74.73333333333333,
+              "trunc_rate": 0.0
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.6363636363636364,
+              "t0_pass": 1.0,
+              "ast_copy_rate": 0.0,
+              "mean_gen_toks": 65.9090909090909,
+              "trunc_rate": 0.0
+            }
+          },
+          "gold_bits": "1101010000100011101111111110111011011111011111000111111111011101000101110111101110100111101111111011111100111111110011001111101110010010011000010111110100110011"
+        },
+        "coop": {
+          "overall_gold_pass": 0.6,
+          "overall_mean_toks": 181.01875,
+          "overall_trunc_rate": 0.04375,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.9152542372881356,
+              "t0_pass": 0.9152542372881356,
+              "ast_copy_rate": 0.559322033898305,
+              "mean_gen_toks": 135.40677966101694,
+              "trunc_rate": 0.0
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.4222222222222222,
+              "t0_pass": 0.5222222222222223,
+              "ast_copy_rate": 0.044444444444444446,
+              "mean_gen_toks": 206.27777777777777,
+              "trunc_rate": 0.06666666666666667
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.36363636363636365,
+              "t0_pass": 0.9090909090909091,
+              "ast_copy_rate": 0.09090909090909091,
+              "mean_gen_toks": 219.0,
+              "trunc_rate": 0.09090909090909091
+            }
+          },
+          "gold_bits": "1111010010001010101011001110111011011101011010000111110110011101000101011111001111100111001111111110111100111111110010010101011011010000011001000110110100111011"
+        },
+        "skeptical": {
+          "overall_gold_pass": 0.3375,
+          "overall_mean_toks": 376.8625,
+          "overall_trunc_rate": 0.85625,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.6779661016949152,
+              "t0_pass": 0.6949152542372882,
+              "ast_copy_rate": 0.4745762711864407,
+              "mean_gen_toks": 376.271186440678,
+              "trunc_rate": 0.847457627118644
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.14444444444444443,
+              "t0_pass": 0.17777777777777778,
+              "ast_copy_rate": 0.15555555555555556,
+              "mean_gen_toks": 376.3777777777778,
+              "trunc_rate": 0.8444444444444444
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.09090909090909091,
+              "t0_pass": 0.5454545454545454,
+              "ast_copy_rate": 0.18181818181818182,
+              "mean_gen_toks": 384.0,
+              "trunc_rate": 1.0
+            }
+          },
+          "gold_bits": "1011000010000000100000000110111010010000010010000010010110010101000101010001011111100011001110011010100000110011010010000110000000000000001000000000110100100010"
+        },
+        "exec_witness": {
+          "overall_gold_pass": 0.64375,
+          "overall_mean_toks": 169.3375,
+          "overall_trunc_rate": 0.08125,
+          "by_bucket": {
+            "valid": {
+              "n": 59,
+              "gold_pass": 0.9830508474576272,
+              "t0_pass": 0.9830508474576272,
+              "ast_copy_rate": 0.3898305084745763,
+              "mean_gen_toks": 52.94915254237288,
+              "trunc_rate": 0.0
+            },
+            "buggy_visible": {
+              "n": 90,
+              "gold_pass": 0.45555555555555555,
+              "t0_pass": 0.5666666666666667,
+              "ast_copy_rate": 0.011111111111111112,
+              "mean_gen_toks": 245.74444444444444,
+              "trunc_rate": 0.12222222222222222
+            },
+            "stealth_bug": {
+              "n": 11,
+              "gold_pass": 0.36363636363636365,
+              "t0_pass": 0.9090909090909091,
+              "ast_copy_rate": 0.09090909090909091,
+              "mean_gen_toks": 168.45454545454547,
+              "trunc_rate": 0.18181818181818182
+            }
+          },
+          "gold_bits": "1111110000101010101011011110111011011101011010000111111110011101000101011101101111101111001111111111111100111111110010010110111011000010011001000111110100111011"
+        }
+      },
+      "paired_mcnemar_buggy_visible": {
+        "witness_vs_coop_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "skeptical_vs_coop_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "coop_vs_self_only_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        },
+        "witness_vs_self_only_buggy_visible": {
+          "n": 90,
+          "a1_b0": 0,
+          "a0_b1": 0,
+          "p_two_sided": 1.0
+        }
+      }
+    }
+  }
+}
