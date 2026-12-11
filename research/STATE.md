@@ -20,9 +20,9 @@
   3. **Track 3 (`EXP-015`, `H3`/`RQ-03` $\to$ `micro-validated`, `$0` on `clab` CPUs):** AIPW recovers `94.8%` vs. naive `8.2%` oracle in-support; co-adaptive Tier 2 + budgeted Tier 3 recovers `99.6%` vs. AIPW `18.9%` at Lucas shift $\delta=2.0$; 5-epoch CCMV auto-decays Goodharted milestone $w_3$ by `96.6%` and lifts real hits/100$-days `96×` (`0.067 -> 6.43`).
   4. **Prior Art Audited (`research/PRIOR_ART.md`):** 2022–2026 synthesis across RLP (`2510.01265`), LoopRPT (`2603.19714`), Kohli (`2605.29800`), Afrin & Shihab (`2608.08002`), EvilGenie (`2511.21654`), HINDCAST (`2607.14051`), and sister repo `verifier-rl`.
 - **Repositories & Artifacts:**
-  - **GitHub:** [`https://github.com/queelius/verification-stack`](https://github.com/queelius/verification-stack)
-  - **HuggingFace Models:** [`https://huggingface.co/queelius/verification-stack-models`](https://huggingface.co/queelius/verification-stack-models)
-  - **HuggingFace Datasets:** [`https://huggingface.co/datasets/queelius/verification-stack-data`](https://huggingface.co/datasets/queelius/verification-stack-data)
+  - **GitHub:** [`https://github.com/queelius/verification-stack`](https://github.com/queelius/verification-stack) *(renamed from `queelius/big-probs`)*
+  - **HuggingFace Models:** [`https://huggingface.co/queelius/verification-stack-models`](https://huggingface.co/queelius/verification-stack-models) — **Track 1 Champion live** (`champions/track1_exp049_onpolicy_rl_qwen25_1p5b`, commit `6d795123d925`, full-weight `Qwen2.5-1.5B` on-policy prepended RL `s2047`: `51.0%` GSM8K, `86.7%` OOD SVAMP, `82.0%` Cloze, `relL2=0.0464`; Track 2 & Track 3 champions running/queued on `clab`)
+  - **HuggingFace Datasets:** [`https://huggingface.co/datasets/queelius/verification-stack-data`](https://huggingface.co/datasets/queelius/verification-stack-data) — **3 curated benchmark suites live** (`benchmarks/`, commit `a3b6c346b8e8`: `delegation_blind_copying_7b_70b`, `docstring_bias_judges_7b_70b`, `placement_and_looped_diagnostics`)
 
 ---
 
