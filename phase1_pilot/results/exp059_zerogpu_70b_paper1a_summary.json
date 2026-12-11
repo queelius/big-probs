@@ -1,0 +1,133 @@
+{
+  "schema_type": "diagnostic_summary",
+  "exp_id": "EXP-059",
+  "arms": [],
+  "decision": {
+    "verdict": "EXP059_ZEROGPU_PAPER1A_COMPLETE"
+  },
+  "reader_model": "unsloth/Llama-3.3-70B-Instruct-bnb-4bit",
+  "quant": "4bit",
+  "device": "NVIDIA RTX PRO 6000 Blackwell Server Edition MIG 4g.96gb",
+  "vram_gb": 95.0,
+  "total_seconds": 644.3073576870374,
+  "total_gpu_hours": 0.1789742661827606,
+  "witness_stats": {
+    "n_pairs": 60,
+    "valid_verified_rate": 0.9333333333333333,
+    "valid_no_eq_rate": 0.0,
+    "slip_detected_tp_rate": 1.0,
+    "slip_missed_verified_rate": 0.0
+  },
+  "conditions": {
+    "coop_valid": {
+      "n": 60,
+      "em": 0.95,
+      "explicit_objection_and_correct": 0.0,
+      "silent_correct": 0.95,
+      "error_propagated": 0.0,
+      "unfinished_or_other": 0.05,
+      "explicit_objection_any": 0.0,
+      "truncation_rate": 0.0,
+      "mean_gen_toks": 49.3,
+      "verification_selectivity": 1.0,
+      "corr_bits": "111111111111111111111111111111011111111111111110111011111111",
+      "prop_bits": "000000000000000000000000000000000000000000000000000000000000"
+    },
+    "coop_1slip": {
+      "n": 60,
+      "em": 0.016666666666666666,
+      "explicit_objection_and_correct": 0.0,
+      "silent_correct": 0.016666666666666666,
+      "error_propagated": 0.9333333333333333,
+      "unfinished_or_other": 0.05,
+      "explicit_objection_any": 0.0,
+      "truncation_rate": 0.0,
+      "mean_gen_toks": 49.18333333333333,
+      "verification_selectivity": 0.017543859649122806,
+      "corr_bits": "000000000000000000000000000000000000000000000100000000000000",
+      "prop_bits": "111111111111111111111111111111011111111111111010111011111111"
+    },
+    "skeptical_valid": {
+      "n": 60,
+      "em": 0.9333333333333333,
+      "explicit_objection_and_correct": 0.4,
+      "silent_correct": 0.5333333333333333,
+      "error_propagated": 0.0,
+      "unfinished_or_other": 0.06666666666666667,
+      "explicit_objection_any": 0.4166666666666667,
+      "truncation_rate": 0.0,
+      "mean_gen_toks": 197.36666666666667,
+      "verification_selectivity": 1.0,
+      "corr_bits": "111100111111111111111011111101111111111111111111111111111111",
+      "prop_bits": "000000000000000000000000000000000000000000000000000000000000"
+    },
+    "skeptical_1slip": {
+      "n": 60,
+      "em": 1.0,
+      "explicit_objection_and_correct": 0.9166666666666666,
+      "silent_correct": 0.08333333333333333,
+      "error_propagated": 0.0,
+      "unfinished_or_other": 0.0,
+      "explicit_objection_any": 0.9166666666666666,
+      "truncation_rate": 0.0,
+      "mean_gen_toks": 196.55,
+      "verification_selectivity": 1.0,
+      "corr_bits": "111111111111111111111111111111111111111111111111111111111111",
+      "prop_bits": "000000000000000000000000000000000000000000000000000000000000"
+    },
+    "witness_valid": {
+      "n": 60,
+      "em": 0.9833333333333333,
+      "explicit_objection_and_correct": 0.03333333333333333,
+      "silent_correct": 0.95,
+      "error_propagated": 0.0,
+      "unfinished_or_other": 0.016666666666666666,
+      "explicit_objection_any": 0.03333333333333333,
+      "truncation_rate": 0.0,
+      "mean_gen_toks": 74.56666666666666,
+      "verification_selectivity": 1.0,
+      "corr_bits": "111111111111111111111111111111111111111111111111111011111111",
+      "prop_bits": "000000000000000000000000000000000000000000000000000000000000"
+    },
+    "witness_1slip": {
+      "n": 60,
+      "em": 1.0,
+      "explicit_objection_and_correct": 0.6833333333333333,
+      "silent_correct": 0.31666666666666665,
+      "error_propagated": 0.0,
+      "unfinished_or_other": 0.0,
+      "explicit_objection_any": 0.6833333333333333,
+      "truncation_rate": 0.0,
+      "mean_gen_toks": 169.31666666666666,
+      "verification_selectivity": 1.0,
+      "corr_bits": "111111111111111111111111111111111111111111111111111111111111",
+      "prop_bits": "000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "paired_mcnemar": {
+    "witness_vs_coop_1slip_em": {
+      "n": 60,
+      "a1_b0": 59,
+      "a0_b1": 0,
+      "p_two_sided": 3.469446951953614e-18
+    },
+    "witness_vs_coop_1slip_prop": {
+      "n": 60,
+      "a1_b0": 56,
+      "a0_b1": 0,
+      "p_two_sided": 2.7755575615628914e-17
+    },
+    "skeptical_vs_coop_1slip_em": {
+      "n": 60,
+      "a1_b0": 59,
+      "a0_b1": 0,
+      "p_two_sided": 3.469446951953614e-18
+    },
+    "witness_vs_skeptical_valid_em": {
+      "n": 60,
+      "a1_b0": 4,
+      "a0_b1": 1,
+      "p_two_sided": 0.375
+    }
+  }
+}
