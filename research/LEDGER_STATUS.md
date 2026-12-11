@@ -20,7 +20,9 @@
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
-_None — every preregistered experiment is logged._
+| Exp ID | Preregistration File | Ledger Status |
+| :--- | :--- | :---: |
+| `EXP-058` | `research/prereg/EXP-058.md` | `preregistered / queued` |
 
 ## Non-Completed Ledger Entries
 
