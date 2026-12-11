@@ -15,17 +15,17 @@
 
 | ID | Title | Track / Tier | Status | Linked Experiments |
 | :--- | :--- | :--- | :---: | :--- |
-| `RQ-01` | SSL-as-RL & Small-Model Weight-Class Punching | Track 1 / Tier 0A | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-024`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-032`, `EXP-033`, `EXP-034`, `EXP-036`, `EXP-037`, `EXP-040`, `EXP-044` *(running)* |
-| `RQ-02` | Structural Verification Asymmetry & Grounded Inversion | Track 2 / Tier 0B | `partially-confirmed` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-021`, `EXP-023`, `EXP-025`, `EXP-027`, `EXP-029`, `EXP-031`, `EXP-035`, `EXP-038`, `EXP-039`, `EXP-041`, `EXP-045` *(queued)* |
-| `RQ-03` | Compressing Slow Verification & Quarantining Epistemic Remainder | Track 3 / Tiers 1–3 | `partially-confirmed` | `EXP-015`, `EXP-042`, `EXP-043` *(running)* |
-| `H1` | Cold-Start Support vs. On-Policy Transfer (`I2-Hybrid` Bridge) | Cross-Track (1 & 3) | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-032`, `EXP-033`, `EXP-036`, `EXP-037`, `EXP-040`, `EXP-044` |
+| `RQ-01` | SSL-as-RL & Small-Model Weight-Class Punching | Track 1 / Tier 0A | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-024`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-032`, `EXP-033`, `EXP-034`, `EXP-036`, `EXP-037`, `EXP-040`, `EXP-044`, `EXP-047`, `EXP-049`, `EXP-051`, `EXP-053`, `EXP-055`, `EXP-056`, `EXP-057`, `EXP-059`, `EXP-058` *(running)* |
+| `RQ-02` | Structural Verification Asymmetry & Grounded Inversion | Track 2 / Tier 0B | `partially-confirmed` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-021`, `EXP-023`, `EXP-025`, `EXP-027`, `EXP-029`, `EXP-031`, `EXP-035`, `EXP-038`, `EXP-039`, `EXP-041`, `EXP-045`, `EXP-048`, `EXP-052`, `EXP-054`, `EXP-058` *(running)* |
+| `RQ-03` | Compressing Slow Verification & Quarantining Epistemic Remainder | Track 3 / Tiers 1–3 | `partially-confirmed` | `EXP-015`, `EXP-042`, `EXP-043`, `EXP-046`, `EXP-050` |
+| `H1` | Cold-Start Support vs. On-Policy Transfer (`I2-Hybrid` Bridge) | Cross-Track (1 & 3) | `partially-confirmed` | `EXP-001`, `EXP-012`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-032`, `EXP-033`, `EXP-036`, `EXP-037`, `EXP-040`, `EXP-044`, `EXP-047`, `EXP-049`, `EXP-051`, `EXP-053`, `EXP-055`, `EXP-056`, `EXP-057`, `EXP-059` |
 | `H1a` | Strictly Proper Brier (`R3`) vs. Binary Exact-Match (`R1`) Starvation | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-014`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-024`, `EXP-002` |
-| `H1b` | Parametric De-Congestion (`160M` + Latent CoT vs. `410M` NTP) | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-002` |
-| `H1c` | Teacher-Free Compute-Elastic Filter (`T2-self`) vs. `T2-scale` / `T1` / `T0` | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-002`, `EXP-003` |
-| `H2` | Cross-Modal Stealth-Goodhart Defense Against Correlated Priors | Cross-Track (2 & 3) | `partially-confirmed` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-021`, `EXP-023`, `EXP-025`, `EXP-027`, `EXP-029`, `EXP-031`, `EXP-035`, `EXP-038`, `EXP-039`, `EXP-041`, `EXP-045` |
-| `H3` | Quasi-Experimental Replay + Co-Adaptive Sim Causal Latency Floor | Cross-Track (2 & 3) | `partially-confirmed` | `EXP-015`, `EXP-042`, `EXP-043` |
+| `H1b` | Parametric De-Congestion (`160M` + Latent CoT vs. `410M` NTP) | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-016`, `EXP-018`, `EXP-020`, `EXP-022`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-056`, `EXP-002` |
+| `H1c` | Teacher-Free Compute-Elastic Filter (`T2-self`) vs. `T2-scale` / `T1` / `T0` | Track 1 | `partially-confirmed` | `EXP-001`, `EXP-026`, `EXP-028`, `EXP-030`, `EXP-057`, `EXP-002`, `EXP-003` |
+| `H2` | Cross-Modal Stealth-Goodhart Defense Against Correlated Priors | Cross-Track (2 & 3) | `partially-confirmed` | `EXP-013`, `EXP-017`, `EXP-019`, `EXP-021`, `EXP-023`, `EXP-025`, `EXP-027`, `EXP-029`, `EXP-031`, `EXP-035`, `EXP-038`, `EXP-039`, `EXP-041`, `EXP-045`, `EXP-048`, `EXP-052`, `EXP-054` |
+| `H3` | Quasi-Experimental Replay + Co-Adaptive Sim Causal Latency Floor | Cross-Track (2 & 3) | `partially-confirmed` | `EXP-015`, `EXP-042`, `EXP-043`, `EXP-046`, `EXP-050` |
 
-> **Full Program Synthesis & Next Leads (Updated `2026-12-09`):** See [`research/SYNTHESIS_AND_LEADS.md`](SYNTHESIS_AND_LEADS.md) for the complete `EXP-001`–`EXP-045` experiment-to-RQ matrix, honest reversals/surprises, methodological corrections log, and prioritized next GPU leads.
+> **Full Program Synthesis & Next Leads (Updated `2026-12-11`):** See auto-generated [`research/LEDGER_STATUS.md`](LEDGER_STATUS.md) (`54` completed / `58` records, `96` SHA-256-pinned claims, `0` audit errors) and [`research/SYNTHESIS_AND_LEADS.md`](SYNTHESIS_AND_LEADS.md) for the complete `EXP-001`–`EXP-059` experiment-to-RQ matrix, honest reversals/surprises, methodological corrections log, and prioritized next leads.
 
 ---
 
