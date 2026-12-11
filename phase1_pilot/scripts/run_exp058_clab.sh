@@ -39,7 +39,7 @@ fi
 
 "${PY_CMD[@]}" -c "import torch, transformers; print('torch:', torch.__version__, 'tf:', transformers.__version__, 'gpu:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'cpu')"
 "${PY_CMD[@]}" phase1_pilot/scripts/exp058_ouro_witness_gated_looping.py \
-  --output-dir phase1_pilot/runs/exp058
+  --output-dir phase1_pilot/runs/exp058 "$@"
 
 echo "=== EXP-058 DONE ($(date +%H:%M:%S)) ==="
 ls -lh phase1_pilot/runs/exp058/

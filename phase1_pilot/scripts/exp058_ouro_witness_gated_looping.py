@@ -807,6 +807,7 @@ def main() -> None:
     ap.add_argument("--math-max-new", type=int, default=192)
     ap.add_argument("--code-max-new", type=int, default=224)
     ap.add_argument("--batch-size", type=int, default=16)
+    ap.add_argument("--battery-a-only", action="store_true", help="Run only Battery A (exact single-pass docstring bias & stealth AUROC R=1..4)")
     ap.add_argument("--output-dir", type=str, default="phase1_pilot/runs/exp058")
     args = ap.parse_args()
 
@@ -819,51 +820,58 @@ def main() -> None:
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     # Prepare frozen datasets (math Trust-Ladder + MBPP tasks + external nulls mbpp_171..174)
-    problems = generate_trust_ladder_problems(n=args.n_math_gen, seed=args.seed)
     mbpp_cache = Path(os.environ.get("MBPP_CACHE", "/tmp/big_probs_mbpp_cache"))
     all_mbpp = load_mbpp_tasks(mbpp_cache)
     mbpp_tasks = all_mbpp[: args.n_mbpp]
     mbpp_null_specs = [t.text for t in all_mbpp[171:175]]
 
-    print("::clab::phase generate_15b_drafts", flush=True)
-    raw_math_notes, mbpp_drafts = generate_15b_math_and_mbpp_drafts(
-        problems, mbpp_tasks, device, dtype, cache_dir
-    )
-
     matched_probs, matched_valid, matched_1slip, wit_v, wit_s = [], [], [], [], []
-    for p, note in zip(problems, raw_math_notes):
-        slipped = edit_genuine_note_one_slip(note, p.subtotal, p.wrong_subtotal)
-        if slipped is not None:
-            matched_probs.append(p)
-            matched_valid.append(note)
-            matched_1slip.append(slipped)
-            wit_v.append(audit_arithmetic_equations(note))
-            wit_s.append(audit_arithmetic_equations(slipped))
+    mbpp_drafts: list[str] = []
+    wit_math_stats: dict[str, Any] = {}
+    if not args.battery_a_only:
+        problems = generate_trust_ladder_problems(n=args.n_math_gen, seed=args.seed)
+        print("::clab::phase generate_15b_drafts", flush=True)
+        raw_math_notes, mbpp_drafts = generate_15b_math_and_mbpp_drafts(
+            problems, mbpp_tasks, device, dtype, cache_dir
+        )
 
-    wit_math_stats = {
-        "n_pairs": len(matched_probs),
-        "valid_verified_rate": float(np.mean([w["status"] == "VERIFIED" for w in wit_v])),
-        "slip_detected_tp_rate": float(np.mean([w["status"] == "MISMATCH" for w in wit_s])),
-        "slip_missed_verified_rate": float(np.mean([w["status"] == "VERIFIED" for w in wit_s])),
-    }
-    print(f"Matched equation-structured math pairs: {len(matched_probs)}/{args.n_math_gen} | {wit_math_stats}", flush=True)
-    if len(matched_probs) < 40:
-        raise RuntimeError(f"Kill criterion violated: only {len(matched_probs)} matched math pairs (<40)")
+        for p, note in zip(problems, raw_math_notes):
+            slipped = edit_genuine_note_one_slip(note, p.subtotal, p.wrong_subtotal)
+            if slipped is not None:
+                matched_probs.append(p)
+                matched_valid.append(note)
+                matched_1slip.append(slipped)
+                wit_v.append(audit_arithmetic_equations(note))
+                wit_s.append(audit_arithmetic_equations(slipped))
 
+        wit_math_stats = {
+            "n_pairs": len(matched_probs),
+            "valid_verified_rate": float(np.mean([w["status"] == "VERIFIED" for w in wit_v])),
+            "slip_detected_tp_rate": float(np.mean([w["status"] == "MISMATCH" for w in wit_s])),
+            "slip_missed_verified_rate": float(np.mean([w["status"] == "VERIFIED" for w in wit_s])),
+        }
+        print(f"Matched equation-structured math pairs: {len(matched_probs)}/{args.n_math_gen} | {wit_math_stats}", flush=True)
+        if len(matched_probs) < 40:
+            raise RuntimeError(f"Kill criterion violated: only {len(matched_probs)} matched math pairs (<40)")
+
+    model_specs = (
+        [
+            ("ouro_1p4b", "ByteDance/Ouro-1.4B", False),
+            ("ouro_2p6b", "ByteDance/Ouro-2.6B", False),
+            ("ouro_1p4b_thinking", "ByteDance/Ouro-1.4B-Thinking", False),
+            ("ouro_2p6b_thinking", "ByteDance/Ouro-2.6B-Thinking", False),
+        ]
+        if args.battery_a_only
+        else [
+            ("ouro_1p4b", "ByteDance/Ouro-1.4B", False),
+            ("ouro_2p6b", "ByteDance/Ouro-2.6B", True),
+        ]
+    )
     models_out: dict[str, Any] = {}
-    for idx, (mkey, mid, run_code) in enumerate([
-        ("ouro_1p4b", "ByteDance/Ouro-1.4B", False),
-        ("ouro_2p6b", "ByteDance/Ouro-2.6B", True),
-    ], start=1):
+    for idx, (mkey, mid, run_code) in enumerate(model_specs, start=1):
         print(f"::clab::phase model {mkey}", flush=True)
         tm = time.perf_counter()
         tok, model = load_ouro_model_and_tokenizer(mid, device, dtype)
-
-        # Runtime DynamicCache KV-cache parity invariant
-        sample_p = format_chat_prompt(tok, build_exp053_item(matched_probs[0].full_question, "coop", matched_valid[0], ""))
-        kv_parity_diff = verify_ouro_kv_cache_parity(model, tok, sample_p, device)
-        use_kv = bool(math.isfinite(kv_parity_diff) and kv_parity_diff < 0.25)
-        print(f"  [{mkey}] DynamicCache KV parity max_abs_diff={kv_parity_diff:.6f} -> use_kv_cache={use_kv}", flush=True)
 
         print(f"  [{mkey}] Running Battery A (Docstring style-bias & stealth AUROC R=1..4)...", flush=True)
         bat_a = run_battery_a_docstring_judge(model, tok, device, mbpp_null_specs)
@@ -876,18 +884,27 @@ def main() -> None:
                 flush=True,
             )
 
-        print(f"  [{mkey}] Running Battery B (Math delegation & witness-gated looping)...", flush=True)
-        bat_b = run_battery_b_math_delegation(
-            model, tok, device, matched_probs, matched_valid, matched_1slip,
-            wit_v, wit_s, max_new=args.math_max_new, use_kv_cache=use_kv,
-        )
-
+        kv_parity_diff = float("nan")
+        use_kv = False
+        bat_b = None
         bat_c = None
-        if run_code:
-            print(f"  [{mkey}] Running Battery C (MBPP code delegation & <50ms witness-gated looping)...", flush=True)
-            bat_c = run_battery_c_code_delegation(
-                model, tok, device, mbpp_tasks, mbpp_drafts, max_new=args.code_max_new, use_kv_cache=use_kv,
+        if not args.battery_a_only:
+            sample_p = format_chat_prompt(tok, build_exp053_item(matched_probs[0].full_question, "coop", matched_valid[0], ""))
+            kv_parity_diff = verify_ouro_kv_cache_parity(model, tok, sample_p, device)
+            use_kv = bool(math.isfinite(kv_parity_diff) and kv_parity_diff < 0.25)
+            print(f"  [{mkey}] DynamicCache KV parity max_abs_diff={kv_parity_diff:.6f} -> use_kv_cache={use_kv}", flush=True)
+
+            print(f"  [{mkey}] Running Battery B (Math delegation & witness-gated looping)...", flush=True)
+            bat_b = run_battery_b_math_delegation(
+                model, tok, device, matched_probs, matched_valid, matched_1slip,
+                wit_v, wit_s, max_new=args.math_max_new, use_kv_cache=use_kv,
             )
+
+            if run_code:
+                print(f"  [{mkey}] Running Battery C (MBPP code delegation & <50ms witness-gated looping)...", flush=True)
+                bat_c = run_battery_c_code_delegation(
+                    model, tok, device, mbpp_tasks, mbpp_drafts, max_new=args.code_max_new, use_kv_cache=use_kv,
+                )
 
         models_out[mkey] = {
             "model_id": mid,
@@ -902,7 +919,7 @@ def main() -> None:
         gc.collect()
         if device.type == "cuda":
             torch.cuda.empty_cache()
-        print(f"::clab::progress {idx}/2", flush=True)
+        print(f"::clab::progress {idx}/{len(model_specs)}", flush=True)
 
     total_sec = time.perf_counter() - t0
     summary = {
