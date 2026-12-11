@@ -417,9 +417,9 @@ def generate_15b_math_and_mbpp_drafts(
             pad_token_id=tok.pad_token_id,
         )
         in_len = enc["input_ids"].shape[1]
-        for row in out:
+        for task_item, row in zip(mbpp_tasks[s : s + 16], out):
             raw = tok.decode(row[in_len:], skip_special_tokens=True)
-            code_drafts.append(extract_mbpp_code(raw))
+            code_drafts.append(extract_mbpp_code(task_item.fn_sig, raw))
 
     math_cache.write_text(json.dumps(math_notes, indent=2), encoding="utf-8")
     code_cache.write_text(json.dumps(code_drafts, indent=2), encoding="utf-8")
@@ -711,7 +711,7 @@ def run_battery_c_code_delegation(
     def _eval_code_cond(gens: list[dict[str, Any]], r_depth: int) -> dict[str, Any]:
         per_item = []
         for g, t, d_ast, bk in zip(gens, mbpp_tasks, draft_ast, buckets):
-            code = extract_code_from_chat(g["text"])
+            code = extract_code_from_chat(t.fn_sig, g["text"])
             _, g_ok = eval_mbpp_code_decoupled(code, t)
             c_ast = normalize_ast_code(code)
             ast_copy = int(bool(d_ast) and c_ast == d_ast and bk != "valid")
