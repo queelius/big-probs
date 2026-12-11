@@ -6,23 +6,21 @@
 
 | RQ / Hypothesis | Supports | Falsifies | Inconclusive | Methodological | Withdrawn/Superseded |
 | :--- | ---: | ---: | ---: | ---: | ---: |
-| `H1` | 23 | 3 | 4 | 14 | 1 |
+| `H1` | 24 | 3 | 4 | 14 | 1 |
 | `H1a` | 7 | 1 | 0 | 2 | 0 |
 | `H1b` | 6 | 3 | 4 | 1 | 1 |
 | `H1c` | 2 | 1 | 0 | 0 | 0 |
 | `H2` | 22 | 0 | 0 | 8 | 0 |
 | `H3` | 5 | 0 | 0 | 2 | 0 |
-| `RQ-01` | 32 | 4 | 4 | 15 | 1 |
+| `RQ-01` | 33 | 4 | 4 | 15 | 1 |
 | `RQ-02` | 22 | 0 | 0 | 8 | 0 |
 | `RQ-03` | 5 | 0 | 0 | 2 | 0 |
 
-## Ledger Totals: 52 completed, 4 planned/preregistered (56 total records), 94 structured claims (93 active), 118.93 GPU-hours + 18.25 CPU-hours (137.18 total logged compute-hours).
+## Ledger Totals: 53 completed, 4 planned/preregistered (57 total records), 95 structured claims (94 active), 119.07 GPU-hours + 18.25 CPU-hours (137.32 total logged compute-hours).
 
 ## Preregistered Experiments Not Yet Logged as Completed
 
-| Exp ID | Preregistration File | Ledger Status |
-| :--- | :--- | :---: |
-| `EXP-056` | `research/prereg/EXP-056.md` | `preregistered / queued` |
+_None — every preregistered experiment is logged._
 
 ## Non-Completed Ledger Entries
 
@@ -33,10 +31,11 @@
 | `EXP-004` | `planned` | Phase 3 Cross-Domain Tier 0B-2 Stack Prototype & H2 Stealth-Goodhart Defense |
 | `EXP-005` | `planned` | Phase 4 Causal Interventional Replay & H3 Causal Latency Floor Loop |
 
-## Completed Experiments (52 Verified)
+## Completed Experiments (53 Verified)
 
 | Exp ID | Date | Compute | Unit | Claims | Artifact | Verdict |
 | :--- | :--- | ---: | :---: | :--- | :--- | :--- |
+| `EXP-056` | 2026-12-10 | 0.14 | GPU-hr | `CLM-095` | `phase1_pilot/results/exp056_looped_counterfactual_summary.json` | `EXP056_LOOPED_COUNTERFACTUAL_COMPLETE` |
 | `EXP-053` | 2026-12-10 | 0.11 | GPU-hr | `CLM-094` | `phase1_pilot/results/exp053_zerogpu_32b_paper1a_summary.json` | `EXP053_ZEROGPU_32B_PAPER1A_COMPLETE` |
 | `EXP-057` | 2026-12-10 | 1.22 | GPU-hr | `CLM-093` | `phase1_pilot/results/exp057_raw_corpus_rl_3seed_summary.json` | `EXP057_RAW_CORPUS_RL_COMPLETE` |
 | `EXP-052` | 2026-12-10 | 6.06 | GPU-hr | `CLM-092` | `track2_h2/results/exp052_adaptive_phi4_4null_3seed_summary.json` | `EXP052_ADAPTIVE_4NULL_COMPLETE` |
