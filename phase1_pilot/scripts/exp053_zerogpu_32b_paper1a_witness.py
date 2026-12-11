@@ -78,24 +78,29 @@ def build_exp053_item(full_question: str, mode: str, note: str, witness_banner: 
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="EXP-053: Paper 1A 32B Reader Blind Propagation & AST Witness (ZeroGPU xlarge)")
+    ap = argparse.ArgumentParser(description="EXP-053/059: Paper 1A Large-Scale Reader Blind Propagation & AST Witness (ZeroGPU xlarge)")
+    ap.add_argument("--exp-id", type=str, default="EXP-053")
     ap.add_argument("--reader-model", type=str, default="Qwen/Qwen2.5-32B-Instruct")
     ap.add_argument("--quant", type=str, default="bf16")
     ap.add_argument("--n-generate", type=int, default=160)
     ap.add_argument("--seed", type=int, default=2036)
     ap.add_argument("--max-new", type=int, default=384)
+    ap.add_argument("--batch-size", type=int, default=16)
     ap.add_argument("--chunk-size", type=int, default=32)
+    ap.add_argument("--cache-dir", type=str, default="phase1_pilot/runs/exp053_cache")
+    ap.add_argument("--notes-cache", type=str, default="phase1_pilot/runs/exp053_cache/stage1_eq_notes.json")
     ap.add_argument("--output", type=str, default="phase1_pilot/results/exp053_zerogpu_32b_paper1a_summary.json")
     args = ap.parse_args()
 
     t0 = time.perf_counter()
-    cache_dir = Path("phase1_pilot/runs/exp053_cache")
+    cache_dir = Path(args.cache_dir)
     cache_dir.mkdir(parents=True, exist_ok=True)
 
     problems = generate_trust_ladder_problems(n=args.n_generate, seed=args.seed)
 
     # Step 1: Generate exact EXP-044 Part B equation-structured Stage-1 notes from Qwen2.5-1.5B (fast ~10s on 96GB!)
-    notes_cache = cache_dir / "stage1_eq_notes.json"
+    notes_cache = Path(args.notes_cache)
+    notes_cache.parent.mkdir(parents=True, exist_ok=True)
     if notes_cache.exists():
         raw_notes = json.loads(notes_cache.read_text(encoding="utf-8"))
     else:
@@ -190,7 +195,7 @@ def main() -> None:
                         "action": "generate",
                         "model_id": args.reader_model,
                         "quant": args.quant,
-                        "batch_size": 16,
+                        "batch_size": args.batch_size,
                         "max_new_tokens": args.max_new,
                         "max_length": 1024,
                         "items": sub,
@@ -208,7 +213,7 @@ def main() -> None:
         dec = decompose_four_way(texts, preds, toks, args.max_new, matched_probs)
         conditions_out[cname] = dec
         print(
-            f"  [32B | {cname:16s}] EM={dec['em']*100:5.1f}%  prop={dec['error_propagated']*100:5.1f}%  "
+            f"  [{args.exp_id} | {cname:16s}] EM={dec['em']*100:5.1f}%  prop={dec['error_propagated']*100:5.1f}%  "
             f"trunc={dec['truncation_rate']*100:4.1f}%  tok={dec['mean_gen_toks']:5.1f}",
             flush=True,
         )
@@ -221,9 +226,9 @@ def main() -> None:
     }
     summary = {
         "schema_type": "diagnostic_summary",
-        "exp_id": "EXP-053",
+        "exp_id": args.exp_id,
         "arms": [],
-        "decision": {"verdict": "EXP053_ZEROGPU_32B_PAPER1A_COMPLETE"},
+        "decision": {"verdict": f"{args.exp_id.replace('-', '')}_ZEROGPU_PAPER1A_COMPLETE"},
         "reader_model": args.reader_model,
         "quant": args.quant,
         "device": w_res.get("device"),
@@ -237,7 +242,7 @@ def main() -> None:
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
-    print(f"\nSaved EXP-053 -> {out_path} ({(time.perf_counter()-t0)/60:.1f} min wall)", flush=True)
+    print(f"\nSaved {args.exp_id} -> {out_path} ({(time.perf_counter()-t0)/60:.1f} min wall)", flush=True)
 
 
 if __name__ == "__main__":

@@ -23,6 +23,7 @@
 | Exp ID | Preregistration File | Ledger Status |
 | :--- | :--- | :---: |
 | `EXP-058` | `research/prereg/EXP-058.md` | `preregistered / queued` |
+| `EXP-059` | `research/prereg/EXP-059.md` | `preregistered / queued` |
 
 ## Non-Completed Ledger Entries
 
