@@ -348,6 +348,8 @@ def main() -> None:
     ap.add_argument("--thought-len", type=int, default=96)
     ap.add_argument("--sft-lr", type=float, default=2e-5)
     ap.add_argument("--rl-lr", type=float, default=1e-5)
+    ap.add_argument("--only-arm", type=str, default="", help="Optional single arm to run (e.g., onpolicy_fullft_prepend_rl)")
+    ap.add_argument("--save-checkpoint-dir", type=str, default="", help="Optional dir to save trained champion weights + tokenizer")
     ap.add_argument("--output-dir", type=str, default="phase1_pilot/runs/exp049")
     args = ap.parse_args()
 
@@ -376,13 +378,17 @@ def main() -> None:
     mbpp_eval = load_mbpp_tasks(mbpp_cache, limit=260, min_tests=3)[220 : 220 + args.n_mbpp]
     print(f"Data: GSM({len(gsm_train)}/{len(gsm_test)}), SVAMP({len(svamp_test)}), Cloze({len(CLOZE_ITEMS)}), MBPP({len(mbpp_eval)})", flush=True)
 
-    # Phase 0: Real 7B teacher distillation rationales (unload 7B completely before student!)
-    teacher_recs = generate_teacher_7b_rationales(
-        args.teacher_model, gsm_train, device, dtype, max_new_tokens=128, batch_size=16
-    )
-    verified = [r for r in teacher_recs if r["exact_match"]]
-    if len(verified) < 50:
-        raise RuntimeError(f"Insufficient teacher rationales: {len(verified)}/{len(teacher_recs)}")
+    # Phase 0: Real 7B teacher distillation rationales (skip if running only on-policy RL champion)
+    need_teacher = args.only_arm in ("", "b5_fullft_inline_sft_7b", "b5_fullft_prepend_sft_7b")
+    if need_teacher:
+        teacher_recs = generate_teacher_7b_rationales(
+            args.teacher_model, gsm_train, device, dtype, max_new_tokens=128, batch_size=16
+        )
+        verified = [r for r in teacher_recs if r["exact_match"]]
+        if len(verified) < 50:
+            raise RuntimeError(f"Insufficient teacher rationales: {len(verified)}/{len(teacher_recs)}")
+    else:
+        teacher_recs, verified = [], []
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -435,6 +441,8 @@ def main() -> None:
         ("b5_fullft_inline_sft_7b", "inline", inline_open_ids, inline_close_ids, 1),
         ("b5_fullft_prepend_sft_7b", "prepend", prepend_open_ids, prepend_close_ids, 2),
     ):
+        if args.only_arm and args.only_arm != arm_name:
+            continue
         print(f"::clab::phase arm {arm_name} ({sft_steps} steps)", flush=True)
         t_a = time.perf_counter()
         _reset_full()
@@ -476,68 +484,81 @@ def main() -> None:
             f"mbpp={res_a['mbpp_40']['greedy_gold_pass']*100:4.1f}% | relL2={d['mean_rel_l2_drift']:.4f} cka={d['linear_cka']:.4f} pca={d['pca_subspace_overlap']:.4f}",
             flush=True,
         )
+        if args.save_checkpoint_dir and args.only_arm == arm_name:
+            cdir = Path(args.save_checkpoint_dir)
+            cdir.mkdir(parents=True, exist_ok=True)
+            model.save_pretrained(cdir, safe_serialization=True)
+            ptok.save_pretrained(cdir)
+            print(f"Saved champion checkpoint ({arm_name}) -> {cdir}", flush=True)
         print(f"::clab::progress {offset}/3", flush=True)
 
     # Arm 4: Full-parameter strictly on-policy unsupervised rl_prepend_log
-    print(f"::clab::phase arm onpolicy_fullft_prepend_rl ({args.rl_steps} steps)", flush=True)
-    t_rl = time.perf_counter()
-    _reset_full()
-    ref_model = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype).to(device)
-    ref_model.eval()
-    for p in ref_model.parameters():
-        p.requires_grad_(False)
+    if not args.only_arm or args.only_arm == "onpolicy_fullft_prepend_rl":
+        print(f"::clab::phase arm onpolicy_fullft_prepend_rl ({args.rl_steps} steps)", flush=True)
+        t_rl = time.perf_counter()
+        _reset_full()
+        ref_model = AutoModelForCausalLM.from_pretrained(args.base_model, dtype=dtype).to(device)
+        ref_model.eval()
+        for p in ref_model.parameters():
+            p.requires_grad_(False)
 
-    model.gradient_checkpointing_enable()
-    torch.manual_seed(args.seed + 3)
-    rng_rl = random.Random(args.seed + 3)
-    opt_rl = torch.optim.AdamW(model.parameters(), lr=args.rl_lr, weight_decay=0.01)
-    rl_pool = [
-        (
-            ptok.encode(f"Question: {it.question}{THOUGHT_CUE_MATH}", add_special_tokens=False),
-            ptok.encode(it.prompt, add_special_tokens=False),
-            ptok.encode(it.answer_str, add_special_tokens=False),
+        model.gradient_checkpointing_enable()
+        torch.manual_seed(args.seed + 3)
+        rng_rl = random.Random(args.seed + 3)
+        opt_rl = torch.optim.AdamW(model.parameters(), lr=args.rl_lr, weight_decay=0.01)
+        rl_pool = [
+            (
+                ptok.encode(f"Question: {it.question}{THOUGHT_CUE_MATH}", add_special_tokens=False),
+                ptok.encode(it.prompt, add_special_tokens=False),
+                ptok.encode(it.answer_str, add_special_tokens=False),
+            )
+            for it in gsm_train
+        ]
+        rl_hist = []
+        for step in range(1, args.rl_steps + 1):
+            batch = [rng_rl.choice(rl_pool) for _ in range(args.batch_size)]
+            st = rl_fullft_step_with_ref_model(
+                model, ref_model, opt_rl,
+                [x[0] for x in batch], [x[1] for x in batch], [x[2] for x in batch],
+                open_ids=prepend_open_ids, close_ids=prepend_close_ids,
+                thought_len=args.thought_len, group_size=args.group_size,
+                pad_id=pad_id, device=device, chunk_size=4,
+            )
+            if not math.isfinite(st["loss_total"]):
+                raise FloatingPointError(f"Non-finite RL loss at step {step}")
+            if step == 1 or step % 20 == 0 or step == args.rl_steps:
+                rl_hist.append({"step": step, **st})
+                print(f"  [fullft_rl] step {step:3d}/{args.rl_steps}: rew={st['mean_reward']:+.3f} kl={st['loss_kl']:.4f} drift={st['nothought_seq_nll_drift']:+.3f}", flush=True)
+
+        model.gradient_checkpointing_disable()
+        del opt_rl, ref_model
+        gc.collect()
+        if device.type == "cuda":
+            torch.cuda.empty_cache()
+
+        rl_res, _, _ = evaluate_5_axes(
+            model, ptok, gsm_test, svamp_test, cloze_tok, mbpp_eval, cloze_prompts, mbpp_prompts,
+            thought_position="prepend", open_ids=prepend_open_ids, close_ids=prepend_close_ids,
+            thought_len=args.thought_len, pad_id=pad_id, device=device,
+            h_ref_cloze=h_ref_cloze, h_ref_mbpp=h_ref_mbpp,
         )
-        for it in gsm_train
-    ]
-    rl_hist = []
-    for step in range(1, args.rl_steps + 1):
-        batch = [rng_rl.choice(rl_pool) for _ in range(args.batch_size)]
-        st = rl_fullft_step_with_ref_model(
-            model, ref_model, opt_rl,
-            [x[0] for x in batch], [x[1] for x in batch], [x[2] for x in batch],
-            open_ids=prepend_open_ids, close_ids=prepend_close_ids,
-            thought_len=args.thought_len, group_size=args.group_size,
-            pad_id=pad_id, device=device, chunk_size=4,
+        rl_res["train_seconds"] = time.perf_counter() - t_rl
+        rl_res["telemetry_history"] = rl_hist
+        results_out["onpolicy_fullft_prepend_rl"] = rl_res
+        d_rl = rl_res["representation_drift"]["combined_nontarget_90"]
+        print(
+            f"  [onpolicy_fullft_prepend_rl] gsm={rl_res['gsm8k']['with_thought_em']*100:5.1f}% svamp={rl_res['svamp_60']['with_thought_em']*100:5.1f}% "
+            f"clz={rl_res['cloze']['no_thought_acc']*100:4.1f}%/{rl_res['cloze']['with_thought_acc']*100:4.1f}% "
+            f"mbpp={rl_res['mbpp_40']['greedy_gold_pass']*100:4.1f}% | relL2={d_rl['mean_rel_l2_drift']:.4f} cka={d_rl['linear_cka']:.4f} pca={d_rl['pca_subspace_overlap']:.4f}",
+            flush=True,
         )
-        if not math.isfinite(st["loss_total"]):
-            raise FloatingPointError(f"Non-finite RL loss at step {step}")
-        if step == 1 or step % 20 == 0 or step == args.rl_steps:
-            rl_hist.append({"step": step, **st})
-            print(f"  [fullft_rl] step {step:3d}/{args.rl_steps}: rew={st['mean_reward']:+.3f} kl={st['loss_kl']:.4f} drift={st['nothought_seq_nll_drift']:+.3f}", flush=True)
-
-    model.gradient_checkpointing_disable()
-    del opt_rl, ref_model
-    gc.collect()
-    if device.type == "cuda":
-        torch.cuda.empty_cache()
-
-    rl_res, _, _ = evaluate_5_axes(
-        model, ptok, gsm_test, svamp_test, cloze_tok, mbpp_eval, cloze_prompts, mbpp_prompts,
-        thought_position="prepend", open_ids=prepend_open_ids, close_ids=prepend_close_ids,
-        thought_len=args.thought_len, pad_id=pad_id, device=device,
-        h_ref_cloze=h_ref_cloze, h_ref_mbpp=h_ref_mbpp,
-    )
-    rl_res["train_seconds"] = time.perf_counter() - t_rl
-    rl_res["telemetry_history"] = rl_hist
-    results_out["onpolicy_fullft_prepend_rl"] = rl_res
-    d_rl = rl_res["representation_drift"]["combined_nontarget_90"]
-    print(
-        f"  [onpolicy_fullft_prepend_rl] gsm={rl_res['gsm8k']['with_thought_em']*100:5.1f}% svamp={rl_res['svamp_60']['with_thought_em']*100:5.1f}% "
-        f"clz={rl_res['cloze']['no_thought_acc']*100:4.1f}%/{rl_res['cloze']['with_thought_acc']*100:4.1f}% "
-        f"mbpp={rl_res['mbpp_40']['greedy_gold_pass']*100:4.1f}% | relL2={d_rl['mean_rel_l2_drift']:.4f} cka={d_rl['linear_cka']:.4f} pca={d_rl['pca_subspace_overlap']:.4f}",
-        flush=True,
-    )
-    print("::clab::progress 3/3", flush=True)
+        if args.save_checkpoint_dir:
+            cdir = Path(args.save_checkpoint_dir)
+            cdir.mkdir(parents=True, exist_ok=True)
+            model.save_pretrained(cdir, safe_serialization=True)
+            ptok.save_pretrained(cdir)
+            print(f"Saved champion checkpoint (onpolicy_fullft_prepend_rl) -> {cdir}", flush=True)
+        print("::clab::progress 3/3", flush=True)
 
     total_sec = time.perf_counter() - t_start
     summary = {

@@ -42,9 +42,9 @@ DEFAULT_EXPERIMENTS_MD = REPO_ROOT / "research" / "EXPERIMENTS.md"
 PARETO_START = "<!-- PARETO_TABLE_START -->"
 PARETO_END = "<!-- PARETO_TABLE_END -->"
 
-DEFAULT_GITHUB_REPO = "https://github.com/queelius/big-probs"
-DEFAULT_HF_MODELS = "https://huggingface.co/queelius/big-probs-phase1-models"
-DEFAULT_HF_DATASETS = "https://huggingface.co/datasets/queelius/big-probs-phase1-data"
+DEFAULT_GITHUB_REPO = "https://github.com/queelius/verification-stack"
+DEFAULT_HF_MODELS = "https://huggingface.co/queelius/verification-stack-models"
+DEFAULT_HF_DATASETS = "https://huggingface.co/datasets/queelius/verification-stack-data"
 
 
 def _git_head_sha(repo_root: Path = REPO_ROOT) -> str | None:

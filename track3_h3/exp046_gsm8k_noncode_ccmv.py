@@ -348,6 +348,8 @@ def main() -> None:
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--group-size", type=int, default=6)
     ap.add_argument("--t3-budget", type=int, default=36)
+    ap.add_argument("--only-ctrl", type=str, default="", help="Optional single controller to run (e.g., ccmv_capped_m1)")
+    ap.add_argument("--save-lora-path", type=str, default="", help="Optional .pt path to save champion LoRA weights")
     ap.add_argument("--output-dir", type=str, default="track3_h3/runs/exp046")
     args = ap.parse_args()
 
@@ -381,10 +383,18 @@ def main() -> None:
     qwen_judge = LiveChatHFJudge(args.judge_model, device)
     ctrls_out: dict[str, Any] = {}
     for ctrl in ("static_proxy", "naive_recal", "aipw_recal", "ccmv_anchor_and_drift", "ccmv_capped_m1"):
+        if args.only_ctrl and args.only_ctrl != ctrl:
+            continue
         ctrls_out[ctrl] = run_gsm8k_controller(
             ctrl, policy, ptok, qwen_judge, train_items, eval_items, epoch_schedules, device,
             group_size=args.group_size, t3_budget=args.t3_budget, seed=args.seed,
         )
+        if args.save_lora_path and (not args.only_ctrl or args.only_ctrl == ctrl):
+            lp = Path(args.save_lora_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            lora_sd = {k: v.detach().cpu().clone() for k, v in policy.state_dict().items() if "lora_" in k}
+            torch.save(lora_sd, lp)
+            print(f"Saved champion LoRA ({ctrl}) -> {lp} ({len(lora_sd)} tensors)", flush=True)
     qwen_judge.unload()
     del policy
     gc.collect()

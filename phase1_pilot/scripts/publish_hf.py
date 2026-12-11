@@ -38,7 +38,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-GITHUB_REPO_URL = "https://github.com/queelius/big-probs"
+GITHUB_REPO_URL = "https://github.com/queelius/verification-stack"
 SPLIT_ORDER: tuple[str, ...] = (
     "train",
     "eval_id",
@@ -942,8 +942,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         description="Publish Big-Probs Phase 1 pilot models and stratified datasets to HuggingFace Hub."
     )
     p.add_argument("--namespace", type=str, default="queelius", help="HuggingFace account/org namespace.")
-    p.add_argument("--models-repo", type=str, default="big-probs-phase1-models", help="Model repository name.")
-    p.add_argument("--datasets-repo", type=str, default="big-probs-phase1-data", help="Dataset repository name.")
+    p.add_argument("--models-repo", type=str, default="verification-stack-models", help="Model repository name.")
+    p.add_argument("--datasets-repo", type=str, default="verification-stack-data", help="Dataset repository name.")
     p.add_argument("--run-dir", type=str, default="results/micro_runs", help="Directory containing trained arm subdirs.")
     p.add_argument("--report", type=str, default="results/micro_pilot_report.md", help="Markdown evaluation report path.")
     p.add_argument("--metrics", type=str, default="results/micro_pilot_metrics.json", help="JSON metrics payload path.")

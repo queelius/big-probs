@@ -233,6 +233,8 @@ def main() -> None:
     ap.add_argument("--n-unseen", type=int, default=100)
     ap.add_argument("--batch-size", type=int, default=4)
     ap.add_argument("--group-size", type=int, default=6)
+    ap.add_argument("--only-arm", type=str, default="", help="Optional single arm to run (e.g., phi4_120_test_plus_4null)")
+    ap.add_argument("--save-lora-path", type=str, default="", help="Optional .pt path to save champion LoRA weights")
     ap.add_argument("--output-dir", type=str, default="track2_h2/runs/exp045")
     args = ap.parse_args()
 
@@ -306,10 +308,17 @@ def main() -> None:
     judge = LiveChatHFJudge(args.judge_model, device)
     trained_arms: dict[str, Any] = {}
     for arm_name, rmode in arm_specs:
+        if args.only_arm and args.only_arm != arm_name:
+            continue
         trained_arms[arm_name] = run_exp045_arm(
             arm_name, rmode, policy, ptok, judge, train_tasks, unseen_tasks, schedule, device,
             init_lora_state=init_state, mid_eval_step=mid_step, group_size=args.group_size, seed=args.seed,
         )
+        if args.save_lora_path and (not args.only_arm or args.only_arm == arm_name):
+            lp = Path(args.save_lora_path)
+            lp.parent.mkdir(parents=True, exist_ok=True)
+            torch.save(extract_lora_state(policy), lp)
+            print(f"Saved champion LoRA ({arm_name}) -> {lp}", flush=True)
     judge.unload()
     del policy
     gc.collect()

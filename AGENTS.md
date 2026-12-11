@@ -1,6 +1,6 @@
-# `big-probs` — Canonical Agent Cold-Restart Instructions (`AGENTS.md`)
+# `verification-stack` (formerly `big-probs`) — Canonical Agent Cold-Restart Instructions (`AGENTS.md`)
 
-> **Single Source of Truth:** This file governs every autonomous agent and coding assistant working in `queelius/big-probs`. All project methodology, artifact boundaries, and handoff rules derive from [`research/STATE.md`](research/STATE.md) and [`research/PROCEDURE.md`](research/PROCEDURE.md).
+> **Single Source of Truth:** This file governs every autonomous agent and coding assistant working in `queelius/verification-stack`. All project methodology, artifact boundaries, and handoff rules derive from [`research/STATE.md`](research/STATE.md) and [`research/PROCEDURE.md`](research/PROCEDURE.md).
 
 ---
 
@@ -48,8 +48,8 @@ Before writing code, proposing an experiment, or running compute from a fresh co
 
 | Storage | Canonical Target | Allowed Contents | Forbidden |
 | :--- | :--- | :--- | :--- |
-| **GitHub** | `queelius/big-probs` | Code, theory docs (`00..03-*.md`), `research/`, tests, scripts, lightweight reports & metrics JSONs (`phase1_pilot/results/`, `track2_h2/results/`, `track3_h3/results/`) | `.venv/`, `*.pt`, `*.safetensors`, `*.parquet`, secrets, large run dirs (`results/micro_runs/`, `runs/`) |
-| **HuggingFace Hub** | `queelius/big-probs-phase1-models` & `queelius/big-probs-phase1-data` *(rename alongside GitHub repo)* | **Promoted champion checkpoints only** (do not upload every ablation), curated evaluation datasets/traces, Model/Dataset Cards | Unverified local scratch dumps or routine ablation checkpoints |
+| **GitHub** | `queelius/verification-stack` | Code, theory docs (`00..03-*.md`), `research/`, tests, scripts, lightweight reports & metrics JSONs (`phase1_pilot/results/`, `track2_h2/results/`, `track3_h3/results/`) | `.venv/`, `*.pt`, `*.safetensors`, `*.parquet`, secrets, large run dirs (`results/micro_runs/`, `runs/`) |
+| **HuggingFace Hub** | `queelius/verification-stack-models` & `queelius/verification-stack-data` | **Promoted champion checkpoints only** (do not upload every ablation), curated evaluation datasets/traces, Model/Dataset Cards | Unverified local scratch dumps or routine ablation checkpoints |
 | **`gdrive-backup`** | `rclone` remote `gdrive-backup:` (30 TB, mounted/available on `clab` nodes tagged `[rclone]`) | Cold archival backup for large raw weights, multi-GB intermediate checkpoints, or full trace dumps | Secrets or `.env` files |
 
 - Routine multi-seed ablations stay lightweight (metrics JSONs only). When promoting a **champion checkpoint**, save its weights, publish to HuggingFace Hub (and optionally mirror large archives to `gdrive-backup:`), and record the exact HF commit URI in `research/experiments.jsonl`.
