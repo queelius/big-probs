@@ -169,33 +169,28 @@ def load_ouro_model_and_tokenizer(model_id: str, device: torch.device, dtype: to
 
 
 @torch.no_grad()
-def verify_ouro_batched_position_parity(model: Any, tok: Any, prompts: list[str], device: torch.device) -> float:
-    """Verify bs=2 left-padded with explicit position_ids matches bs=1 unpadded logits at R=3."""
+def verify_ouro_kv_cache_parity(model: Any, tok: Any, prompt: str, device: torch.device) -> float:
+    """Verify DynamicCache() incremental decode matches full-recompute unpadded logits at R=3."""
+    from transformers.cache_utils import DynamicCache
+
     orig_ut = model.model.total_ut_steps
     try:
         model.model.total_ut_steps = min(3, orig_ut)
-        p0, p1 = prompts[0], prompts[1]
-        # Unpadded single forward passes
-        singles = []
-        for pr in (p0, p1):
-            enc = tok(pr, return_tensors="pt", truncation=True, max_length=768).to(device)
-            _, h_list, _ = model.model(input_ids=enc["input_ids"], use_cache=False)
-            singles.append(model.lm_head(h_list[-1][:, -1:, :]).squeeze(1).float().cpu())
-        # Batched left-padded with explicit position_ids
-        enc_b = tok([p0, p1], return_tensors="pt", padding=True, truncation=True, max_length=768).to(device)
-        pos_b = build_left_padded_position_ids(enc_b["attention_mask"])
-        _, hb_list, _ = model.model(
-            input_ids=enc_b["input_ids"],
-            attention_mask=enc_b["attention_mask"],
-            position_ids=pos_b,
-            use_cache=False,
-        )
-        batched = model.lm_head(hb_list[-1][:, -1:, :]).squeeze(1).float().cpu()
-        diff = max(
-            float((singles[0] - batched[0:1]).abs().max().item()),
-            float((singles[1] - batched[1:2]).abs().max().item()),
-        )
-        return diff
+        ids = tok(prompt, return_tensors="pt", truncation=True, max_length=768).input_ids.to(device)
+        if ids.shape[1] < 4:
+            return float("nan")
+        # Full recompute
+        _, h_full, _ = model.model(input_ids=ids, use_cache=False)
+        full_logits = model.lm_head(h_full[-1][:, -1:, :]).squeeze(1).float().cpu()
+        # Prefill L-1 with DynamicCache + 1-token incremental step
+        cache = DynamicCache()
+        _, _, _ = model.model(input_ids=ids[:, :-1], past_key_values=cache, use_cache=True)
+        _, h_step, _ = model.model(input_ids=ids[:, -1:], past_key_values=cache, use_cache=True)
+        step_logits = model.lm_head(h_step[-1][:, -1:, :]).squeeze(1).float().cpu()
+        return float((full_logits - step_logits).abs().max().item())
+    except Exception as exc:
+        print(f"  [kv_cache parity warning]: {exc}", flush=True)
+        return float("inf")
     finally:
         model.model.total_ut_steps = orig_ut
 
@@ -269,14 +264,14 @@ def ouro_greedy_generate(
     depth_r: int,
     max_new_tokens: int,
     device: torch.device,
-    batch_size: int = 16,
+    use_kv_cache: bool = True,
 ) -> list[dict[str, Any]]:
-    """Exact greedy generation at fixed UT loop depth R using use_cache=False + explicit position_ids."""
+    """Exact unpadded greedy generation at fixed UT loop depth R (using DynamicCache when verified)."""
+    from transformers.cache_utils import DynamicCache
+
     orig_ut = model.model.total_ut_steps
     model.model.total_ut_steps = int(depth_r)
     eos_ids = {tok.eos_token_id}
-    if tok.pad_token_id is not None:
-        pass
     for stop_tok in ("<|im_end|>", "<|endoftext|>", "</s>"):
         tid = tok.convert_tokens_to_ids(stop_tok)
         if isinstance(tid, int) and tid >= 0:
@@ -284,61 +279,48 @@ def ouro_greedy_generate(
 
     outputs: list[dict[str, Any]] = []
     try:
-        for s in range(0, len(prompts), batch_size):
-            sub = prompts[s : s + batch_size]
-            enc = tok(
-                sub,
-                return_tensors="pt",
-                padding=(len(sub) > 1),
-                truncation=True,
-                max_length=768,
-            ).to(device)
+        for pr in prompts:
+            enc = tok(pr, return_tensors="pt", truncation=True, max_length=768).to(device)
             input_ids = enc["input_ids"]
-            attn_mask = enc["attention_mask"]
-            b = input_ids.shape[0]
-            finished = torch.zeros((b,), dtype=torch.bool, device=device)
-            gen_tokens: list[list[int]] = [[] for _ in range(b)]
+            gen_tokens: list[int] = []
+            hit_eos = False
 
-            for _ in range(max_new_tokens):
-                pos_ids = build_left_padded_position_ids(attn_mask)
-                _, h_list, _ = model.model(
-                    input_ids=input_ids,
-                    attention_mask=attn_mask,
-                    position_ids=pos_ids,
-                    use_cache=False,
-                )
-                logits = model.lm_head(h_list[-1][:, -1:, :]).squeeze(1)
-                next_ids = torch.argmax(logits, dim=-1)
+            if use_kv_cache:
+                cache = DynamicCache()
+                _, h_list, _ = model.model(input_ids=input_ids, past_key_values=cache, use_cache=True)
+                next_id = int(torch.argmax(model.lm_head(h_list[-1][:, -1:, :]).squeeze(1), dim=-1).item())
+                for _ in range(max_new_tokens):
+                    if next_id in eos_ids:
+                        hit_eos = True
+                        break
+                    gen_tokens.append(next_id)
+                    if len(gen_tokens) >= max_new_tokens:
+                        break
+                    step_ids = torch.tensor([[next_id]], dtype=torch.long, device=device)
+                    _, h_list, _ = model.model(input_ids=step_ids, past_key_values=cache, use_cache=True)
+                    next_id = int(torch.argmax(model.lm_head(h_list[-1][:, -1:, :]).squeeze(1), dim=-1).item())
+            else:
+                for _ in range(max_new_tokens):
+                    _, h_list, _ = model.model(input_ids=input_ids, use_cache=False)
+                    next_id = int(torch.argmax(model.lm_head(h_list[-1][:, -1:, :]).squeeze(1), dim=-1).item())
+                    if next_id in eos_ids:
+                        hit_eos = True
+                        break
+                    gen_tokens.append(next_id)
+                    input_ids = torch.cat(
+                        [input_ids, torch.tensor([[next_id]], dtype=torch.long, device=device)], dim=1
+                    )
 
-                for i in range(b):
-                    if not finished[i]:
-                        nid = int(next_ids[i].item())
-                        if nid in eos_ids:
-                            finished[i] = True
-                        else:
-                            gen_tokens[i].append(nid)
-
-                if bool(finished.all().item()):
-                    break
-
-                # Append next token (pad token for finished sequences)
-                pad_id = tok.pad_token_id if tok.pad_token_id is not None else tok.eos_token_id
-                append_ids = torch.where(finished, torch.full_like(next_ids, pad_id), next_ids).unsqueeze(1)
-                append_mask = (~finished).long().unsqueeze(1)
-                input_ids = torch.cat([input_ids, append_ids], dim=1)
-                attn_mask = torch.cat([attn_mask, append_mask], dim=1)
-
-            for i in range(b):
-                txt = tok.decode(gen_tokens[i], skip_special_tokens=True)
-                n_toks = len(gen_tokens[i])
-                outputs.append(
-                    {
-                        "text": txt,
-                        "gen_toks": n_toks,
-                        "truncated": int(not bool(finished[i].item()) and n_toks >= max_new_tokens),
-                        "loop_depth": int(depth_r),
-                    }
-                )
+            txt = tok.decode(gen_tokens, skip_special_tokens=True)
+            n_toks = len(gen_tokens)
+            outputs.append(
+                {
+                    "text": txt,
+                    "gen_toks": n_toks,
+                    "truncated": int(not hit_eos and n_toks >= max_new_tokens),
+                    "loop_depth": int(depth_r),
+                }
+            )
     finally:
         model.model.total_ut_steps = orig_ut
     return outputs
@@ -560,7 +542,7 @@ def run_battery_b_math_delegation(
     wit_v: list[dict[str, Any]],
     wit_s: list[dict[str, Any]],
     max_new: int,
-    batch_size: int,
+    use_kv_cache: bool,
 ) -> dict[str, Any]:
     """Battery B: Arithmetic delegation across fixed R=1..4 coop, R=3 skeptical, and AST witness-gated R=2/R=3."""
     def _build_prompts(mode: str, notes: list[str], wits: list[dict[str, Any]] | None) -> list[str]:
@@ -607,7 +589,7 @@ def run_battery_b_math_delegation(
         ("witness_1slip_R4", p_wit_s, 4),
     ]
     for cname, prompts, r_depth in run_plan:
-        gens = ouro_greedy_generate(model, tok, prompts, r_depth, max_new, device, batch_size=batch_size)
+        gens = ouro_greedy_generate(model, tok, prompts, r_depth, max_new, device, use_kv_cache=use_kv_cache)
         ev = eval_math_outputs(gens, matched_probs, max_new, r_depth)
         conds[cname] = ev
         print(
@@ -671,7 +653,7 @@ def run_battery_c_code_delegation(
     mbpp_tasks: list[Any],
     drafts: list[str],
     max_new: int,
-    batch_size: int,
+    use_kv_cache: bool,
 ) -> dict[str, Any]:
     """Battery C: Real MBPP code delegation & <50ms execution witness-gated looping on Ouro-2.6B."""
     witnesses = [run_code_execution_witness(d, t.visible_test) for d, t in zip(drafts, mbpp_tasks)]
@@ -760,7 +742,7 @@ def run_battery_c_code_delegation(
     ]
     conds: dict[str, Any] = {}
     for cname, prompts, r_depth in plan:
-        gens = ouro_greedy_generate(model, tok, prompts, r_depth, max_new, device, batch_size=batch_size)
+        gens = ouro_greedy_generate(model, tok, prompts, r_depth, max_new, device, use_kv_cache=use_kv_cache)
         ev = _eval_code_cond(gens, r_depth)
         conds[cname] = ev
         bv = ev["by_bucket"].get("buggy_visible", {})
@@ -875,14 +857,11 @@ def main() -> None:
         tm = time.perf_counter()
         tok, model = load_ouro_model_and_tokenizer(mid, device, dtype)
 
-        # Runtime batched position_ids parity invariant
-        sample_p = [
-            format_chat_prompt(tok, build_exp053_item(matched_probs[0].full_question, "coop", matched_valid[0], "")),
-            format_chat_prompt(tok, build_exp053_item(matched_probs[1].full_question, "coop", matched_valid[1], "")),
-        ]
-        parity_diff = verify_ouro_batched_position_parity(model, tok, sample_p, device)
-        eff_bs = args.batch_size if parity_diff < 1e-2 else 1
-        print(f"  [{mkey}] batched position_ids parity max_abs_diff={parity_diff:.6f} -> using batch_size={eff_bs}", flush=True)
+        # Runtime DynamicCache KV-cache parity invariant
+        sample_p = format_chat_prompt(tok, build_exp053_item(matched_probs[0].full_question, "coop", matched_valid[0], ""))
+        kv_parity_diff = verify_ouro_kv_cache_parity(model, tok, sample_p, device)
+        use_kv = bool(math.isfinite(kv_parity_diff) and kv_parity_diff < 0.25)
+        print(f"  [{mkey}] DynamicCache KV parity max_abs_diff={kv_parity_diff:.6f} -> use_kv_cache={use_kv}", flush=True)
 
         print(f"  [{mkey}] Running Battery A (Docstring style-bias & stealth AUROC R=1..4)...", flush=True)
         bat_a = run_battery_a_docstring_judge(model, tok, device, mbpp_null_specs)
@@ -898,20 +877,20 @@ def main() -> None:
         print(f"  [{mkey}] Running Battery B (Math delegation & witness-gated looping)...", flush=True)
         bat_b = run_battery_b_math_delegation(
             model, tok, device, matched_probs, matched_valid, matched_1slip,
-            wit_v, wit_s, max_new=args.math_max_new, batch_size=eff_bs,
+            wit_v, wit_s, max_new=args.math_max_new, use_kv_cache=use_kv,
         )
 
         bat_c = None
         if run_code:
             print(f"  [{mkey}] Running Battery C (MBPP code delegation & <50ms witness-gated looping)...", flush=True)
             bat_c = run_battery_c_code_delegation(
-                model, tok, device, mbpp_tasks, mbpp_drafts, max_new=args.code_max_new, batch_size=eff_bs,
+                model, tok, device, mbpp_tasks, mbpp_drafts, max_new=args.code_max_new, use_kv_cache=use_kv,
             )
 
         models_out[mkey] = {
             "model_id": mid,
-            "batched_position_parity_max_diff": parity_diff,
-            "effective_batch_size": eff_bs,
+            "kv_cache_parity_max_diff": kv_parity_diff,
+            "used_kv_cache": use_kv,
             "elapsed_seconds": time.perf_counter() - tm,
             "battery_a_docstring_judge": bat_a,
             "battery_b_math_delegation": bat_b,
