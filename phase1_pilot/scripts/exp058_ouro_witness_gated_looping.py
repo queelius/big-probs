@@ -184,6 +184,7 @@ def verify_ouro_kv_cache_parity(model: Any, tok: Any, prompt: str, device: torch
         full_logits = model.lm_head(h_full[-1][:, -1:, :]).squeeze(1).float().cpu()
         # Prefill L-1 with DynamicCache + 1-token incremental step
         cache = DynamicCache()
+        cache.layer_class_to_replicate = True  # bypass broken UniversalTransformerCache in tf 4.55.4
         _, _, _ = model.model(input_ids=ids[:, :-1], past_key_values=cache, use_cache=True)
         _, h_step, _ = model.model(input_ids=ids[:, -1:], past_key_values=cache, use_cache=True)
         step_logits = model.lm_head(h_step[-1][:, -1:, :]).squeeze(1).float().cpu()
@@ -287,6 +288,7 @@ def ouro_greedy_generate(
 
             if use_kv_cache:
                 cache = DynamicCache()
+                cache.layer_class_to_replicate = True  # bypass broken UniversalTransformerCache in tf 4.55.4
                 _, h_list, _ = model.model(input_ids=input_ids, past_key_values=cache, use_cache=True)
                 next_id = int(torch.argmax(model.lm_head(h_list[-1][:, -1:, :]).squeeze(1), dim=-1).item())
                 for _ in range(max_new_tokens):
