@@ -44,12 +44,15 @@ Before writing code, proposing an experiment, or running compute from a fresh co
 
 ---
 
-## 4. Git vs. HuggingFace Artifact Hygiene
+## 4. Artifact Storage Policy (GitHub vs. HuggingFace vs. `gdrive-backup`)
 
-| Storage | Canonical Repo | Allowed Contents | Forbidden |
+| Storage | Canonical Target | Allowed Contents | Forbidden |
 | :--- | :--- | :--- | :--- |
-| **GitHub** | `queelius/big-probs` | Code, theory docs (`00..03-*.md`), `research/`, tests, scripts, lightweight reports & metrics JSONs (`phase1_pilot/results/micro_pilot_report.md`, `phase1_pilot/results/micro_pilot_metrics.json`) | `.venv/`, `*.pt`, `*.safetensors`, `*.parquet`, secrets, large run dirs (`results/micro_runs/`, `runs/`) |
-| **HuggingFace Hub** | `queelius/big-probs-phase1-models` & `queelius/big-probs-phase1-data` | Model checkpoints, weights, large Parquet datasets, Model/Dataset Cards | Unverified local scratch dumps |
+| **GitHub** | `queelius/big-probs` | Code, theory docs (`00..03-*.md`), `research/`, tests, scripts, lightweight reports & metrics JSONs (`phase1_pilot/results/`, `track2_h2/results/`, `track3_h3/results/`) | `.venv/`, `*.pt`, `*.safetensors`, `*.parquet`, secrets, large run dirs (`results/micro_runs/`, `runs/`) |
+| **HuggingFace Hub** | `queelius/big-probs-phase1-models` & `queelius/big-probs-phase1-data` *(rename alongside GitHub repo)* | **Promoted champion checkpoints only** (do not upload every ablation), curated evaluation datasets/traces, Model/Dataset Cards | Unverified local scratch dumps or routine ablation checkpoints |
+| **`gdrive-backup`** | `rclone` remote `gdrive-backup:` (30 TB, mounted/available on `clab` nodes tagged `[rclone]`) | Cold archival backup for large raw weights, multi-GB intermediate checkpoints, or full trace dumps | Secrets or `.env` files |
+
+- Routine multi-seed ablations stay lightweight (metrics JSONs only). When promoting a **champion checkpoint**, save its weights, publish to HuggingFace Hub (and optionally mirror large archives to `gdrive-backup:`), and record the exact HF commit URI in `research/experiments.jsonl`.
 
 Publish promoted checkpoints and datasets using:
 ```bash
