@@ -12,6 +12,8 @@ else
 fi
 mkdir -p "$CACHE_ROOT"/{hf,uv,uv_python,xdg,tmp,triton,mbpp}
 export HF_HOME="$CACHE_ROOT/hf"
+unset TRANSFORMERS_CACHE HF_HUB_CACHE || true
+export HF_HUB_CACHE="$CACHE_ROOT/hf/hub"
 export UV_CACHE_DIR="$CACHE_ROOT/uv"
 export UV_PYTHON_INSTALL_DIR="$CACHE_ROOT/uv_python"
 export XDG_CACHE_HOME="$CACHE_ROOT/xdg"
